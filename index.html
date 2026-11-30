@@ -1,0 +1,3787 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>GameVerse • Play • Enjoy • Win</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/bg-customizer.css" />
+    <link rel="stylesheet" href="assets/css/liquid-navbar.css" />
+    <!-- Optional PeerJS for WebRTC P2P Multiplayer (falls back to local cross-tab sync if offline) -->
+    <script
+      src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"
+      onerror="
+        this.onerror = null;
+        this.src =
+          'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+      "
+    ></script>
+  </head>
+  <body class="mobile-bezel-mode screen-is-home">
+    <!-- Desktop App Frame Toggle Bar -->
+    <aside class="device-toolbar">
+      <div class="toolbar-left">
+        <span class="live-dot"></span>
+        <strong>GameVerse App</strong>
+        <span class="platform-pill">Play • Enjoy • Win</span>
+      </div>
+      <div class="toolbar-actions">
+        <button
+          id="btn-toggle-frame"
+          class="tool-btn"
+          title="Toggle between mobile bezel frame & desktop full-width"
+        >
+          📱 Mobile View
+        </button>
+        <button
+          class="tool-btn theme-toggle-btn"
+          title="Toggle Light/Dark Theme"
+        >
+          <span id="theme-icon">🌙</span> Theme
+        </button>
+      </div>
+    </aside>
+
+    <!-- App Shell Container (Simulates sleek mobile device when in bezel mode) -->
+    <div class="app-viewport-wrapper">
+      <div class="app-mobile-container">
+        <!-- Top-Left GameVerse Side Drawer (Settings & All Game Setup) -->
+        <div id="gv-side-drawer-backdrop" class="gv-drawer-backdrop"></div>
+        <aside id="gv-side-drawer" class="gv-side-drawer">
+          <div class="gv-drawer-header">
+            <div class="gv-drawer-brand">
+              <img
+                src="assets/images/gameverse-logo.png"
+                alt="GameVerse"
+                class="drawer-main-brand-logo"
+              />
+              <span class="drawer-sub">Settings &amp; Game Setup</span>
+            </div>
+            <button
+              id="btn-close-side-drawer"
+              class="gv-drawer-close-btn"
+              title="Close Menu"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div class="gv-drawer-content">
+            <!-- Quick Profile Card -->
+            <div
+              class="drawer-profile-chip"
+              data-navigate="profile"
+              title="View Profile"
+            >
+              <div class="drawer-avatar-wrap" id="drawer-avatar-container">
+                <!-- Rendered via JS -->
+              </div>
+              <div class="drawer-profile-meta">
+                <div class="drawer-user-name-row">
+                  <strong id="drawer-user-name">Rahat Ansari</strong>
+                  <span class="gv-verified-badge">✔</span>
+                </div>
+                <span class="drawer-level-pill"
+                  >👑 Level <span id="drawer-user-level">12</span></span
+                >
+              </div>
+              <span class="drawer-nav-arrow">›</span>
+            </div>
+
+            <!-- Section: ALL GAME SETUP -->
+            <div class="drawer-section">
+              <div class="drawer-section-title">
+                <span class="title-emoji">🎮</span> ALL GAME SETUP
+              </div>
+              <div class="drawer-setup-cards">
+                <!-- Ludo Setup -->
+                <div
+                  class="drawer-setup-card card-setup-ludo"
+                  data-launch-game="ludo"
+                >
+                  <div class="setup-card-icon bg-ludo">🎲</div>
+                  <div class="setup-card-info">
+                    <strong>Ludo Championship</strong>
+                    <span>Team 2vs2 • Online Link • 2-4 Players</span>
+                  </div>
+                  <button class="btn-setup-action">Setup ›</button>
+                </div>
+
+                <!-- Tic-Tac-Toe Setup -->
+                <div
+                  class="drawer-setup-card card-setup-ttt"
+                  data-launch-game="tictactoe"
+                >
+                  <div class="setup-card-icon bg-ttt">✕◯</div>
+                  <div class="setup-card-info">
+                    <strong>Tic-Tac-Toe Arena</strong>
+                    <span>Online Duel • Smart AI Bots</span>
+                  </div>
+                  <button class="btn-setup-action">Setup ›</button>
+                </div>
+
+                <!-- Chess Setup -->
+                <div
+                  class="drawer-setup-card card-setup-chess"
+                  data-launch-game="chess"
+                >
+                  <div class="setup-card-icon bg-chess">♟</div>
+                  <div class="setup-card-info">
+                    <strong>Tournament Chess</strong>
+                    <span>Clocks (5m/10m) • AI Difficulty</span>
+                  </div>
+                  <button class="btn-setup-action">Setup ›</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section: AUDIO & SOUND -->
+            <div class="drawer-section">
+              <div class="drawer-section-title">
+                <span class="title-emoji">🔊</span> AUDIO &amp; SOUND
+              </div>
+              <div class="drawer-row-item">
+                <div class="item-text">
+                  <strong>Sound Effects (SFX)</strong>
+                  <span>Dice tumble, goti hops, captures</span>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="drawer-setting-sound" checked />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+              <div class="drawer-row-item">
+                <div class="item-text">
+                  <strong>Background Synth Music</strong>
+                  <span>Ambient electronic gaming melodies</span>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="drawer-setting-music" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Section: APPEARANCE & DISPLAY -->
+            <div class="drawer-section">
+              <div class="drawer-section-title">
+                <span class="title-emoji">🎨</span> APPEARANCE &amp; VIEW
+              </div>
+              <div class="drawer-row-item">
+                <div class="item-text">
+                  <strong>App Color Theme</strong>
+                  <span>Dark Neon Cyber / Clean Light</span>
+                </div>
+                <select id="drawer-theme-select" class="drawer-select">
+                  <option value="dark" selected>🌙 Dark Theme</option>
+                  <option value="light">☀️ Light Theme</option>
+                </select>
+              </div>
+              <div class="drawer-row-item">
+                <div class="item-text">
+                  <strong>Display Viewport</strong>
+                  <span>Mobile bezel frame or expanded</span>
+                </div>
+                <button id="drawer-btn-toggle-frame" class="drawer-pill-btn">
+                  📱 Mobile View
+                </button>
+              </div>
+                          <div class="drawer-row-item">
+                <div class="item-text">
+                  <strong>Styles &amp; Background Studio</strong>
+                  <span>Custom animated wallpapers &amp; card themes</span>
+                </div>
+                <button
+                  id="drawer-btn-open-customizer"
+                  class="drawer-pill-btn"
+                  onclick="window.backgroundCustomizer?.openStudio()"
+                >
+                  🎨 Customize
+                </button>
+              </div>
+            </div>
+
+            <!-- Section: GAME GUIDES & RULES -->
+            <div class="drawer-section">
+              <div class="drawer-section-title">
+                <span class="title-emoji">📜</span> RULES &amp; GUIDES
+              </div>
+              <div class="drawer-links-group">
+                <button class="drawer-action-link" id="drawer-btn-rules-hub">
+                  <span>🌟</span> Complete Game &amp; XP Rules Guide
+                </button>
+                <button class="drawer-action-link" id="drawer-btn-ludo-rules">
+                  <span>🎲</span> Ludo Rules (Safe Stars, Capture, 3x6s)
+                </button>
+                <button class="drawer-action-link" id="drawer-btn-chess-guide">
+                  <span>♟️</span> Chess Movement &amp; Notation Guide
+                </button>
+              </div>
+            </div>
+
+            <!-- Section: RESET & RECORDS -->
+            <div class="drawer-section">
+              <div class="drawer-section-title">
+                <span class="title-emoji">🗑️</span> DATA &amp; RECORDS
+              </div>
+              <button id="drawer-btn-reset-stats" class="drawer-danger-btn">
+                <span>⚠️</span> Reset All Game Records &amp; XP
+              </button>
+            </div>
+
+            <div class="drawer-footer-note">
+              <p><strong>GameVerse</strong> — Play • Enjoy • Win</p>
+              <small
+                >Designed &amp; Built with ❤️ by
+                <strong>Rahat Ansari</strong></small
+              >
+            </div>
+          </div>
+        </aside>
+
+        <!-- Header (GameVerse Neon) -->
+        <header class="header app-header" id="main-app-header">
+          <div class="header-left">
+            <div
+              class="menu-btn"
+              id="btn-side-menu"
+              title="Menu"
+              role="button"
+              tabindex="0"
+            >
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <!-- Friend Requests Icon Button (Placed on Left Side: shows only on home screen when requests available) -->
+            <div
+              class="notif-btn friend-req-btn header-left-friend-btn"
+              id="btn-friend-requests"
+              title="Friend Requests &amp; Play Together"
+              role="button"
+              tabindex="0"
+              style="display: none"
+            >
+              <i class="fa-solid fa-user-group"></i>
+              <div
+                class="notif-badge friend-req-badge"
+                id="header-friend-badge"
+              >
+                0
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="logo-area"
+            data-navigate="home"
+            role="button"
+            tabindex="0"
+            title="GameVerse Home"
+          >
+            <img
+              src="assets/images/gameverse-logo.png"
+              alt="GameVerse"
+              class="header-main-brand-logo"
+            />
+          </div>
+
+          <div class="header-right">
+            <!-- Default (Home / Stats / Leaderboard / Profile): Notification Bell + Avatar -->
+            <div class="header-actions-default" id="header-actions-default">
+              <div
+                class="notif-btn"
+                id="btn-notifications"
+                title="Notifications"
+                role="button"
+                tabindex="0"
+              >
+                <i class="fa-solid fa-bell"></i>
+                <div class="notif-badge" id="header-notif-badge">3</div>
+              </div>
+              <div
+                class="user-avatar-container"
+                id="header-avatar-container"
+                data-navigate="profile"
+                title="View Profile"
+                role="button"
+                tabindex="0"
+              >
+                <img
+                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80"
+                  alt="Avatar"
+                  id="header-avatar-img"
+                />
+                <div class="online-dot"></div>
+              </div>
+            </div>
+
+            <!-- In-Game Mode (Ludo / Chess - Matching Images 1 & 3): Moon Theme + Settings Gear -->
+            <div
+              class="header-actions-game"
+              id="header-actions-game"
+              style="display: none"
+            >
+              <button
+                class="header-game-btn"
+                id="btn-header-game-theme"
+                title="Toggle Theme"
+                aria-label="Toggle Theme"
+              >
+                <i class="fa-solid fa-moon" id="header-game-theme-icon"></i>
+              </button>
+              <div
+                class="user-avatar-container"
+                id="header-game-avatar-container"
+                data-navigate="profile"
+                title="View Profile"
+                role="button"
+                tabindex="0"
+              >
+                <img
+                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80"
+                  alt="Avatar"
+                  id="header-game-avatar-img"
+                />
+                <div class="online-dot"></div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Scrollable Main Screen Content -->
+        <main class="app-main-content">
+          <!-- ==================== SCREEN: HOME (GameVerse) ==================== -->
+          <section id="screen-home" class="app-screen active">
+            <!-- Profile Banner Card -->
+            <div class="profile-card">
+              <div class="profile-left">
+                <div
+                  class="profile-avatar-wrapper"
+                  id="home-avatar-container"
+                  data-navigate="profile"
+                  role="button"
+                  tabindex="0"
+                  title="View Profile"
+                >
+                  <img
+                    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80"
+                    alt="Rahat 11"
+                    id="home-avatar-img"
+                  />
+                </div>
+                <div class="profile-info">
+                  <h3>
+                    <span id="home-user-name">Rahat 11</span>
+                    <i class="fa-solid fa-circle-check verified-badge"></i>
+                  </h3>
+                  <div class="level-row">
+                    <i class="fa-solid fa-crown"></i>
+                    <span>Level <span id="home-user-level">9</span></span>
+                  </div>
+                  <div
+                    class="xp-container"
+                    id="home-xp-container"
+                    title="Click to view Level &amp; XP Progression Rules"
+                    tabindex="0"
+                    role="button"
+                  >
+                    <div class="xp-bar">
+                      <div
+                        class="xp-fill"
+                        id="home-user-xp-bar"
+                        style="width: 14%"
+                      ></div>
+                    </div>
+                    <span class="xp-text"
+                      ><span id="home-user-xp">55</span> /
+                      <span id="home-user-target-xp">400</span> XP</span
+                    >
+                    <i
+                      class="fa-solid fa-circle-question xp-guide-hint-icon"
+                      title="View XP Rules"
+                    ></i>
+                  </div>
+                </div>
+              </div>
+
+              <div class="profile-divider"></div>
+
+              <div class="profile-currencies">
+                <div class="currency-item">
+                  <i class="fa-solid fa-coins coin-icon"></i>
+                  <span id="home-user-coins">1,590</span>
+                  <button class="add-btn" title="Add Coins">
+                    <i class="fa-solid fa-plus"></i>
+                  </button>
+                </div>
+                <div class="currency-item">
+                  <i class="fa-solid fa-gem gem-icon"></i>
+                  <span id="home-user-gems">245</span>
+                  <button class="add-btn" title="Add Gems">
+                    <i class="fa-solid fa-plus"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Welcome Banner Carousel (Slide 1: Welcome to GameVerse, Slide 2: Footer Section) -->
+            <div
+              class="welcome-banner gv-carousel-banner"
+              id="gv-banner-carousel"
+            >
+              <div class="banner-glow"></div>
+
+              <div class="carousel-track" id="carousel-track">
+                <!-- Slide 1: Animated Video Hero Banner (New Animated Banner) -->
+                <div
+                  class="carousel-slide slide-welcome slide-video-banner"
+                  data-launch-game="ludo"
+                  role="button"
+                  tabindex="0"
+                  title="Start Playing GameVerse"
+                >
+                  <video
+                    class="banner-video-media"
+                    id="banner-video-hero"
+                    src="assets/banner-slider-video.mp4"
+                    autoplay
+                    loop
+                    muted
+                    playsinline
+                    preload="auto"
+                  ></video>
+                  <!-- <div class="video-banner-click-overlay" data-launch-game="ludo" title="Start Playing GameVerse"></div> -->
+                </div>
+
+                <!-- OLD Slide 1: Welcome Hero Banner (COMMENTED OUT - NOT DELETED AS REQUESTED)
+              <div class="carousel-slide slide-welcome" data-launch-game="ludo" role="button" tabindex="0" title="Start Playing">
+                <div class="banner-content">
+                  <div class="banner-welcome">Welcome to</div>
+                  <div class="banner-title">GameVerse</div>
+                  <div class="banner-desc">Your Ultimate Gaming Hub<br>Play Your Favorite Games Anytime!</div>
+                  <button class="start-btn" data-launch-game="ludo">Start Playing <i class="fa-solid fa-chevron-right" style="font-size: 9px;"></i></button>
+                </div>
+                <div class="banner-graphics">
+                  <img src="assets/images/home/hero_banner.jpg" alt="Gaming 3D Elements">
+                </div>
+              </div>
+              -->
+
+                <!-- Slide 2: Footer Section (Added on 2nd Slider as requested!) -->
+                <div class="carousel-slide slide-footer">
+                  <div class="slider-footer-content">
+                    <div class="slider-footer-brand">
+                      <img
+                        src="assets/rahat_logo_dark.jpg"
+                        alt="Rahat Ansari"
+                        class="slider-rahat-logo logo-img-dark"
+                      />
+                      <img
+                        src="assets/rahat_logo_light.jpg"
+                        alt="Rahat Ansari"
+                        class="slider-rahat-logo logo-img-light"
+                      />
+                    </div>
+                    <div class="slider-rtech-pill">
+                      <span class="pill-sparkle">✨</span>
+                      <span class="pill-code">&lt;/&gt;</span>
+                      <strong>rTechCoding</strong>
+                    </div>
+                    <p class="slider-author-text">
+                      Designed &amp; Developed with ❤️ by
+                      <strong class="author-cyan">Rahat Ansari</strong>
+                    </p>
+                    <p class="slider-tagline-text">
+                      &lt;/ Play • Code • Win /&gt;
+                    </p>
+                    <a
+                      href="https://github.com/rTechCoding"
+                      target="_blank"
+                      rel="noopener"
+                      class="slider-gh-btn"
+                    >
+                      <i class="fa-brands fa-github"></i>
+                      <span>github.com/rTechCoding</span>
+                      <i
+                        class="fa-solid fa-arrow-up-right-from-square"
+                        style="font-size: 9px; margin-left: 2px"
+                      ></i>
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <div class="carousel-dots" id="carousel-dots">
+                <div class="dot active" data-slide="0"></div>
+                <div class="dot" data-slide="1"></div>
+              </div>
+            </div>
+
+            <!-- Section: Our Games (Using Authentic Sliced Game Cards) -->
+            <div class="gv-section gv-our-games-section">
+              <div class="gv-section-header">
+                <h3 class="gv-section-title">
+                  <span class="title-icon">🎮</span> Our Games
+                </h3>
+                <button class="gv-section-link" data-navigate="games">
+                  View All →
+                </button>
+              </div>
+
+              <div class="gv-games-row">
+                <!-- 1. Ludo Card -->
+                <div
+                  class="gv-game-card card-ludo"
+                  data-launch-game="ludo"
+                  role="button"
+                  tabindex="0"
+                  title="Play Ludo"
+                >
+                  <img
+                    src="assets/images/home/ludo_card.jpg"
+                    alt="Ludo - Roll • Move • Win - Play Now"
+                    class="gv-card-full-img"
+                  />
+                </div>
+
+                <!-- 2. Tic-Tac-Toe Card -->
+                <div
+                  class="gv-game-card card-ttt"
+                  data-launch-game="tictactoe"
+                  role="button"
+                  tabindex="0"
+                  title="Play Tic-Tac-Toe"
+                >
+                  <img
+                    src="assets/images/home/ttt_card.jpg"
+                    alt="Tic-Tac-Toe - Think • Play • Win - Play Now"
+                    class="gv-card-full-img"
+                  />
+                </div>
+
+                <!-- 3. Chess Card -->
+                <div
+                  class="gv-game-card card-chess"
+                  data-launch-game="chess"
+                  role="button"
+                  tabindex="0"
+                  title="Play Chess"
+                >
+                  <img
+                    src="assets/images/home/chess_card.jpg"
+                    alt="Chess - Strategize • Checkmate - Play Now"
+                    class="gv-card-full-img"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Section: Recent Matches -->
+            <div class="gv-section gv-recent-section">
+              <div class="gv-section-header">
+                <h3 class="gv-section-title">
+                  <span class="title-icon">🏆</span> Recent Matches
+                </h3>
+                <button class="gv-section-link" data-navigate="stats">
+                  View History →
+                </button>
+              </div>
+              <div class="gv-recent-row" id="home-recent-list">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== SCREEN: GAMES ==================== -->
+          <section id="screen-games" class="app-screen">
+            <div class="screen-title-banner">
+              <h2>Arcade Games Hub</h2>
+              <p>
+                Pick a challenge, create a room to play with friends, or battle
+                AI bots!
+              </p>
+            </div>
+
+            <div class="games-grid-view">
+              <!-- Ludo Box -->
+              <div class="arcade-game-box ludo-theme" data-launch-game="ludo">
+                <div class="box-preview-art">🎲</div>
+                <div class="box-content">
+                  <div class="box-pill">Board Game • Share Code</div>
+                  <h3>Ludo Championship</h3>
+                  <p>
+                    2 to 4 players or 2v2 Teams. Authentic board with 3D pawns,
+                    white yard sockets & shareable room links!
+                  </p>
+                  <button class="btn-arcade-play">Configure & Play</button>
+                </div>
+              </div>
+
+              <!-- Tic-Tac-Toe Box -->
+              <div
+                class="arcade-game-box ttt-theme"
+                data-launch-game="tictactoe"
+              >
+                <div class="box-preview-art ttt-art">
+                  <span class="ttt-duo-symbol">❌⭕</span>
+                </div>
+                <div class="box-content">
+                  <div class="box-pill">Quick Duel • Online Room</div>
+                  <h3>Tic-Tac-Toe Arena</h3>
+                  <p>
+                    Challenge a friend via shareable game link or test yourself
+                    against our invincible Minimax AI!
+                  </p>
+                  <button class="btn-arcade-play">Quick Match</button>
+                </div>
+              </div>
+
+              <!-- Chess Box -->
+              <div class="arcade-game-box chess-theme" data-launch-game="chess">
+                <div class="box-preview-art">♟️</div>
+                <div class="box-content">
+                  <div class="box-pill">Strategy • Tournament</div>
+                  <h3>Grandmaster Chess</h3>
+                  <p>
+                    Real wooden tournament board with coordinates, clock timers,
+                    checkmate recognition & room sync!
+                  </p>
+                  <button class="btn-arcade-play">Duel Now</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== SCREEN: LUDO ==================== -->
+          <section id="screen-ludo" class="app-screen">
+            <!-- Game Top Bar Header (Matching Image 1) -->
+            <div class="game-top-bar gv-game-top-bar" id="ludo-top-bar">
+              <div class="top-bar-left-group">
+                <button
+                  id="btn-back-ludo"
+                  class="btn-icon-action btn-back-home btn-ludo-home-btn"
+                  data-navigate="home"
+                  title="Back to Home"
+                  aria-label="Back to Home"
+                >
+                  <i class="fa-solid fa-house"></i>
+                </button>
+                <button
+                  id="btn-ludo-sound"
+                  class="btn-icon-action"
+                  title="Toggle Sound Effects"
+                  aria-label="Toggle Sound Effects"
+                >
+                  🔊
+                </button>
+              </div>
+              <div class="game-bar-center">
+                <span class="game-sub-badge">LUDO CHAMPIONSHIP</span>
+                <div
+                  id="ludo-online-indicator"
+                  class="online-room-badge"
+                  style="display: none"
+                >
+                  <span class="live-dot"></span> Room:
+                  <strong id="ludo-active-room-code">----</strong>
+                  <button
+                    id="btn-copy-ludo-room"
+                    class="btn-copy-mini"
+                    title="Copy Share Link"
+                  >
+                    🔗
+                  </button>
+                </div>
+              </div>
+              <div class="top-bar-action-group">
+                <button
+                  id="btn-ludo-toggle-bars"
+                  class="btn-icon-action btn-ludo-toggle-bars"
+                  title="Minimize Header & Footer (Fit Screen)"
+                  aria-label="Minimize Header & Footer"
+                >
+                  <i class="fa-solid fa-compress"></i>
+                </button>
+                <button
+                  id="btn-ludo-restart"
+                  class="btn-icon-action"
+                  title="Restart Game"
+                  aria-label="Restart Game"
+                >
+                  🔄
+                </button>
+                <button
+                  id="btn-ludo-fullscreen"
+                  class="btn-icon-action"
+                  title="Toggle Fullscreen"
+                  aria-label="Toggle Fullscreen"
+                >
+                  ⛶
+                </button>
+              </div>
+            </div>
+
+            <!-- 4 Player Pods Around Board (GameVerse 2x2 Grid) -->
+            <div id="ludo-players-pods" class="ludo-players-pods-grid">
+              <!-- Rendered dynamically via ludo.js with authentic GameVerse avatars & glowing borders -->
+            </div>
+
+            <!-- Authentic Real Ludo Board Container -->
+            <div class="ludo-board-wrapper">
+              <div id="ludo-board-container" class="ludo-real-svg-board">
+                <!-- Rendered via SVG with 3D pawns, white yards, and center triangles -->
+              </div>
+            </div>
+
+            <!-- Professional Gaming HUD & 3D Dice Stadium Console (Matching Image 1) -->
+            <div class="ludo-pro-console gv-ludo-console" id="ludo-pro-console">
+              <div class="dice-stadium-card" id="dice-stadium-card">
+                <!-- Left: 3D Royal Rolling Tray in Glowing Cyan Box -->
+                <div
+                  class="dice-rolling-tray"
+                  id="ludo-dice-tray"
+                  title="Tap to Roll"
+                >
+                  <div class="tray-surface-glow"></div>
+                  <div id="ludo-dice-container" class="dice-scene">
+                    <div id="ludo-dice-cube" class="dice-cube" data-face="6">
+                      <div class="dice-face face-1">
+                        <span class="dot"></span>
+                      </div>
+                      <div class="dice-face face-2">
+                        <span class="dot"></span><span class="dot"></span>
+                      </div>
+                      <div class="dice-face face-3">
+                        <span class="dot"></span><span class="dot"></span
+                        ><span class="dot"></span>
+                      </div>
+                      <div class="dice-face face-4">
+                        <div class="col">
+                          <span class="dot"></span><span class="dot"></span>
+                        </div>
+                        <div class="col">
+                          <span class="dot"></span><span class="dot"></span>
+                        </div>
+                      </div>
+                      <div class="dice-face face-5">
+                        <div class="col">
+                          <span class="dot"></span><span class="dot"></span>
+                        </div>
+                        <div class="col center"><span class="dot"></span></div>
+                        <div class="col">
+                          <span class="dot"></span><span class="dot"></span>
+                        </div>
+                      </div>
+                      <div class="dice-face face-6">
+                        <div class="col">
+                          <span class="dot"></span><span class="dot"></span
+                          ><span class="dot"></span>
+                        </div>
+                        <div class="col">
+                          <span class="dot"></span><span class="dot"></span
+                          ><span class="dot"></span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="tray-shadow-ring"></div>
+                </div>
+
+                <!-- Right: GameVerse Status Panel & Purple Gradient Action Button -->
+                <div class="console-action-hud">
+                  <div class="hud-status-row">
+                    <div class="hud-turn-badge" id="ludo-hud-turn-badge">
+                      <span class="hud-player-dot" id="ludo-hud-dot"></span>
+                      <span class="hud-player-name" id="ludo-hud-name"
+                        >Player 1</span
+                      >
+                      <span
+                        class="hud-team-tag"
+                        id="ludo-hud-team"
+                        style="display: none"
+                        >Team 1</span
+                      >
+                    </div>
+                    <div class="hud-tactical-pill" id="ludo-hud-tactical-pill">
+                      <span class="pill-pulse-dot"></span>
+                      <span id="ludo-hud-tactical-text">Thinking...</span>
+                    </div>
+                  </div>
+
+                  <!-- Pro 3D Full-Width Push Button (Purple Gradient) -->
+                  <button id="ludo-roll-btn" class="btn-pro-roll gv-btn-roll">
+                    <span class="btn-roll-glow"></span>
+                    <span class="btn-roll-content" id="ludo-roll-btn-text"
+                      >Roll Dice 🎲</span
+                    >
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== SCREEN: TIC-TAC-TOE (Matching Image 2) ==================== -->
+          <section id="screen-tictactoe" class="app-screen">
+            <div class="game-top-bar gv-game-top-bar" id="ttt-top-bar">
+              <div class="top-bar-left-group">
+                <button
+                  id="btn-back-ttt"
+                  class="btn-icon-action btn-back-home btn-ttt-home-btn"
+                  data-navigate="home"
+                  title="Back to Home"
+                  aria-label="Back to Home"
+                >
+                  <i class="fa-solid fa-house"></i>
+                </button>
+                <button
+                  id="btn-ttt-sound"
+                  class="btn-icon-action"
+                  title="Toggle Sound Effects"
+                  aria-label="Toggle Sound Effects"
+                >
+                  🔊
+                </button>
+              </div>
+              <div class="game-bar-center">
+                <span class="game-sub-badge ttt-arena-title"
+                  >TIC-TAC-TOE <small>ARENA</small></span
+                >
+                <div id="ttt-turn-indicator" class="turn-status-row">
+                  <span class="turn-chip"
+                    ><span class="turn-dot symbol-x"></span> Player 1 (X)</span
+                  >
+                </div>
+                <div
+                  id="ttt-online-indicator"
+                  class="online-room-badge"
+                  style="display: none"
+                >
+                  <span class="live-dot"></span> Room:
+                  <strong id="ttt-active-room-code">----</strong>
+                  <button
+                    id="btn-copy-ttt-room"
+                    class="btn-copy-mini"
+                    title="Copy Share Link"
+                  >
+                    🔗
+                  </button>
+                </div>
+              </div>
+              <div class="top-bar-action-group">
+                <button
+                  id="btn-ttt-restart"
+                  class="btn-icon-action"
+                  title="Restart Round"
+                >
+                  🔄
+                </button>
+                <button
+                  id="btn-ttt-fullscreen"
+                  class="btn-icon-action"
+                  title="Toggle Fullscreen"
+                >
+                  ⛶
+                </button>
+              </div>
+            </div>
+
+            <!-- Tic-Tac-Toe Scoreboard (Matching Image 2 3D Cards) -->
+            <div class="ttt-scoreboard gv-ttt-scoreboard">
+              <div class="score-card player-x-card">
+                <span id="ttt-name-x" class="score-label">Player 1 (X)</span>
+                <span class="score-symbol symbol-3d-x">✕</span>
+                <strong id="ttt-score-x" class="score-number">0</strong>
+                <div class="score-bar-underline bar-x"></div>
+              </div>
+              <div class="score-card ties-card">
+                <span class="score-label">Draws</span>
+                <span class="score-symbol symbol-3d-trophy">🏆</span>
+                <strong id="ttt-score-draw" class="score-number">0</strong>
+                <div class="score-bar-underline bar-draws"></div>
+              </div>
+              <div class="score-card player-o-card">
+                <span id="ttt-name-o" class="score-label">Player 2 (O)</span>
+                <span class="score-symbol symbol-3d-o">◯</span>
+                <span class="live-badge-bot" id="ttt-badge-o">🤖 BOT</span>
+                <strong id="ttt-score-o" class="score-number">0</strong>
+                <div class="score-bar-underline bar-o"></div>
+              </div>
+            </div>
+
+            <!-- 3x3 Soft Glow Glass Tile Board (Matching Image 2) -->
+            <div class="ttt-board-container gv-ttt-container">
+              <div class="corner-decor decor-top-left"></div>
+              <div class="corner-decor decor-top-right"></div>
+              <div id="ttt-board" class="ttt-board-grid gv-ttt-board">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+
+            <!-- Quick Action Footer (Matching Image 2 Cyan-Purple Gradient Button) -->
+            <div class="ttt-action-footer gv-ttt-footer">
+              <span class="decor-corner-symbol decor-x">✕</span>
+              <button id="btn-ttt-new" class="btn-secondary gv-btn-new-match">
+                <span class="btn-icon-spin">🔄</span> New Match
+                <small>(Reset Scores)</small>
+              </button>
+              <span class="decor-corner-symbol decor-o">◯</span>
+            </div>
+          </section>
+
+          <!-- ==================== SCREEN: CHESS (Matching Image 3) ==================== -->
+          <section id="screen-chess" class="app-screen">
+            <div class="game-top-bar gv-game-top-bar gv-chess-top-bar">
+              <!-- Row 1: Tournament Title Badge (Matching Image 3) -->
+              <div class="chess-tournament-title-row">
+                <div class="game-sub-badge">🏆 TOURNAMENT CHESS</div>
+              </div>
+
+              <!-- Row 2: Back Home & Sound on Left, Opponent Player Pill, Actions on Right -->
+              <div class="chess-top-row">
+                <div class="top-bar-left-group">
+                  <button
+                    id="btn-back-chess"
+                    class="btn-icon-action btn-back-home btn-chess-home-btn"
+                    data-navigate="home"
+                    title="Back to Home"
+                    aria-label="Back to Home"
+                  >
+                    <i class="fa-solid fa-house"></i>
+                  </button>
+                  <button
+                    id="btn-chess-sound"
+                    class="btn-icon-action"
+                    title="Toggle Sound Effects"
+                    aria-label="Toggle Sound Effects"
+                  >
+                    🔊
+                  </button>
+                </div>
+                <div
+                  class="chess-header-player-pill"
+                  id="chess-header-opponent-pill"
+                >
+                  <span class="header-opp-avatar">👤</span>
+                  <span class="header-opp-name" id="chess-header-opp-name"
+                    >Rahat Gamer</span
+                  >
+                  <span class="badge-sub-color" id="chess-header-opp-color"
+                    >(White)</span
+                  >
+                  <span class="live-badge-opp">⚔️ OPPONENT</span>
+                </div>
+                <div class="top-bar-action-group">
+                  <button
+                    id="btn-chess-restart"
+                    class="btn-icon-action"
+                    title="Restart Chess Match"
+                  >
+                    🔄
+                  </button>
+                  <button
+                    id="btn-chess-fullscreen"
+                    class="btn-icon-action"
+                    title="Toggle Fullscreen"
+                  >
+                    ⛶
+                  </button>
+                </div>
+              </div>
+
+              <!-- Row 3: Online Room Badge & Indicator (Matching Image 3) -->
+              <div class="chess-room-row">
+                <div
+                  id="chess-online-indicator"
+                  class="online-room-badge"
+                  style="display: none"
+                >
+                  <span class="live-dot"></span> Room:
+                  <strong id="chess-active-room-code">57ESXW</strong>
+                  <button
+                    id="btn-copy-chess-room"
+                    class="btn-copy-mini"
+                    title="Copy Share Link"
+                  >
+                    🔗
+                  </button>
+                </div>
+                <div
+                  id="chess-turn-indicator"
+                  class="turn-status-row"
+                  style="display: none"
+                >
+                  <span class="turn-chip"
+                    ><span class="turn-dot chess-turn-white"></span> White
+                    Turn</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- Chess Clocks & Captured Pieces (Matching Image 3) -->
+            <div class="chess-meta-panel gv-chess-panel">
+              <!-- Top Box: Opponent Player Card -->
+              <div
+                id="chess-box-top"
+                class="player-meta-box meta-top gv-meta-card"
+              >
+                <div class="meta-row">
+                  <div class="meta-player-info">
+                    <span id="chess-avatar-top" class="meta-avatar">♟️</span>
+                    <span id="chess-name-top" class="meta-name"
+                      >Opponent <span class="badge-sub-color">(White)</span>
+                      <span class="live-badge-opp">⚔️ OPP</span></span
+                    >
+                  </div>
+                  <div class="chess-clock-pill" id="chess-clock-top-pill">
+                    <span class="clock-icon">⏱️</span>
+                    <span id="chess-clock-top" class="chess-timer-badge"
+                      >10:00</span
+                    >
+                  </div>
+                </div>
+                <div id="chess-captured-top" class="captured-tray"></div>
+              </div>
+
+              <!-- Tournament Chessboard Container -->
+              <div class="chess-board-wrapper gv-chess-board-wrapper">
+                <div
+                  id="chess-board"
+                  class="chess-board-grid gv-real-chess-grid"
+                >
+                  <!-- Rendered dynamically with wood grain & coordinates -->
+                </div>
+              </div>
+
+              <!-- Bottom Box: Local Player (YOU) -->
+              <div
+                id="chess-box-bottom"
+                class="player-meta-box meta-bottom gv-meta-card"
+              >
+                <div class="meta-row">
+                  <div class="meta-player-info">
+                    <span id="chess-avatar-bottom" class="meta-avatar">♟️</span>
+                    <span id="chess-name-bottom" class="meta-name"
+                      >You <span class="badge-sub-color">(Black)</span>
+                      <span class="live-badge-you">👤 YOU</span></span
+                    >
+                  </div>
+                  <div class="chess-clock-pill" id="chess-clock-bottom-pill">
+                    <span class="clock-icon">⏱️</span>
+                    <span id="chess-clock-bottom" class="chess-timer-badge"
+                      >10:00</span
+                    >
+                  </div>
+                </div>
+                <div id="chess-captured-bottom" class="captured-tray"></div>
+              </div>
+            </div>
+
+            <!-- Chess Controls: Undo & Resign (Matching Image 3 Action Buttons) -->
+            <div class="chess-controls-strip gv-chess-actions">
+              <button
+                id="btn-chess-undo"
+                class="btn-chess-action btn-gv-undo"
+                title="Undo Last Move"
+              >
+                <span class="btn-action-icon">↩</span> Undo
+              </button>
+              <button
+                id="btn-chess-resign"
+                class="btn-chess-action btn-gv-resign"
+                title="Resign Match"
+              >
+                <span class="btn-action-icon">🏳</span> Resign
+              </button>
+            </div>
+
+            <!-- Move History Scroll Bar (Matching Image 3) -->
+            <div class="chess-history-container gv-history-container">
+              <span class="history-label">Move History:</span>
+              <div id="chess-history-list" class="history-scroll-list"></div>
+            </div>
+          </section>
+
+          <!-- ==================== SCREEN: STATS ==================== -->
+          <section id="screen-stats" class="app-screen">
+            <div class="screen-title-banner">
+              <h2>Player Statistics</h2>
+              <p>Comprehensive gameplay records and win analysis.</p>
+            </div>
+
+            <div class="stats-overview-card">
+              <h4>Games Distribution</h4>
+              <div class="multi-progress-bar">
+                <div
+                  id="chart-ludo-bar"
+                  class="bar-segment seg-ludo"
+                  style="width: 33%"
+                ></div>
+                <div
+                  id="chart-ttt-bar"
+                  class="bar-segment seg-ttt"
+                  style="width: 33%"
+                ></div>
+                <div
+                  id="chart-chess-bar"
+                  class="bar-segment seg-chess"
+                  style="width: 34%"
+                ></div>
+              </div>
+              <div class="progress-legend">
+                <span class="leg-item"
+                  ><span class="dot ludo"></span> Ludo</span
+                >
+                <span class="leg-item"
+                  ><span class="dot ttt"></span> Tic-Tac-Toe</span
+                >
+                <span class="leg-item"
+                  ><span class="dot chess"></span> Chess</span
+                >
+              </div>
+            </div>
+
+            <div class="stats-game-breakdown">
+              <div class="stat-card">
+                <div class="stat-card-header">
+                  <div class="sc-icon ludo">🎲</div>
+                  <div class="sc-title">
+                    <h3>Ludo</h3>
+                    <span id="stat-ludo-rate" class="sc-rate text-success"
+                      >71% Win Rate</span
+                    >
+                  </div>
+                </div>
+                <div class="stat-metrics-grid">
+                  <div class="metric">
+                    <span class="m-val" id="stat-ludo-played">14</span
+                    ><span class="m-lbl">Played</span>
+                  </div>
+                  <div class="metric">
+                    <span class="m-val text-success" id="stat-ludo-won">10</span
+                    ><span class="m-lbl">Wins</span>
+                  </div>
+                  <div class="metric">
+                    <span class="m-val text-danger" id="stat-ludo-lost">4</span
+                    ><span class="m-lbl">Losses</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stat-card">
+                <div class="stat-card-header">
+                  <div class="sc-icon ttt">
+                    <span class="ttt-duo-symbol">❌⭕</span>
+                  </div>
+                  <div class="sc-title">
+                    <h3>Tic-Tac-Toe</h3>
+                    <span id="stat-ttt-rate" class="sc-rate text-accent"
+                      >77% Win Rate</span
+                    >
+                  </div>
+                </div>
+                <div class="stat-metrics-grid four-col">
+                  <div class="metric">
+                    <span class="m-val" id="stat-ttt-played">22</span
+                    ><span class="m-lbl">Played</span>
+                  </div>
+                  <div class="metric">
+                    <span class="m-val text-success" id="stat-ttt-won">17</span
+                    ><span class="m-lbl">Wins</span>
+                  </div>
+                  <div class="metric">
+                    <span class="m-val text-danger" id="stat-ttt-lost">3</span
+                    ><span class="m-lbl">Losses</span>
+                  </div>
+                  <div class="metric">
+                    <span class="m-val text-warning" id="stat-ttt-draw">2</span
+                    ><span class="m-lbl">Draws</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stat-card">
+                <div class="stat-card-header">
+                  <div class="sc-icon chess">♟️</div>
+                  <div class="sc-title">
+                    <h3>Chess</h3>
+                    <span id="stat-chess-rate" class="sc-rate text-warning"
+                      >67% Win Rate</span
+                    >
+                  </div>
+                </div>
+                <div class="stat-metrics-grid four-col">
+                  <div class="metric">
+                    <span class="m-val" id="stat-chess-played">9</span
+                    ><span class="m-lbl">Played</span>
+                  </div>
+                  <div class="metric">
+                    <span class="m-val text-success" id="stat-chess-won">6</span
+                    ><span class="m-lbl">Wins</span>
+                  </div>
+                  <div class="metric">
+                    <span class="m-val text-danger" id="stat-chess-lost">3</span
+                    ><span class="m-lbl">Losses</span>
+                  </div>
+                  <div class="metric">
+                    <span class="m-val text-warning" id="stat-chess-draw"
+                      >0</span
+                    ><span class="m-lbl">Draws</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 24-Hour Match History Records -->
+              <div class="stats-history-card">
+                <div class="stats-history-header">
+                  <h4>
+                    <i class="fa-solid fa-clock-rotate-left"></i> Recent Match
+                    History
+                  </h4>
+                  <span class="history-badge-24h"
+                    ><i class="fa-solid fa-hourglass-half"></i> 24h Auto-Reset
+                    Active</span
+                  >
+                </div>
+                <div id="stats-history-list" class="stats-history-list">
+                  <!-- Dynamically rendered via app.js -->
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== SCREEN: LEADERBOARD ==================== -->
+          <section id="screen-leaderboard" class="app-screen">
+            <div class="screen-title-banner">
+              <h2>Hall of Fame</h2>
+              <p>Compete with grand champions and scale the leaderboard.</p>
+            </div>
+
+            <div class="leaderboard-tabs-bar">
+              <button class="lb-tab-btn active" data-tab="allTime">
+                All-Time
+              </button>
+              <button class="lb-tab-btn" data-tab="monthly">Monthly</button>
+              <button class="lb-tab-btn" data-tab="weekly">Weekly</button>
+            </div>
+
+            <div id="leaderboard-podium" class="podium-container"></div>
+            <div id="leaderboard-list" class="leaderboard-ranked-list"></div>
+          </section>
+
+          <!-- ==================== SCREEN: PROFILE ==================== -->
+          <section id="screen-profile" class="app-screen">
+            <div class="profile-hero-card">
+              <div class="profile-avatar-wrap">
+                <div id="profile-avatar" class="profile-big-avatar">🥷</div>
+              </div>
+              <h3 id="profile-name" class="profile-display-name">
+                Rahat Gamer
+              </h3>
+              <p id="profile-bio" class="profile-bio-text">
+                Pro strategist & board game conqueror 🎮
+              </p>
+              <span id="profile-level" class="profile-rank-pill">Level 9</span>
+
+              <div
+                class="profile-xp-container"
+                id="profile-xp-container"
+                title="Click to view XP &amp; Level Rules"
+                tabindex="0"
+                role="button"
+              >
+                <div class="xp-bar-outer">
+                  <div
+                    id="profile-xp-bar"
+                    class="xp-bar-inner"
+                    style="width: 14%"
+                  ></div>
+                </div>
+                <span id="profile-xp-text" class="xp-numbers"
+                  >55 / 400 XP (Total 3,255 XP)</span
+                >
+              </div>
+
+              <div class="profile-actions-row">
+                <button id="btn-edit-profile" class="btn-edit-prof">
+                  ✏️ Edit Profile
+                </button>
+                <button
+                  id="btn-profile-rules-guide"
+                  class="btn-edit-prof btn-guide-pill"
+                >
+                  <i class="fa-solid fa-book-open"></i> Rules &amp; Guides
+                </button>
+              </div>
+            </div>
+
+            <div class="profile-stats-grid">
+              <div class="p-stat-box">
+                <span class="p-stat-val" id="profile-stat-played">45</span
+                ><span class="p-stat-lbl">Matches</span>
+              </div>
+              <div class="p-stat-box">
+                <span class="p-stat-val text-success" id="profile-stat-wins"
+                  >33</span
+                ><span class="p-stat-lbl">Victories</span>
+              </div>
+              <div class="p-stat-box">
+                <span class="p-stat-val text-danger" id="profile-stat-losses"
+                  >10</span
+                ><span class="p-stat-lbl">Losses</span>
+              </div>
+              <div class="p-stat-box">
+                <span class="p-stat-val text-accent" id="profile-stat-rate"
+                  >74%</span
+                ><span class="p-stat-lbl">Win Ratio</span>
+              </div>
+              <div class="p-stat-box full-width">
+                <span class="p-stat-lbl">Favorite Arena:</span>
+                <strong class="p-stat-val text-warning" id="profile-stat-fav"
+                  >Ludo</strong
+                >
+              </div>
+            </div>
+
+            <div class="section-container">
+              <div class="section-header">
+                <h3 class="section-title">Achievements</h3>
+              </div>
+              <div
+                id="profile-achievements-list"
+                class="achievements-grid"
+              ></div>
+            </div>
+          </section>
+
+          <!-- ==================== SCREEN: SETTINGS ==================== -->
+          <section id="screen-settings" class="app-screen">
+            <div class="screen-title-banner">
+              <h2>App Settings</h2>
+              <p>Customize your gaming experience and interface.</p>
+            </div>
+
+            <div class="settings-group-card">
+              <h4>Appearance & Layout</h4>
+              <div class="setting-item-row">
+                <div class="setting-desc">
+                  <strong>Color Theme</strong>
+                  <p>
+                    Choose between dark cyber neon or clean bright light mode.
+                  </p>
+                </div>
+                <select id="setting-theme-select" class="form-select">
+                  <option value="light" selected>☀️ Light Theme</option>
+                  <option value="dark">🌙 Dark Theme</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="settings-group-card">
+              <h4>Audio & Effects</h4>
+              <div class="setting-item-row">
+                <div class="setting-desc">
+                  <strong>Sound Effects</strong>
+                  <p>Dice tumbling, moves, captures, and victory chimes.</p>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="setting-sound" checked />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+              <div class="setting-item-row">
+                <div class="setting-desc">
+                  <strong>Background Synth Music</strong>
+                  <p>Relaxing polyphonic synth chords during matches.</p>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="setting-music" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="settings-group-card">
+              <h4>Account & Data</h4>
+              <div class="setting-item-row">
+                <div class="setting-desc">
+                  <strong>Reset All Records</strong>
+                  <p>Clear all wins, losses, XP, and match history.</p>
+                </div>
+                <button id="btn-reset-stats" class="btn-danger-sm">
+                  Reset Stats
+                </button>
+              </div>
+            </div>
+
+            <div class="app-info-footer rtech-footer">
+              <div class="footer-brand-logo">
+                <div class="slider-footer-brand">
+                  <i class="fa-solid fa-crown slider-crown"></i>
+                  <span class="brand-game">Game</span
+                  ><span class="brand-verse">Verse</span>
+                </div>
+              </div>
+              <div class="rtech-badge-pill">
+                <span class="rtech-sparkle">✨</span>
+                <span class="rtech-code-prefix">&lt;/&gt;</span>
+                <strong>rTechCoding</strong>
+              </div>
+              <p class="rtech-author">
+                Designed &amp; Developed with ❤️ by
+                <strong class="author-cyan">Rahat Ansari</strong>
+              </p>
+              <p class="rtech-tagline">&lt;/ Play • Code • Win /&gt;</p>
+              <p class="rtech-copy">
+                © 2026 <strong>rTechCoding</strong> • All Rights Reserved
+              </p>
+              <div class="rtech-links">
+                <a
+                  href="https://github.com/rTechCoding"
+                  target="_blank"
+                  rel="noopener"
+                  class="slider-gh-btn"
+                >
+                  <i class="fa-brands fa-github"></i>
+                  <span>github.com/rTechCoding</span>
+                  <i
+                    class="fa-solid fa-arrow-up-right-from-square"
+                    style="font-size: 9px; margin-left: 2px"
+                  ></i>
+                </a>
+              </div>
+            </div>
+          </section>
+        </main>
+
+                <!-- Floating Styles Studio Customizer Trigger (Shown on Home Screen) -->
+        <button
+          id="bg-customizer-trigger"
+          class="bg-customizer-trigger"
+          aria-label="Open Styles &amp; Background Customizer"
+          title="Background &amp; Card Styles Studio"
+        >
+          <div class="trigger-pulse-ring"></div>
+          <span class="trigger-icon">🎨</span>
+          <span class="trigger-tooltip">Customize</span>
+        </button>
+
+        <!-- Bottom Mobile Navigation Bar: Liquid Glass Navbar (21st.dev) -->
+        <nav class="app-bottom-nav" id="app-bottom-nav">
+          <div class="nimbus-nav" id="liquid-navbar" data-tone="dark" data-gl="on" data-refract="on" role="navigation" aria-label="Main Navigation">
+            <!-- SVG Refraction Distortion Filter -->
+            <svg width="0" height="0" style="position: absolute;" aria-hidden="true">
+              <filter id="nimbus-refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+                <feTurbulence type="fractalNoise" baseFrequency="0.006 0.02" numOctaves="2" seed="7" result="noise" />
+                <feGaussianBlur in="noise" stdDeviation="2" result="soft" />
+                <feDisplacementMap in="SourceGraphic" in2="soft" scale="60" xChannelSelector="R" yChannelSelector="G" />
+              </filter>
+            </svg>
+
+            <!-- Liquid Glass Layers -->
+            <span class="nimbus-glass" aria-hidden="true"></span>
+            <canvas class="nimbus-water" id="nimbus-canvas" aria-hidden="true"></canvas>
+            <span class="nimbus-drop" aria-hidden="true"></span>
+
+            <!-- Nav Items (5 items: Home, Games, Stats, Leaderboard, Profile) -->
+            <!-- 1. Home -->
+            <button
+              class="nav-item nimbus-item active"
+              data-navigate="home"
+              data-screen="home"
+              type="button"
+              aria-label="Home"
+              aria-current="page"
+            >
+              <span class="nv-ico" data-fx="glow">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3.5 11.2 12 4l8.5 7.2" />
+                  <path d="M6 9.6V20h12V9.6" />
+                  <path class="nv-door" d="M10 20v-5h4v5Z" />
+                </svg>
+              </span>
+              <span class="nimbus-label">Home</span>
+            </button>
+
+            <!-- 2. Games -->
+            <button
+              class="nav-item nimbus-item"
+              data-navigate="games"
+              data-screen="games"
+              type="button"
+              aria-label="Games"
+            >
+              <span class="nv-ico" data-fx="pop">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="6" y1="12" x2="10" y2="12" />
+                  <line x1="8" y1="10" x2="8" y2="14" />
+                  <line x1="15" y1="13" x2="15.01" y2="13" />
+                  <line x1="18" y1="11" x2="18.01" y2="11" />
+                  <rect x="2" y="6" width="20" height="12" rx="6" />
+                </svg>
+              </span>
+              <span class="nimbus-label">Games</span>
+            </button>
+
+            <!-- 3. Stats -->
+            <button
+              class="nav-item nimbus-item"
+              data-navigate="stats"
+              data-screen="stats"
+              type="button"
+              aria-label="Stats"
+            >
+              <span class="nv-ico" data-fx="drop">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="20" x2="18" y2="10" />
+                  <line x1="12" y1="20" x2="12" y2="4" />
+                  <line x1="6" y1="20" x2="6" y2="14" />
+                  <line x1="2" y1="20" x2="22" y2="20" />
+                </svg>
+              </span>
+              <span class="nimbus-label">Stats</span>
+            </button>
+
+            <!-- 4. Leaderboard -->
+            <button
+              class="nav-item nimbus-item"
+              data-navigate="leaderboard"
+              data-screen="leaderboard"
+              type="button"
+              aria-label="Leaderboard"
+            >
+              <span class="nv-ico" data-fx="plane">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                  <path d="M4 22h16" />
+                  <path d="M10 14.66V17c0 .55-.45 1-1 1H8c-.55 0-1 .45-1 1v1c0 .55.45 1 1 1h8c.55 0 1-.45 1-1v-1c0-.55-.45-1-1-1h-1c-.55 0-1-.45-1-1v-2.34" />
+                  <path d="M6 4h12a2 2 0 0 1 2 2v3a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6V6a2 2 0 0 1 2-2Z" />
+                </svg>
+              </span>
+              <span class="nimbus-label">Leaderboard</span>
+            </button>
+
+            <!-- 5. Profile -->
+            <button
+              class="nav-item nimbus-item"
+              data-navigate="profile"
+              data-screen="profile"
+              type="button"
+              aria-label="Profile"
+            >
+              <span class="nv-ico" data-fx="wave">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="8.5" r="3.8" />
+                  <path d="M4.8 20c1.2-3.4 4-5 7.2-5s6 1.6 7.2 5" />
+                </svg>
+              </span>
+              <span class="nimbus-label">Profile</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Desktop Outer Frame Footer -->
+    <footer class="desktop-rtech-footer">
+      <div class="desktop-rtech-inner">
+        <span class="d-brand"><strong>rTechCoding</strong></span>
+        <span class="d-sep">•</span>
+        <span class="d-tag">Crafted by <strong>Rahat Ansari</strong></span>
+        <span class="d-sep">•</span>
+        <span class="d-tagline">&lt;/ Think. Code. Build. /&gt;</span>
+        <span class="d-sep">•</span>
+        <a
+          href="https://github.com/rTechCoding"
+          target="_blank"
+          rel="noopener"
+          class="d-link"
+        >
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            style="vertical-align: -1.5px; margin-right: 3px"
+          >
+            <path
+              d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"
+            />
+          </svg>
+          <span>github.com/rTechCoding ↗</span>
+        </a>
+      </div>
+    </footer>
+
+    <!-- ==================== MODAL: NOTIFICATIONS POPUP ==================== -->
+    <div id="modal-notifications" class="app-modal">
+      <div class="modal-backdrop" id="notif-modal-backdrop"></div>
+      <div class="modal-dialog notif-modal-dialog">
+        <div class="notif-modal-header">
+          <div class="notif-header-title">
+            <div class="notif-bell-icon-wrap">
+              <i class="fa-solid fa-bell"></i>
+              <span class="notif-header-badge" id="modal-notif-count"
+                >3 New</span
+              >
+            </div>
+            <h3>Game Notifications</h3>
+          </div>
+          <button
+            class="modal-close-btn"
+            id="btn-close-notif-modal"
+            type="button"
+            aria-label="Close"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Auto-delete countdown bar after Mark all as Read -->
+        <div
+          id="notif-auto-delete-bar"
+          class="notif-auto-delete-bar"
+          style="display: none"
+        >
+          <span class="auto-del-text"
+            ><i class="fa-solid fa-clock-rotate-left fa-spin"></i> Marked as
+            read. Deleting in
+            <strong id="notif-delete-sec">60</strong>s...</span
+          >
+          <button
+            id="btn-delete-notifs-now"
+            class="btn-del-notif-action"
+            type="button"
+            title="Delete Now"
+          >
+            🗑️ Delete Now
+          </button>
+        </div>
+
+        <div class="notif-modal-body" id="notif-items-list">
+          <!-- Notification 1: Tournament Victory -->
+          <div class="notif-card unread">
+            <div class="notif-card-icon icon-trophy">
+              <i class="fa-solid fa-trophy"></i>
+            </div>
+            <div class="notif-card-content">
+              <div class="notif-card-top">
+                <span class="notif-tag tag-tourney">Tournament</span>
+                <span class="notif-time">10m ago</span>
+              </div>
+              <h4>Victory Reward Claimed! 🏆</h4>
+              <p>
+                You earned 1st rank in the Weekend Arena!
+                <strong>+500 Coins</strong> and <strong>+25 Gems</strong> added
+                to your vault.
+              </p>
+            </div>
+            <div class="notif-unread-dot"></div>
+          </div>
+
+          <!-- Notification 2: Friend Request -->
+          <div class="notif-card unread">
+            <div class="notif-card-icon icon-friend">
+              <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <div class="notif-card-content">
+              <div class="notif-card-top">
+                <span class="notif-tag tag-friend">Friend</span>
+                <span class="notif-time">1h ago</span>
+              </div>
+              <h4>Friend Request Accepted 👥</h4>
+              <p>
+                <strong>Rahat Gamer</strong> accepted your challenge link! Send
+                an invite to play Chess or 4-Player Ludo.
+              </p>
+            </div>
+            <div class="notif-unread-dot"></div>
+          </div>
+
+          <!-- Notification 3: Daily Streak Milestone -->
+          <div class="notif-card unread">
+            <div class="notif-card-icon icon-streak">
+              <i class="fa-solid fa-fire"></i>
+            </div>
+            <div class="notif-card-content">
+              <div class="notif-card-top">
+                <span class="notif-tag tag-streak">Streak</span>
+                <span class="notif-time">3h ago</span>
+              </div>
+              <h4>Streak Milestone Achieved! 🔥</h4>
+              <p>
+                3-Day Win Streak active! You unlocked the <em>On Fire</em> badge
+                and received <strong>+100 Coins</strong> bonus.
+              </p>
+            </div>
+            <div class="notif-unread-dot"></div>
+          </div>
+        </div>
+
+        <div class="notif-modal-footer">
+          <button
+            class="notif-action-btn read-all-btn"
+            id="btn-mark-all-read"
+            type="button"
+          >
+            <i class="fa-solid fa-check-double"></i> Mark All as Read
+          </button>
+          <button
+            class="notif-action-btn close-notif-btn"
+            id="btn-dismiss-notif"
+            type="button"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: FRIEND REQUESTS & PLAY TOGETHER ==================== -->
+    <div id="modal-friend-requests" class="app-modal">
+      <div class="modal-backdrop" id="friend-modal-backdrop"></div>
+      <div class="modal-dialog friend-modal-dialog">
+        <div class="friend-modal-header">
+          <div class="friend-header-title">
+            <div class="friend-icon-wrap">
+              <i class="fa-solid fa-user-group"></i>
+              <span class="friend-header-badge" id="modal-friend-badge-count"
+                >2</span
+              >
+            </div>
+            <div>
+              <h3>Friends &amp; Play Together</h3>
+              <p class="friend-modal-sub">
+                Accept requests to share play links &amp; conquer boards
+                together!
+              </p>
+            </div>
+          </div>
+          <button
+            class="modal-close-btn"
+            id="btn-close-friend-modal"
+            type="button"
+            aria-label="Close"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="friend-tabs-nav">
+          <button
+            class="friend-tab-btn active"
+            id="tab-btn-requests"
+            data-friend-tab="requests"
+            type="button"
+          >
+            <i class="fa-solid fa-user-clock"></i> Incoming Requests
+            <span class="tab-chip" id="chip-req-count">2</span>
+          </button>
+          <button
+            class="friend-tab-btn"
+            id="tab-btn-accepted"
+            data-friend-tab="accepted"
+            type="button"
+          >
+            <i class="fa-solid fa-user-check"></i> Accepted Friends
+            <span class="tab-chip" id="chip-friends-count">0</span>
+          </button>
+        </div>
+
+        <!-- Tab 1: Incoming Friend Requests -->
+        <div class="friend-tab-pane active" id="pane-friend-requests">
+          <div class="friend-list-container" id="friend-requests-list">
+            <!-- Rendered dynamically via JS -->
+          </div>
+        </div>
+
+        <!-- Tab 2: Accepted Friends with "Play with Friend Share Link" -->
+        <div
+          class="friend-tab-pane"
+          id="pane-friend-accepted"
+          style="display: none"
+        >
+          <div class="friend-list-container" id="friends-accepted-list">
+            <!-- Rendered dynamically via JS -->
+          </div>
+        </div>
+
+        <div class="friend-modal-footer">
+          <button
+            class="friend-action-btn close-friend-btn"
+            id="btn-dismiss-friend-modal"
+            type="button"
+          >
+            Close Window
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: PLAY WITH FRIEND DIRECT SHARE LINK ==================== -->
+    <div id="modal-share-play-link" class="app-modal">
+      <div class="modal-backdrop" id="share-link-backdrop"></div>
+      <div class="modal-dialog share-link-dialog">
+        <div class="modal-header">
+          <div class="share-link-title-box">
+            <span class="share-title-icon"
+              ><i class="fa-solid fa-share-nodes text-cyan-400"></i
+            ></span>
+            <div>
+              <h3 id="share-modal-title">Play with Friend</h3>
+              <p class="share-modal-sub">
+                Share match link with friend to jump in and play together!
+              </p>
+            </div>
+          </div>
+          <button
+            class="modal-close-btn"
+            id="btn-close-share-link"
+            type="button"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Target Friend Header Card -->
+          <div class="share-friend-card" id="share-target-friend-card">
+            <!-- Injected dynamically -->
+          </div>
+
+          <!-- Game Selector -->
+          <div class="form-group">
+            <label class="form-label">Choose Match Game</label>
+            <div class="share-game-picker-row">
+              <button
+                type="button"
+                class="share-game-opt active"
+                data-game="ludo"
+              >
+                <span class="opt-emoji">🎲</span>
+                <span class="opt-text">Ludo</span>
+              </button>
+              <button
+                type="button"
+                class="share-game-opt"
+                data-game="tictactoe"
+              >
+                <span class="opt-emoji">❌⭕</span>
+                <span class="opt-text">Tic-Tac-Toe</span>
+              </button>
+              <button type="button" class="share-game-opt" data-game="chess">
+                <span class="opt-emoji">♟️</span>
+                <span class="opt-text">Chess</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Generated Match Link Box -->
+          <div class="form-group">
+            <label class="form-label">Direct Room Play Link</label>
+            <div class="share-link-box">
+              <input
+                type="text"
+                id="share-play-link-input"
+                class="share-link-input"
+                readonly
+                value=""
+              />
+              <button
+                id="btn-copy-play-link"
+                class="btn-copy-play-link"
+                type="button"
+                title="Copy Match Link"
+              >
+                <i class="fa-solid fa-copy"></i> Copy Link
+              </button>
+            </div>
+          </div>
+
+          <!-- Social Share Buttons -->
+          <div class="share-social-grid">
+            <button
+              id="btn-share-whatsapp"
+              class="btn-social-share btn-whatsapp"
+              type="button"
+            >
+              <i class="fa-brands fa-whatsapp"></i> Share on WhatsApp
+            </button>
+            <button
+              id="btn-share-generic"
+              class="btn-social-share btn-generic"
+              type="button"
+            >
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> More
+              Options
+            </button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button
+            id="btn-start-friend-match"
+            class="btn-primary w-full"
+            type="button"
+          >
+            <i class="fa-solid fa-gamepad"></i> Open Match Lobby Now ➔
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: MATCHMAKING ANIMATION (Before Game Details) ==================== -->
+    <div
+      id="modal-matchmaking"
+      class="gv-matchmaking-modal"
+      style="display: none"
+    >
+      <div
+        class="matchmaking-backdrop"
+        onclick="window.app.cancelMatchmaking()"
+      ></div>
+      <div class="matchmaking-dialog">
+        <button
+          class="matchmaking-close-btn"
+          onclick="window.app.cancelMatchmaking()"
+          title="Cancel"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div id="matchmaking-body">
+          <!-- Injected dynamically via app.js -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: GAME SETUP ==================== -->
+    <div id="modal-game-setup" class="app-modal">
+      <div class="modal-backdrop" onclick="window.app.closeGameSetup()"></div>
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3 id="setup-modal-title">Game Setup</h3>
+          <button id="btn-close-setup" class="modal-close-btn">✕</button>
+        </div>
+        <p id="setup-modal-desc" class="modal-subtitle">
+          Configure match settings before starting.
+        </p>
+
+        <div class="modal-body">
+          <!-- Universal Mode Selector (AI vs Local Friend vs Online Room) -->
+          <div class="form-group">
+            <label class="form-label">Game Mode</label>
+            <div class="segmented-control three-way">
+              <label class="segment-opt">
+                <input
+                  type="radio"
+                  name="global-play-mode"
+                  value="ai"
+                  checked
+                />
+                <span>🤖 vs AI</span>
+              </label>
+              <label class="segment-opt">
+                <input type="radio" name="global-play-mode" value="pvp" />
+                <span>👥 Local</span>
+              </label>
+              <label class="segment-opt">
+                <input type="radio" name="global-play-mode" value="online" />
+                <span>🌐 Online Link</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Custom Player Names Input -->
+          <div class="form-group player-names-box">
+            <label class="form-label">Player Names</label>
+            <div class="player-names-grid">
+              <div class="name-field">
+                <span class="name-field-badge">Player 1 (You)</span>
+                <input
+                  type="text"
+                  id="setup-player1-name"
+                  class="form-input"
+                  placeholder="Your Name"
+                  value="Rahat Gamer"
+                  maxlength="16"
+                />
+              </div>
+              <div class="name-field" id="setup-player2-wrap">
+                <span id="setup-p2-badge" class="name-field-badge"
+                  >Player 2 (Opponent)</span
+                >
+                <input
+                  type="text"
+                  id="setup-player2-name"
+                  class="form-input"
+                  placeholder="Opponent Name"
+                  value="Friend"
+                  maxlength="16"
+                />
+              </div>
+              <div
+                class="name-field"
+                id="setup-player3-wrap"
+                style="display: none"
+              >
+                <span class="name-field-badge">Player 3 (Green)</span>
+                <input
+                  type="text"
+                  id="setup-player3-name"
+                  class="form-input"
+                  placeholder="Player 3 Name"
+                  value="Green"
+                  maxlength="16"
+                />
+              </div>
+              <div
+                class="name-field"
+                id="setup-player4-wrap"
+                style="display: none"
+              >
+                <span class="name-field-badge">Player 4 (Blue)</span>
+                <input
+                  type="text"
+                  id="setup-player4-name"
+                  class="form-input"
+                  placeholder="Player 4 Name"
+                  value="Blue"
+                  maxlength="16"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Online Room Options (shown when 'online' is chosen) -->
+          <div
+            id="setup-online-room-box"
+            class="online-setup-box"
+            style="display: none"
+          >
+            <div class="online-room-actions">
+              <button id="btn-create-new-room" class="btn-online-tab active">
+                Create New Room
+              </button>
+              <button id="btn-show-join-box" class="btn-online-tab">
+                Join with Code
+              </button>
+            </div>
+
+            <div
+              id="sub-box-join"
+              style="display: none"
+              class="join-input-group"
+            >
+              <input
+                type="text"
+                id="input-join-room-code"
+                class="form-input text-center uppercase"
+                placeholder="Enter 6-char Room Code"
+                maxlength="10"
+              />
+              <button id="btn-confirm-join-code" class="btn-primary">
+                Join Room ➔
+              </button>
+            </div>
+            <p id="online-room-hint" class="form-hint text-center">
+              Creates a private room with a shareable link and 6-letter game
+              code for your friend.
+            </p>
+
+            <!-- Play with Accepted Friends Quick Invite -->
+            <div
+              class="setup-friends-quick-invite"
+              id="setup-friends-invite-section"
+            >
+              <div class="friends-invite-header">
+                <span class="friends-invite-title"
+                  ><i class="fa-solid fa-user-group text-cyan-400"></i> Play
+                  with Accepted Friends</span
+                >
+                <button
+                  type="button"
+                  class="btn-open-friend-manager"
+                  id="btn-open-friends-from-setup"
+                >
+                  Manage Friends
+                </button>
+              </div>
+              <div
+                class="friends-invite-chips-list"
+                id="setup-friends-chips-container"
+              >
+                <!-- Dynamically populated if accepted friends exist -->
+              </div>
+            </div>
+          </div>
+
+          <!-- ============ LUDO SETUP OPTIONS ============ -->
+          <div id="setup-options-ludo" class="setup-game-section">
+            <div id="ludo-battle-mode-group" class="form-group">
+              <label class="form-label">Battle Mode</label>
+              <div class="segmented-control">
+                <label class="segment-opt">
+                  <input
+                    type="radio"
+                    name="ludo-mode"
+                    value="individual"
+                    checked
+                  />
+                  <span>⚔️ Individual</span>
+                </label>
+                <label class="segment-opt">
+                  <input type="radio" name="ludo-mode" value="team" />
+                  <span>🛡️ Team (2 vs 2)</span>
+                </label>
+              </div>
+              <small class="form-hint" id="ludo-mode-hint"
+                >Team Mode: Red + Yellow (Team A) vs Green + Blue (Team B).
+                Teammates cannot capture each other!</small
+              >
+            </div>
+
+            <div id="ludo-player-count-group" class="form-group">
+              <label class="form-label">Number of Players</label>
+              <select id="ludo-player-count" class="form-select">
+                <option value="4" selected>4 Players (Full Board)</option>
+                <option value="3">3 Players</option>
+                <option value="2">2 Players (Duel)</option>
+              </select>
+            </div>
+
+            <!-- 2-Player Format: Single vs Double / Team -->
+            <div
+              id="ludo-two-player-format-group"
+              class="form-group"
+              style="display: none"
+            >
+              <label class="form-label">2-Player Game Format</label>
+              <div class="segmented-control">
+                <label class="segment-opt">
+                  <input
+                    type="radio"
+                    name="ludo-two-player-format"
+                    value="single"
+                    checked
+                  />
+                  <span>👤 Single (1 Color Each)</span>
+                </label>
+                <label class="segment-opt">
+                  <input
+                    type="radio"
+                    name="ludo-two-player-format"
+                    value="double"
+                  />
+                  <span>👥 Double (2 Colors Each)</span>
+                </label>
+              </div>
+              <small class="form-hint" id="two-player-format-hint">
+                <strong>Single:</strong> 1 Color each (Red vs Yellow).<br />
+                <strong>Double:</strong> Team 1 (Red &amp; Yellow) vs Team 2
+                (Blue &amp; Green)!
+              </small>
+            </div>
+
+            <div id="ludo-difficulty-group" class="form-group">
+              <label class="form-label">Computer AI Level</label>
+              <select id="ludo-difficulty" class="form-select">
+                <option value="easy">Easy (Casual)</option>
+                <option value="medium" selected>Medium (Strategic)</option>
+                <option value="hard">Hard (Aggressive Pro)</option>
+              </select>
+            </div>
+
+            <div id="ludo-roster-group" class="form-group">
+              <label class="form-label"
+                >Player Roster (Toggle Bot vs Human)</label
+              >
+              <div class="player-roster-list">
+                <div class="roster-slot slot-red">
+                  <span class="slot-badge badge-red">RED</span>
+                  <span class="slot-name">Player 1 (You)</span>
+                  <label class="toggle-sm"
+                    ><input type="checkbox" id="ludo-p1-ai" /><span
+                      class="slider-sm"
+                    ></span>
+                    Bot</label
+                  >
+                </div>
+                <div class="roster-slot slot-yellow">
+                  <span class="slot-badge badge-yellow">YELLOW</span>
+                  <span class="slot-name">Player 2</span>
+                  <label class="toggle-sm"
+                    ><input type="checkbox" id="ludo-p2-ai" checked /><span
+                      class="slider-sm"
+                    ></span>
+                    Bot</label
+                  >
+                </div>
+                <div id="ludo-p3-config" class="roster-slot slot-green">
+                  <span class="slot-badge badge-green">GREEN</span>
+                  <span class="slot-name">Player 3</span>
+                  <label class="toggle-sm"
+                    ><input type="checkbox" id="ludo-p3-ai" checked /><span
+                      class="slider-sm"
+                    ></span>
+                    Bot</label
+                  >
+                </div>
+                <div id="ludo-p4-config" class="roster-slot slot-blue">
+                  <span class="slot-badge badge-blue">BLUE</span>
+                  <span class="slot-name">Player 4</span>
+                  <label class="toggle-sm"
+                    ><input type="checkbox" id="ludo-p4-ai" checked /><span
+                      class="slider-sm"
+                    ></span>
+                    Bot</label
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============ TIC-TAC-TOE SETUP OPTIONS ============ -->
+          <div
+            id="setup-options-ttt"
+            class="setup-game-section"
+            style="display: none"
+          >
+            <div class="form-group">
+              <label class="form-label">Choose Your Symbol</label>
+              <div class="segmented-control">
+                <label class="segment-opt">
+                  <input type="radio" name="ttt-symbol" value="X" checked />
+                  <span>❌ Play as X (First)</span>
+                </label>
+                <label class="segment-opt">
+                  <input type="radio" name="ttt-symbol" value="O" />
+                  <span>⭕ Play as O (Second)</span>
+                </label>
+              </div>
+            </div>
+
+            <div id="ttt-difficulty-group" class="form-group">
+              <label class="form-label">AI Difficulty Level</label>
+              <select id="ttt-difficulty" class="form-select">
+                <option value="easy">Easy (Random moves)</option>
+                <option value="medium" selected>Medium (Adaptive)</option>
+                <option value="hard">Hard (Invincible Minimax)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- ============ CHESS SETUP OPTIONS ============ -->
+          <div
+            id="setup-options-chess"
+            class="setup-game-section"
+            style="display: none"
+          >
+            <div class="form-group">
+              <label class="form-label">Play Side</label>
+              <div class="segmented-control">
+                <label class="segment-opt">
+                  <input type="radio" name="chess-color" value="w" checked />
+                  <span>♙ White (First Move)</span>
+                </label>
+                <label class="segment-opt">
+                  <input type="radio" name="chess-color" value="b" />
+                  <span>♟ Black</span>
+                </label>
+              </div>
+            </div>
+
+            <div id="chess-difficulty-group" class="form-group">
+              <label class="form-label">AI Engine Depth</label>
+              <select id="chess-difficulty" class="form-select">
+                <option value="easy">Novice (Fast / Basic)</option>
+                <option value="medium" selected>
+                  Club Player (Positional)
+                </option>
+                <option value="hard">Master (Alpha-Beta Minimax)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Time Control</label>
+              <select id="chess-timer-select" class="form-select">
+                <option value="3">3 Minutes (Blitz)</option>
+                <option value="5">5 Minutes (Rapid)</option>
+                <option value="10" selected>10 Minutes (Standard)</option>
+                <option value="0">Casual (No Clock)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-start-game" class="btn-giant-start">
+            START GAME <span class="arrow-sparkle">🚀</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: ROOM LOBBY / SHARE LINK ==================== -->
+    <div id="modal-room-lobby" class="app-modal">
+      <div class="modal-backdrop" id="lobby-modal-backdrop"></div>
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3 id="lobby-modal-title">Game Room Ready! 🌐</h3>
+          <button
+            class="modal-close-btn"
+            id="btn-close-lobby-modal"
+            type="button"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="room-lobby-body">
+          <!-- HOST VIEW ONLY: Shown only to Room Owner/Creator -->
+          <div id="lobby-host-view">
+            <p class="modal-subtitle">
+              Share this code or link with your friend to play together in
+              real-time!
+            </p>
+
+            <div class="room-code-display-card">
+              <span class="room-code-label">GAME ROOM CODE</span>
+              <div class="room-code-val" id="lobby-room-code">LUDO-8472</div>
+              <button id="btn-copy-code-action" class="btn-copy-lg">
+                📋 Copy Code
+              </button>
+            </div>
+
+            <div class="share-link-group">
+              <input
+                type="text"
+                id="lobby-share-link-input"
+                class="form-input share-link-text"
+                readonly
+                value="https://..."
+              />
+              <button id="btn-copy-link-action" class="btn-primary">
+                Copy Link
+              </button>
+            </div>
+
+            <div class="room-action-buttons-group">
+              <button
+                id="btn-share-whatsapp"
+                class="btn-share-whatsapp"
+                type="button"
+              >
+                <svg
+                  class="wa-btn-icon"
+                  viewBox="0 0 24 24"
+                  width="22"
+                  height="22"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24zm4.52 11.66c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.07-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43s-.56-1.34-.76-1.84c-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07s.89 2.4 1.02 2.57c.12.17 1.75 2.68 4.24 3.76.59.26 1.05.41 1.41.53.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.12-.22-.19-.47-.31z"
+                  />
+                </svg>
+                <span>Share via WhatsApp</span>
+              </button>
+              <button
+                id="btn-native-share"
+                class="btn-share-other"
+                type="button"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="18" cy="5" r="3"></circle>
+                  <circle cx="6" cy="12" r="3"></circle>
+                  <circle cx="18" cy="19" r="3"></circle>
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                </svg>
+                <span>Other Apps</span>
+              </button>
+            </div>
+
+            <!-- Status Strip: changes to show friend when joined -->
+            <div class="lobby-waiting-status" id="lobby-status-strip">
+              <div class="live-dot pulse-lg" id="lobby-status-dot"></div>
+              <span id="lobby-waiting-text"
+                >Waiting for friend to connect...</span
+              >
+            </div>
+
+            <!-- Connected Friend Profile Box (Appears when friend joins!) -->
+            <div
+              id="lobby-friend-card"
+              class="lobby-friend-connected-card"
+              style="display: none"
+            >
+              <div class="friend-card-avatar" id="lobby-friend-avatar">🦊</div>
+              <div class="friend-card-info">
+                <div class="friend-status-pill">
+                  Friend Connected • Ready to Play
+                </div>
+                <strong class="friend-card-name" id="lobby-friend-name"
+                  >Friend</strong
+                >
+              </div>
+              <span class="friend-connected-check">✅</span>
+            </div>
+          </div>
+
+          <!-- GUEST / JOIN ROOM VIEW: Shown ONLY to user who joined room (NO share buttons, NO links, NO play button) -->
+          <div
+            id="lobby-guest-view"
+            style="display: none"
+            class="guest-lobby-wrap"
+          >
+            <div class="room-code-badge-strip">
+              <span>Connected Room Code:</span>
+              <strong id="lobby-guest-code-display">ABC123</strong>
+            </div>
+
+            <div
+              id="lobby-guest-mode-badge"
+              style="
+                display: none;
+                margin-bottom: 12px;
+                font-weight: 700;
+                font-size: 0.82rem;
+                color: var(--primary);
+                background: rgba(99, 102, 241, 0.1);
+                border: 1px solid rgba(99, 102, 241, 0.25);
+                border-radius: 12px;
+                padding: 6px 12px;
+                text-align: center;
+              "
+            >
+              🎲 2 Players • Double (2 Colors Each)
+            </div>
+
+            <div class="guest-host-connected-box">
+              <div class="gh-avatar" id="lobby-guest-host-avatar">🥷</div>
+              <div class="gh-info">
+                <span class="gh-role">Room Creator (Owner)</span>
+                <strong class="gh-name" id="lobby-guest-host-name">Host</strong>
+              </div>
+              <span class="gh-crown">👑</span>
+            </div>
+
+            <div class="guest-waiting-card">
+              <div class="live-dot pulse-lg"></div>
+              <div class="guest-waiting-text-wrap">
+                <h4 id="guest-waiting-heading">
+                  Waiting for Host to start match...
+                </h4>
+                <p>
+                  The game will start automatically on your screen as soon as
+                  <strong id="guest-host-name-highlight"
+                    >the room creator</strong
+                  >
+                  clicks Start!
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer Buttons: Shown to Room Owner (Host) -->
+        <div
+          class="modal-footer room-lobby-footer"
+          id="lobby-host-footer"
+          style="display: flex; flex-direction: column; gap: 8px"
+        >
+          <button
+            id="btn-start-room-now"
+            class="btn-start-game-now"
+            type="button"
+          >
+            <span id="btn-start-room-text">START MATCH WITH FRIEND 🚀</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: JOIN GAME WITH NAME ==================== -->
+    <div id="modal-join-game-with-name" class="app-modal">
+      <div class="modal-backdrop" id="join-modal-backdrop"></div>
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3 id="join-modal-title">Join Game Match! 🎮</h3>
+          <button
+            class="modal-close-btn"
+            id="btn-close-join-modal"
+            type="button"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="invite-banner-box">
+            <span class="invite-icon">🤝</span>
+            <div class="invite-text">
+              <p id="join-invite-text">
+                <strong>Rahat</strong> invited you to play!
+              </p>
+              <span id="join-invite-game-badge" class="badge victory"
+                >Ludo Championship</span
+              >
+            </div>
+          </div>
+
+          <div class="room-code-badge-strip">
+            <span>Room Code:</span>
+            <strong id="join-modal-room-code">LUDO-8472</strong>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label"
+              >Enter Your Player Name
+              <span style="color: #ef4444; font-weight: 800"
+                >* (Required)</span
+              ></label
+            >
+            <input
+              type="text"
+              id="input-join-player-name"
+              class="form-input text-center"
+              maxlength="16"
+              placeholder="Your Name is Required"
+              required
+            />
+            <small
+              id="join-name-error"
+              class="form-hint"
+              style="color: #ef4444; display: none; font-weight: 700"
+              >⚠️ Please enter your name to join the match!</small
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Pick Your Avatar</label>
+            <div class="avatar-picker-grid mini">
+              <span
+                class="join-avatar-item selected"
+                data-avatar="🥷"
+                title="Ninja"
+                >🥷</span
+              >
+              <span class="join-avatar-item" data-avatar="👑" title="Crown"
+                >👑</span
+              >
+              <span class="join-avatar-item" data-avatar="🦊" title="Fox"
+                >🦊</span
+              >
+              <span class="join-avatar-item" data-avatar="🤖" title="Robot"
+                >🤖</span
+              >
+              <span class="join-avatar-item" data-avatar="⚡" title="Lightning"
+                >⚡</span
+              >
+              <span class="join-avatar-item" data-avatar="🦄" title="Unicorn"
+                >🦄</span
+              >
+              <span class="join-avatar-item" data-avatar="🧙‍♂️" title="Wizard"
+                >🧙‍♂️</span
+              >
+              <span class="join-avatar-item" data-avatar="🐲" title="Dragon"
+                >🐲</span
+              >
+            </div>
+          </div>
+        </div>
+        <div
+          class="modal-footer"
+          style="display: flex; flex-direction: column; gap: 8px"
+        >
+          <button id="btn-confirm-join-with-name" class="btn-giant-start">
+            JOIN MATCH & WAIT FOR HOST ➔
+          </button>
+          <button
+            type="button"
+            id="btn-decline-join-modal"
+            class="btn-text"
+            style="
+              color: var(--text-dim);
+              font-size: 0.85rem;
+              padding: 4px;
+              text-decoration: underline;
+            "
+          >
+            Or Decline & Browse Games
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: MULTI-COLOR ALERT & CONFIRM POPUP ==================== -->
+    <div id="modal-alert-popup" class="app-modal">
+      <div class="modal-backdrop" id="alert-popup-backdrop"></div>
+      <div class="modal-dialog alert-popup-dialog" id="alert-popup-dialog">
+        <div class="alert-popup-glow" id="alert-popup-glow"></div>
+        <div class="alert-popup-icon-ring" id="alert-popup-icon-wrap">
+          <span id="alert-popup-icon">🔔</span>
+        </div>
+        <h3 id="alert-popup-title" class="alert-popup-title">Notification</h3>
+        <p id="alert-popup-message" class="alert-popup-message">
+          Description goes here.
+        </p>
+
+        <div class="alert-popup-actions" id="alert-popup-actions">
+          <button
+            id="btn-alert-cancel"
+            class="btn-popup-cancel"
+            style="display: none"
+          >
+            Cancel
+          </button>
+          <button id="btn-alert-confirm" class="btn-popup-confirm">OK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: GAME OVER ==================== -->
+    <div id="modal-game-over" class="app-modal">
+      <div class="modal-backdrop"></div>
+      <div class="modal-dialog celebration-dialog">
+        <!-- Floating celebration confetti particles -->
+        <div class="chess-confetti-layer" aria-hidden="true">
+          <span class="c-fleck cf-1"></span>
+          <span class="c-fleck cf-2"></span>
+          <span class="c-fleck cf-3"></span>
+          <span class="c-fleck cf-4"></span>
+          <span class="c-fleck cf-5"></span>
+          <span class="c-fleck cf-6"></span>
+        </div>
+
+        <div class="game-over-banner">
+          <!-- Top Trophy with Golden Laurels -->
+          <div class="trophy-wrapper">
+            <svg class="chess-laurel-svg laurel-left" viewBox="0 0 50 80" fill="none">
+              <path d="M42 75 C24 60, 14 38, 22 8" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+              <ellipse cx="32" cy="64" rx="5" ry="9" transform="rotate(-30 32 64)" fill="url(#chessGoldGrad)"/>
+              <ellipse cx="20" cy="50" rx="5" ry="9" transform="rotate(-40 20 50)" fill="url(#chessGoldGrad)"/>
+              <ellipse cx="16" cy="34" rx="4.8" ry="8.5" transform="rotate(-30 16 34)" fill="url(#chessGoldGrad)"/>
+              <ellipse cx="20" cy="20" rx="4.5" ry="8" transform="rotate(-15 20 20)" fill="url(#chessGoldGrad)"/>
+              <ellipse cx="28" cy="9" rx="4" ry="7" transform="rotate(10 28 9)" fill="url(#chessGoldGrad)"/>
+            </svg>
+
+            <div class="trophy-bounce-box">
+              <div class="trophy-glow-halo"></div>
+              <div class="trophy-bounce">🏆</div>
+            </div>
+
+            <svg class="chess-laurel-svg laurel-right" viewBox="0 0 50 80" fill="none">
+              <defs>
+                <linearGradient id="chessGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fef08a"/>
+                  <stop offset="45%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#b45309"/>
+                </linearGradient>
+              </defs>
+              <path d="M8 75 C26 60, 36 38, 28 8" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+              <ellipse cx="18" cy="64" rx="5" ry="9" transform="rotate(30 18 64)" fill="url(#chessGoldGrad)"/>
+              <ellipse cx="30" cy="50" rx="5" ry="9" transform="rotate(40 30 50)" fill="url(#chessGoldGrad)"/>
+              <ellipse cx="34" cy="34" rx="4.8" ry="8.5" transform="rotate(30 34 34)" fill="url(#chessGoldGrad)"/>
+              <ellipse cx="30" cy="20" rx="4.5" ry="8" transform="rotate(15 30 20)" fill="url(#chessGoldGrad)"/>
+              <ellipse cx="22" cy="9" rx="4" ry="7" transform="rotate(-10 22 9)" fill="url(#chessGoldGrad)"/>
+            </svg>
+          </div>
+
+          <!-- 3D Purple Ribbon Banner for Title -->
+          <div class="chess-ribbon-container">
+            <div class="ribbon-tail ribbon-tail-left"></div>
+            <div class="ribbon-body">
+              <h2 id="game-over-title">Victory!</h2>
+            </div>
+            <div class="ribbon-tail ribbon-tail-right"></div>
+          </div>
+
+          <p id="game-over-message">You conquered the match with style!</p>
+        </div>
+
+        <div class="modal-action-stack">
+          <button id="btn-game-over-again" class="btn-primary btn-game-over-action btn-action-again">
+            <i class="fa-solid fa-arrows-rotate"></i> <span>Play Again</span>
+          </button>
+          <button id="btn-game-over-restart" class="btn-secondary btn-game-over-action btn-action-restart">
+            <i class="fa-solid fa-gear"></i> <span>New Setup</span>
+          </button>
+          <button id="btn-game-over-home" class="btn-text btn-game-over-action btn-action-home">
+            <i class="fa-solid fa-house"></i> <span>Back to Home</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: INTERACTIVE PIECE & GOTI RULES GUIDE ==================== -->
+    <div id="modal-piece-guide" class="app-modal">
+      <div
+        class="modal-backdrop"
+        onclick="window.pieceGuideEngine.close()"
+      ></div>
+      <div class="modal-dialog piece-guide-dialog">
+        <div class="modal-header">
+          <div class="guide-header-title">
+            <span id="guide-modal-badge" class="guide-header-badge"
+              >Rules & Moves</span
+            >
+            <h3 id="guide-modal-heading">📖 Rules & Strategy Guide</h3>
+          </div>
+          <button
+            class="modal-close-btn"
+            onclick="window.pieceGuideEngine.close()"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Piece Selector Carousel Chips -->
+        <div class="piece-selector-scroll" id="piece-guide-selector">
+          <!-- Rendered dynamically by pieceGuideEngine -->
+        </div>
+
+        <div class="piece-guide-content">
+          <!-- Top Hero Badge of Active Piece -->
+          <div class="piece-hero-card">
+            <div class="piece-hero-info">
+              <h4 id="guide-piece-title">Knight (घोड़ा)</h4>
+              <p id="guide-piece-desc" class="guide-piece-desc">
+                The only piece that can jump over other pieces.
+              </p>
+            </div>
+            <span id="guide-piece-points" class="piece-points-pill"
+              >3 Points</span
+            >
+          </div>
+
+          <!-- Interactive Animated Demo Board -->
+          <div class="guide-board-card">
+            <div class="demo-board-top-bar">
+              <span class="demo-board-label"
+                >🎮 Live Move Simulator (Click any square)</span
+              >
+              <button id="btn-play-guide-anim" class="btn-play-anim">
+                ▶️ Play Move Animation
+              </button>
+            </div>
+            <div class="guide-demo-board-wrapper">
+              <div id="guide-demo-board" class="guide-demo-grid">
+                <!-- 5x5 grid rendered dynamically -->
+              </div>
+            </div>
+            <div class="demo-board-legend">
+              <span class="legend-item"
+                ><span class="legend-dot dot-move"></span> Valid Move</span
+              >
+              <span class="legend-item"
+                ><span class="legend-dot dot-capture"></span> Capture
+                Target</span
+              >
+            </div>
+          </div>
+
+          <!-- Movement & Powers Breakdown -->
+          <div class="guide-rules-grid">
+            <div class="rule-card">
+              <div class="rule-card-header">
+                <span class="rule-icon">🚶</span>
+                <strong>How It Moves (कदम व चालें)</strong>
+              </div>
+              <p id="guide-move-rule">Moves in an L-shape.</p>
+            </div>
+
+            <div class="rule-card">
+              <div class="rule-card-header">
+                <span class="rule-icon">⚔️</span>
+                <strong>How It Captures (हमला)</strong>
+              </div>
+              <p id="guide-capture-rule">Captures where it lands.</p>
+            </div>
+
+            <div class="rule-card special-power">
+              <div class="rule-card-header">
+                <span class="rule-icon">🌟</span>
+                <strong>Special Superpowers</strong>
+              </div>
+              <p id="guide-special-rule">Can jump over pieces.</p>
+            </div>
+
+            <div class="rule-card pro-tip">
+              <div class="rule-card-header">
+                <span class="rule-icon">💡</span>
+                <strong>Grandmaster Strategy Tip</strong>
+              </div>
+              <p id="guide-pro-tip">Control the center.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn-primary" onclick="window.pieceGuideEngine.close()">
+            Got It, Let's Play! 🚀
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: COMPLETE GAME & XP RULES & GUIDES ==================== -->
+    <div id="modal-rules-guides" class="app-modal">
+      <div class="modal-backdrop" id="rules-guides-backdrop"></div>
+      <div class="modal-dialog rules-guides-dialog">
+        <div class="modal-header">
+          <h3 id="rules-modal-title">
+            <i class="fa-solid fa-book-open"></i> Rules &amp; Game Guides
+          </h3>
+          <button
+            class="modal-close-btn"
+            id="btn-close-rules-modal"
+            type="button"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Navigation Tabs for Rules Categories -->
+        <div class="rules-nav-tabs" id="rules-nav-tabs">
+          <button type="button" class="rules-tab-btn active" data-tab="xp">
+            <i class="fa-solid fa-star"></i> XP &amp; Levels
+          </button>
+          <button type="button" class="rules-tab-btn" data-tab="ludo">
+            <i class="fa-solid fa-dice"></i> Ludo
+          </button>
+          <button type="button" class="rules-tab-btn" data-tab="ttt">
+            <i class="fa-solid fa-xmarks-lines"></i> Tic-Tac-Toe
+          </button>
+          <button type="button" class="rules-tab-btn" data-tab="chess">
+            <i class="fa-solid fa-chess"></i> Chess
+          </button>
+          <button type="button" class="rules-tab-btn" data-tab="economy">
+            <i class="fa-solid fa-coins"></i> Economy
+          </button>
+        </div>
+
+        <div class="modal-body rules-modal-body">
+          <!-- Tab 1: XP & Level Progression System -->
+          <div class="rules-tab-pane active" id="pane-rules-xp">
+            <div class="guide-hero-banner">
+              <div class="hero-icon-glow">⚡</div>
+              <div class="hero-text">
+                <h4>XP &amp; Level Progression Explained</h4>
+                <p>
+                  Experience Points (XP) represent your player mastery. Earn XP
+                  from playing and winning matches to level up and unlock
+                  exclusive avatars, crowns, and badges!
+                </p>
+              </div>
+            </div>
+
+            <!-- Formula & Calculation Box -->
+            <div class="guide-card highlight-card">
+              <div class="guide-card-title">
+                <i class="fa-solid fa-calculator"></i> How the XP Bar &amp;
+                Level Works
+              </div>
+              <div class="formula-box">
+                <span class="formula-chip">Every 400 XP = 1 Level Up! 🚀</span>
+                <p class="formula-desc">
+                  Your total XP is cumulative. The XP container shows your
+                  current level's progress from <strong>0 to 400 XP</strong>:
+                </p>
+                <div class="formula-equation">
+                  <code
+                    >Current Progress = (Total XP - Level Base XP) / 400
+                    XP</code
+                  >
+                </div>
+                <p class="formula-example">
+                  Example: At <strong>3,255 Total XP</strong>, you are
+                  <strong>Level 9</strong> (Base 3,200 XP). Your bar displays
+                  <strong>55 / 400 XP (14%)</strong>. Once you reach 400 / 400,
+                  you instantly rank up to <strong>Level 10</strong>!
+                </p>
+              </div>
+            </div>
+
+            <!-- How to Earn XP & Coins -->
+            <div class="guide-card">
+              <div class="guide-card-title">
+                <i class="fa-solid fa-trophy"></i> Match Rewards Breakdown
+              </div>
+              <div class="xp-rewards-grid">
+                <div class="xp-reward-item win">
+                  <div class="reward-badge">+100 XP</div>
+                  <div class="reward-info">
+                    <strong>Match Victory 🏆</strong>
+                    <span
+                      >Win any Ludo, Chess, or Tic-Tac-Toe match (+50
+                      Coins)</span
+                    >
+                  </div>
+                </div>
+                <div class="xp-reward-item draw">
+                  <div class="reward-badge">+30 XP</div>
+                  <div class="reward-info">
+                    <strong>Draw / Stalemate 🤝</strong>
+                    <span
+                      >Tie a competitive match against player or AI (+20
+                      Coins)</span
+                    >
+                  </div>
+                </div>
+                <div class="xp-reward-item play">
+                  <div class="reward-badge">+15 XP</div>
+                  <div class="reward-info">
+                    <strong>Match Completion 🎮</strong>
+                    <span>Play any game to completion (+10 Coins)</span>
+                  </div>
+                </div>
+                <div class="xp-reward-item streak">
+                  <div class="reward-badge">🔥 Streak</div>
+                  <div class="reward-info">
+                    <strong>Win Streak Bonus</strong>
+                    <span
+                      >Win consecutive games to build fire flames and boost
+                      leaderboard ranking</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Level Ranks & Unlocks -->
+            <div class="guide-card">
+              <div class="guide-card-title">
+                <i class="fa-solid fa-award"></i> Level Tiers &amp; Unlocks
+              </div>
+              <div class="level-tiers-list">
+                <div class="level-tier-row">
+                  <span class="tier-badge novice">Levels 1 - 3</span>
+                  <div class="tier-details">
+                    <strong>Novice Player 🔰</strong>
+                    <span
+                      >Basic online matchmaking, starter avatars, 1,000 bonus
+                      starting coins</span
+                    >
+                  </div>
+                </div>
+                <div class="level-tier-row">
+                  <span class="tier-badge bronze">Levels 4 - 6</span>
+                  <div class="tier-details">
+                    <strong>Bronze Strategist 🥉</strong>
+                    <span
+                      >Unlocks Robot &amp; Glasses avatar styles, bonus +250
+                      Coins</span
+                    >
+                  </div>
+                </div>
+                <div class="level-tier-row">
+                  <span class="tier-badge silver">Levels 7 - 9</span>
+                  <div class="tier-details">
+                    <strong>Silver Champion 🥈</strong>
+                    <span
+                      >Verified checkmark badge, +500 Coins, 50 Gems, touch
+                      image adjustment</span
+                    >
+                  </div>
+                </div>
+                <div class="level-tier-row">
+                  <span class="tier-badge gold">Levels 10 - 14</span>
+                  <div class="tier-details">
+                    <strong>Golden Master 🥇</strong>
+                    <span
+                      >Golden King crown avatar, +1,000 Coins, 100 Gems, custom
+                      themes</span
+                    >
+                  </div>
+                </div>
+                <div class="level-tier-row">
+                  <span class="tier-badge diamond">Levels 15+</span>
+                  <div class="tier-details">
+                    <strong>Diamond Legend 💎</strong>
+                    <span
+                      >Top-tier leaderboard status, glowing cyan avatar ring,
+                      master badges</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Ludo Championship Rules -->
+          <div class="rules-tab-pane" id="pane-rules-ludo">
+            <div class="guide-hero-banner">
+              <div class="hero-icon-glow">🎲</div>
+              <div class="hero-text">
+                <h4>Ludo Championship Rules</h4>
+                <p>
+                  Guide your 4 colored pawns from home base to the center
+                  triangle while tactically capturing opponents and navigating
+                  safe stars.
+                </p>
+              </div>
+            </div>
+
+            <div class="guide-card">
+              <div class="guide-card-title">
+                <i class="fa-solid fa-dice-six"></i> Rolling the Dice &amp;
+                Exiting Base
+              </div>
+              <ul class="guide-bullet-list">
+                <li>
+                  <strong>Roll a 6:</strong> You must roll a
+                  <strong>6</strong> on the dice to release a pawn from your
+                  home yard onto the starting square.
+                </li>
+                <li>
+                  <strong>Extra Turns:</strong> Rolling a 6 grants you an
+                  immediate bonus roll!
+                </li>
+                <li>
+                  <strong>3 Consecutive Sixes Rule:</strong> Rolling three 6s in
+                  a row forfeits the third roll and immediately passes turn to
+                  the next player.
+                </li>
+              </ul>
+            </div>
+
+            <div class="guide-card">
+              <div class="guide-card-title">
+                <i class="fa-solid fa-shield-halved"></i> Safe Zones &amp;
+                Captures
+              </div>
+              <ul class="guide-bullet-list">
+                <li>
+                  <strong>Safe Golden Stars:</strong> Cells marked with golden
+                  stars ⭐ and color starting arrows are permanent safe zones.
+                  Pawns cannot be captured on safe stars.
+                </li>
+                <li>
+                  <strong>Capturing Opponents:</strong> Landing exactly on a
+                  square occupied by an enemy pawn captures it! The captured
+                  pawn walks backward step-by-step to its yard, and you receive
+                  an extra roll!
+                </li>
+                <li>
+                  <strong>Home Stretch:</strong> Once a pawn completes the full
+                  board circle, it enters its colored home path where it is 100%
+                  safe from capture.
+                </li>
+              </ul>
+            </div>
+
+            <div class="guide-card">
+              <div class="guide-card-title">
+                <i class="fa-solid fa-users"></i> 2vs2 Team Mode Rules
+              </div>
+              <p>
+                In Team 2v2 Mode,
+                <strong>Team A (Red &amp; Yellow)</strong> battles
+                <strong>Team B (Green &amp; Blue)</strong>. Teammates can land
+                on the same squares and form blocks. To win,
+                <em>both</em> partners must bring all 8 pawns home!
+              </p>
+            </div>
+          </div>
+
+          <!-- Tab 3: Tic-Tac-Toe Arena Rules -->
+          <div class="rules-tab-pane" id="pane-rules-ttt">
+            <div class="guide-hero-banner">
+              <div class="hero-icon-glow">✕◯</div>
+              <div class="hero-text">
+                <h4>Tic-Tac-Toe Arena Rules</h4>
+                <p>
+                  Classic 3×3 grid duel with high-speed 15-second blitz timers
+                  and smart AI bots.
+                </p>
+              </div>
+            </div>
+
+            <div class="guide-card">
+              <div class="guide-card-title">
+                <i class="fa-solid fa-bullseye"></i> Objective &amp; Turn Clock
+              </div>
+              <ul class="guide-bullet-list">
+                <li>
+                  <strong>3 in a Row:</strong> Be the first player to align 3 of
+                  your marks (X or O) horizontally, vertically, or diagonally.
+                </li>
+                <li>
+                  <strong>15s Blitz Clock:</strong> Each player has 15 seconds
+                  per move. If the timer runs out, turn is passed automatically.
+                </li>
+                <li>
+                  <strong>Draw Conditions:</strong> If all 9 grid squares are
+                  filled and neither player has 3 in a row, the match is
+                  declared a Draw (+30 XP).
+                </li>
+              </ul>
+            </div>
+
+            <div class="guide-card">
+              <div class="guide-card-title">
+                <i class="fa-solid fa-robot"></i> Game Modes
+              </div>
+              <ul class="guide-bullet-list">
+                <li>
+                  <strong>AI Difficulty:</strong> Choose from Easy (casual
+                  learning), Medium (balanced), and Hard (unbeatable minimax
+                  algorithm).
+                </li>
+                <li>
+                  <strong>Local 2-Player:</strong> Pass-and-play on the same
+                  phone screen.
+                </li>
+                <li>
+                  <strong>Online 1v1 Room:</strong> Generate a shareable room
+                  link to battle your friends anywhere.
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Tab 4: Tournament Chess Rules -->
+          <div class="rules-tab-pane" id="pane-rules-chess">
+            <div class="guide-hero-banner">
+              <div class="hero-icon-glow">♟️</div>
+              <div class="hero-text">
+                <h4>Tournament Chess Rules</h4>
+                <p>
+                  Standard FIDE rules with live digital clocks, legal move
+                  highlights, and AI tactical evaluation.
+                </p>
+              </div>
+            </div>
+
+            <div class="guide-card">
+              <div class="guide-card-title">
+                <i class="fa-solid fa-chess-knight"></i> Piece Movements &amp;
+                Powers
+              </div>
+              <div class="chess-piece-rules-grid">
+                <div class="chess-mini-rule">
+                  <strong>♟ Pawn</strong>
+                  <span
+                    >1 square forward (2 on first move); captures diagonally;
+                    promotes on 8th rank.</span
+                  >
+                </div>
+                <div class="chess-mini-rule">
+                  <strong>♞ Knight</strong>
+                  <span
+                    >L-shaped (2 squares one way, 1 square perpendicular); can
+                    jump over pieces.</span
+                  >
+                </div>
+                <div class="chess-mini-rule">
+                  <strong>♝ Bishop</strong>
+                  <span
+                    >Any number of diagonal squares along its own square
+                    color.</span
+                  >
+                </div>
+                <div class="chess-mini-rule">
+                  <strong>♜ Rook</strong>
+                  <span
+                    >Any number of horizontal or vertical squares along open
+                    ranks and files.</span
+                  >
+                </div>
+                <div class="chess-mini-rule">
+                  <strong>♛ Queen</strong>
+                  <span
+                    >Most powerful piece: combines Rook and Bishop in all 8
+                    directions.</span
+                  >
+                </div>
+                <div class="chess-mini-rule">
+                  <strong>♚ King</strong>
+                  <span
+                    >1 square in any direction. Can castle with an unmoved Rook
+                    if path is clear.</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <div class="guide-card">
+              <div class="guide-card-title">
+                <i class="fa-solid fa-stopwatch"></i> Clocks &amp; Special Moves
+              </div>
+              <ul class="guide-bullet-list">
+                <li>
+                  <strong>Castling:</strong> King moves 2 squares towards Rook,
+                  and Rook hops over. Neither piece must have moved, and squares
+                  must not be under attack.
+                </li>
+                <li>
+                  <strong>En Passant:</strong> A pawn moving 2 squares can be
+                  captured diagonally by an adjacent pawn on the very next turn.
+                </li>
+                <li>
+                  <strong>Blitz Timers:</strong> Select between 5m Blitz or 10m
+                  Rapid digital clocks. Running out of time results in loss on
+                  time.
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Tab 5: Economy, Coins & Gems -->
+          <div class="rules-tab-pane" id="pane-rules-economy">
+            <div class="guide-hero-banner">
+              <div class="hero-icon-glow">🪙</div>
+              <div class="hero-text">
+                <h4>GameVerse Economy Guide</h4>
+                <p>
+                  Master how Coins and Gems are earned and spent to build your
+                  ultimate gaming identity.
+                </p>
+              </div>
+            </div>
+
+            <div class="guide-card">
+              <div class="guide-card-title">
+                <i class="fa-solid fa-coins"></i> Gold Coins 🪙
+              </div>
+              <ul class="guide-bullet-list">
+                <li>
+                  <strong>How to Earn:</strong> +50 Coins for winning matches,
+                  +20 Coins for draws, +10 Coins for completing matches, and
+                  bonus coins upon level up!
+                </li>
+                <li>
+                  <strong>Usage:</strong> Used for entering high-stakes
+                  tournament rooms, customizing your player card, and
+                  challenging friends.
+                </li>
+              </ul>
+            </div>
+
+            <div class="guide-card">
+              <div class="guide-card-title">
+                <i class="fa-solid fa-gem"></i> Premium Gems 💎
+              </div>
+              <ul class="guide-bullet-list">
+                <li>
+                  <strong>How to Earn:</strong> Gained exclusively by leveling
+                  up past Level 7, achieving long win streaks (5+), and
+                  unlocking major achievements.
+                </li>
+                <li>
+                  <strong>Usage:</strong> Used in the Styles &amp; Background
+                  Studio to unlock animated neon wallpapers, holo borders, and
+                  rare player titles!
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button
+            class="btn-primary"
+            id="btn-close-rules-guides-footer"
+            type="button"
+          >
+            Understood, Let's Play! 🚀
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-edit-profile" class="app-modal">
+      <div class="modal-backdrop" id="edit-profile-backdrop"></div>
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3 id="edit-profile-modal-title">Player Profile Setup 👤</h3>
+          <button
+            class="modal-close-btn"
+            id="btn-close-profile-modal"
+            type="button"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <p id="profile-modal-desc" class="modal-subtitle">
+            Set your player details to play games &amp; save your progress to
+            storage!
+          </p>
+
+          <!-- Live Profile Photo Preview Circle -->
+          <div class="profile-photo-preview-row">
+            <div
+              class="profile-photo-circle-wrap"
+              id="profile-photo-circle-wrap"
+            >
+              <div
+                class="profile-photo-circle-preview"
+                id="profile-modal-avatar-preview"
+                tabindex="0"
+                role="button"
+                aria-label="Avatar preview - touch to adjust"
+              >
+                <!-- Rendered via JS -->
+              </div>
+              <div
+                class="avatar-touch-adjust-badge"
+                id="avatar-touch-adjust-badge"
+                style="display: none"
+                title="Touch to adjust photo"
+              >
+                <i class="fa-solid fa-sliders"></i>
+              </div>
+            </div>
+            <div class="profile-photo-info">
+              <span class="photo-active-badge">Selected Avatar</span>
+              <span class="photo-type-label" id="profile-photo-type-label"
+                >Cartoon Vector Avatar</span
+              >
+              <span
+                class="photo-touch-hint"
+                id="photo-touch-hint"
+                style="display: none"
+                title="Tap or drag photo to adjust"
+              >
+                <i class="fa-solid fa-hand-pointer"></i> Touch or drag avatar to
+                adjust
+              </span>
+            </div>
+          </div>
+
+          <!-- Choice 1: Upload Custom Profile Photo -->
+          <div class="form-group">
+            <label class="form-label">Custom Profile Photo</label>
+            <div class="custom-photo-upload-box">
+              <input
+                type="file"
+                id="input-profile-photo-file"
+                accept="image/*"
+                style="display: none"
+              />
+              <button
+                type="button"
+                class="btn-upload-photo-cta"
+                id="btn-trigger-upload-photo"
+              >
+                <i class="fa-solid fa-cloud-arrow-up"></i> Upload Photo from
+                Device
+              </button>
+              <button
+                type="button"
+                class="btn-adjust-photo-cta"
+                id="btn-toggle-photo-adjust"
+                style="display: none"
+                title="Adjust &amp; Fit Photo"
+              >
+                <i class="fa-solid fa-sliders"></i>
+                <span id="label-adjust-btn-text">Adjust Photo</span>
+              </button>
+              <button
+                type="button"
+                class="btn-remove-photo-cta"
+                id="btn-remove-custom-photo"
+                style="display: none"
+                title="Revert to Default Avatar"
+              >
+                <i class="fa-solid fa-trash-can"></i> Remove Photo
+              </button>
+            </div>
+            <small class="form-hint"
+              >Upload any photo (JPG, PNG) from your gallery or camera.</small
+            >
+
+            <!-- Adjust Photo & Fit Controls (Appears when Custom Photo is Uploaded) -->
+            <div
+              id="custom-photo-adjust-box"
+              class="custom-photo-adjust-box"
+              style="display: none"
+            >
+              <div class="photo-adjust-header">
+                <span class="photo-adjust-title"
+                  ><i class="fa-solid fa-crop-simple"></i> Adjust &amp; Fit
+                  Photo</span
+                >
+                <button
+                  type="button"
+                  class="btn-reset-adjust"
+                  id="btn-reset-photo-adjust"
+                  title="Reset adjustments"
+                >
+                  <i class="fa-solid fa-rotate-left"></i> Reset
+                </button>
+              </div>
+
+              <!-- Fit Mode Toggles: Fill Circle vs Fit Whole Image -->
+              <div class="adjust-fit-mode-row">
+                <button
+                  type="button"
+                  class="btn-fit-mode active"
+                  id="btn-fit-cover"
+                  data-mode="cover"
+                >
+                  <i class="fa-solid fa-expand"></i> Fill Circle (Cover)
+                </button>
+                <button
+                  type="button"
+                  class="btn-fit-mode"
+                  id="btn-fit-contain"
+                  data-mode="contain"
+                >
+                  <i class="fa-solid fa-compress"></i> Fit Whole Image
+                </button>
+              </div>
+
+              <!-- Zoom Slider -->
+              <div class="adjust-slider-group">
+                <div class="adjust-slider-label-row">
+                  <span
+                    ><i class="fa-solid fa-magnifying-glass-plus"></i> Size /
+                    Zoom</span
+                  >
+                  <span id="label-photo-zoom-val" class="slider-val-badge"
+                    >100%</span
+                  >
+                </div>
+                <input
+                  type="range"
+                  id="input-photo-zoom"
+                  min="0.5"
+                  max="2.5"
+                  step="0.05"
+                  value="1.0"
+                  class="adjust-range-slider"
+                />
+              </div>
+
+              <!-- Position / Pan Controls -->
+              <div class="adjust-pan-group">
+                <span class="adjust-pan-title"
+                  ><i class="fa-solid fa-arrows-up-down-left-right"></i> Move
+                  Position</span
+                >
+                <div class="adjust-dpad-grid">
+                  <button
+                    type="button"
+                    class="btn-dpad-key dpad-up"
+                    id="btn-pan-up"
+                    title="Move Up"
+                  >
+                    <i class="fa-solid fa-chevron-up"></i>
+                  </button>
+                  <div class="dpad-mid-row">
+                    <button
+                      type="button"
+                      class="btn-dpad-key dpad-left"
+                      id="btn-pan-left"
+                      title="Move Left"
+                    >
+                      <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-dpad-key dpad-center"
+                      id="btn-pan-center"
+                      title="Center Photo"
+                    >
+                      <i class="fa-solid fa-circle-dot"></i>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-dpad-key dpad-right"
+                      id="btn-pan-right"
+                      title="Move Right"
+                    >
+                      <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn-dpad-key dpad-down"
+                    id="btn-pan-down"
+                    title="Move Down"
+                  >
+                    <i class="fa-solid fa-chevron-down"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Choice 2: Select GameVerse Vector & Emoji Avatars (Both Categories) -->
+          <div class="form-group avatar-choice-section">
+            <div class="avatar-section-header-row">
+              <label class="form-label mb-0">Choose Your Avatar Style</label>
+              <div class="avatar-category-pills" id="avatar-category-pills">
+                <button
+                  type="button"
+                  class="avatar-cat-pill active"
+                  data-filter="all"
+                >
+                  All (16)
+                </button>
+                <button
+                  type="button"
+                  class="avatar-cat-pill"
+                  data-filter="cartoons"
+                >
+                  🎨 Cartoons (8)
+                </button>
+                <button
+                  type="button"
+                  class="avatar-cat-pill"
+                  data-filter="emojis"
+                >
+                  🎭 Emojis (8)
+                </button>
+              </div>
+            </div>
+
+            <!-- Category 1: Cartoon Vector Avatars (Circle Cards matching Image 1) -->
+            <div class="avatar-category-block" id="block-cartoon-avatars">
+              <div class="avatar-category-title">
+                <span
+                  ><i class="fa-solid fa-palette"></i> Cartoon Vector
+                  Avatars</span
+                >
+                <span class="avatar-count-badge">8 Styles</span>
+              </div>
+              <div
+                class="avatar-picker-grid circle-picker-grid"
+                id="profile-avatar-picker-grid"
+              >
+                <div
+                  class="avatar-picker-item selected"
+                  data-category="cartoon"
+                  data-avatar="boy_hoodie"
+                  title="Boy Hoodie"
+                >
+                  <span class="picker-thumb">👦</span>
+                </div>
+                <div
+                  class="avatar-picker-item"
+                  data-category="cartoon"
+                  data-avatar="cyber_ninja"
+                  title="Cyber Ninja"
+                >
+                  <span class="picker-thumb">🥷</span>
+                </div>
+                <div
+                  class="avatar-picker-item"
+                  data-category="cartoon"
+                  data-avatar="gamer_girl"
+                  title="Gamer Girl"
+                >
+                  <span class="picker-thumb">👧</span>
+                </div>
+                <div
+                  class="avatar-picker-item"
+                  data-category="cartoon"
+                  data-avatar="golden_king"
+                  title="Golden King"
+                >
+                  <span class="picker-thumb">👑</span>
+                </div>
+                <div
+                  class="avatar-picker-item"
+                  data-category="cartoon"
+                  data-avatar="robot_neon"
+                  title="Neon Robot"
+                >
+                  <span class="picker-thumb">🤖</span>
+                </div>
+                <div
+                  class="avatar-picker-item"
+                  data-category="cartoon"
+                  data-avatar="boy_glasses"
+                  title="Glasses"
+                >
+                  <span class="picker-thumb">👓</span>
+                </div>
+                <div
+                  class="avatar-picker-item"
+                  data-category="cartoon"
+                  data-avatar="girl_wavy"
+                  title="Wavy Hair"
+                >
+                  <span class="picker-thumb">✨</span>
+                </div>
+                <div
+                  class="avatar-picker-item"
+                  data-category="cartoon"
+                  data-avatar="boy_collar"
+                  title="Blue Collar"
+                >
+                  <span class="picker-thumb">👔</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Category 2: 3D Emoji Avatars (Rounded Squircle Cards matching Image 2) -->
+            <div class="avatar-category-block" id="block-emoji-avatars">
+              <div class="avatar-category-title">
+                <span><i class="fa-solid fa-icons"></i> 3D Emoji Avatars</span>
+                <span class="avatar-count-badge">8 Styles</span>
+              </div>
+              <div class="emoji-picker-grid" id="profile-emoji-picker-grid">
+                <div
+                  class="avatar-picker-item emoji-avatar-item"
+                  data-category="emoji"
+                  data-avatar="🥷"
+                  title="Ninja"
+                >
+                  <span class="picker-thumb">🥷</span>
+                </div>
+                <div
+                  class="avatar-picker-item emoji-avatar-item"
+                  data-category="emoji"
+                  data-avatar="👑"
+                  title="Crown"
+                >
+                  <span class="picker-thumb">👑</span>
+                </div>
+                <div
+                  class="avatar-picker-item emoji-avatar-item"
+                  data-category="emoji"
+                  data-avatar="🦊"
+                  title="Fox"
+                >
+                  <span class="picker-thumb">🦊</span>
+                </div>
+                <div
+                  class="avatar-picker-item emoji-avatar-item"
+                  data-category="emoji"
+                  data-avatar="🤖"
+                  title="Robot"
+                >
+                  <span class="picker-thumb">🤖</span>
+                </div>
+                <div
+                  class="avatar-picker-item emoji-avatar-item"
+                  data-category="emoji"
+                  data-avatar="⚡"
+                  title="Lightning"
+                >
+                  <span class="picker-thumb">⚡</span>
+                </div>
+                <div
+                  class="avatar-picker-item emoji-avatar-item"
+                  data-category="emoji"
+                  data-avatar="🦄"
+                  title="Unicorn"
+                >
+                  <span class="picker-thumb">🦄</span>
+                </div>
+                <div
+                  class="avatar-picker-item emoji-avatar-item"
+                  data-category="emoji"
+                  data-avatar="🧙‍♂️"
+                  title="Wizard"
+                >
+                  <span class="picker-thumb">🧙‍♂️</span>
+                </div>
+                <div
+                  class="avatar-picker-item emoji-avatar-item"
+                  data-category="emoji"
+                  data-avatar="🐲"
+                  title="Dragon"
+                >
+                  <span class="picker-thumb">🐲</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label"
+              >Player Name
+              <span style="color: #ef4444; font-weight: 800"
+                >* (Required)</span
+              ></label
+            >
+            <input
+              type="text"
+              id="edit-profile-name"
+              class="form-input"
+              maxlength="18"
+              placeholder="Enter Your Name"
+              required
+            />
+            <small
+              id="profile-name-error"
+              class="form-hint"
+              style="color: #ef4444; display: none; font-weight: 700"
+              >⚠️ Please enter your name to save &amp; play!</small
+            >
+          </div>
+          <div class="form-group">
+            <label class="form-label">Player Bio / Tagline</label>
+            <input
+              type="text"
+              id="edit-profile-bio"
+              class="form-input"
+              maxlength="60"
+              placeholder="Pro strategist &amp; board conqueror 🎮"
+            />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-cancel-profile" class="btn-secondary" type="button">
+            Cancel
+          </button>
+          <button id="btn-save-profile" class="btn-primary" type="button">
+            Save Profile &amp; Play ➔
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fullscreen Particle Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- App Scripts -->
+    <script src="assets/js/audio.js"></script>
+    <script src="assets/js/confetti.js"></script>
+    <script src="assets/js/storage.js"></script>
+    <script src="assets/js/multiplayer.js"></script>
+    <script src="assets/js/avatars.js"></script>
+    <script src="assets/js/tictactoe.js"></script>
+    <script src="assets/js/chess.js"></script>
+    <script src="assets/js/ludo.js"></script>
+    <script src="assets/js/piece-guide.js"></script>
+    <script src="assets/js/rtechcoding-header.js"></script>
+    <script src="assets/js/liquid-navbar.js"></script>
+    <script src="assets/js/bg-customizer.js"></script>
+    <script src="assets/js/app.js"></script>
+  </body>
+</html>
