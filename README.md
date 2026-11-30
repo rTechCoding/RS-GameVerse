@@ -1,90 +1,152 @@
-# 🎮 PlaySphere — Professional Multi-Game Gaming App (v3.0 Pro)
+# 🎮 PlaySphere (GameVerse) — Professional Multi-Game Gaming App (v4.0 Pro)
 
-An authentic, modern, and premium **Multi-Game Gaming Application** with a mobile-first app UI/UX, accurate realistic boards, online room codes & shareable multiplayer links, 3D animations, sound synthesis, and computer AI.
-
----
-
-## 🌟 What's New in v3.0
-
-### 🎲 1. Real Authentic Ludo Board & 3D Pawns
-- **Authentic Vector Board Design**:
-  - **4 Solid Corner Yards**: Each yard contains an **inner white rounded box** with **4 circular pawn sockets** styled with player-color rings and drop shadows.
-  - **Center Home Diamond**: **4 distinct colored triangles** (Red from left, Green from top, Yellow from right, Blue from bottom) meeting in the center with a golden trophy crest.
-  - **Track Pathways & Home Stretch**: Colored home lanes with directional flow and **golden star safe zones**.
-- **Real 3D Pawns**:
-  - Realistic pawn silhouette: round sphere head, collar, bell-shaped flared base, glossy specular highlight, and soft contact drop shadow.
-  - **Movable Pawns**: Glow with an animated golden aura ring and float/bob smoothly to indicate they can be moved.
-  - **Zero Alignment Issues**: Rendered with mathematical precision on a 600×600 SVG grid, ensuring pawns sit exactly inside cells or yard sockets without overlapping borders.
-- **Full Kill & Capture Rules**:
-  - Opponents are vulnerable on all normal pathway cells and starting squares.
-  - Safe zones are strictly restricted to the **4 Golden Star Cells** (`[8, 21, 34, 47]`).
-  - Landing on an opponent token **kills it**, sends it back to its yard socket (`step = -1`), plays a capture sound effect, displays a battle notification banner, and awards the capturing player an immediate extra turn!
-  - Computer AI in Medium and Hard modes actively hunts and prioritizes killing vulnerable opponent pawns.
-- **Custom Player Names Across All Games**:
-  - Name your players directly in the Game Setup dialog (Player 1, Player 2, Player 3, Player 4).
-  - When opening a shareable invite link, guests are greeted with a dedicated **"Join Match" modal** where they can enter their custom player name and choose their avatar.
-  - Player names dynamically display on turn banners, player pods, scoreboards, and victory dialogs across Ludo, Tic-Tac-Toe, and Chess!
-- **Multi-Color Popup Alert & Confirm Dialog System**:
-  - Replaced native browser `alert()` and `confirm()` with custom animated popup modals featuring 5 multi-color themes: **Success (Emerald/Mint)**, **Warning (Amber/Fire)**, **Danger (Crimson/Ruby)**, **Info (Cyber Cyan)**, and **Royal Purple**.
-  - Upgraded floating toast notifications with glassmorphism, animated glow borders, and contextual icons.
-- **High-Contrast Visible Form Controls & Dropdowns**:
-  - Every `<select>` dropdown styled with custom SVG neon chevron arrows, crisp padding, and explicit high-contrast option backgrounds so options are 100% visible on all operating systems and browsers.
+An authentic, modern, and production-ready **Multi-Game Gaming Application** built with a mobile-first app UI/UX, accurate realistic boards, peer-to-peer multiplayer room codes & shareable links, real-time voice chat, in-game esports messaging & floating emoji bursts, 3D animations, sound synthesis, and computer AI.
 
 ---
 
-### 🌐 2. Working Share Links & 6-Character Game Codes
-- **Host / Create Room**:
-  - Generates a unique 6-character room code (e.g. `LUDO-8472`) and a direct copyable link (e.g. `?game=ludo&room=LUDO-8472`).
-  - **One-Click Share**: Native Web Share API (`navigator.share`) + WhatsApp direct share.
-  - **Lobby Screen**: "Waiting for friend to connect..." with real-time status.
-- **Join with Code**:
-  - Input box to enter any 6-character code or auto-joins if opened via link.
-- **Real-Time Cross-Device / Cross-Tab Sync**:
-  - Instant synchronization via `BroadcastChannel` and `localStorage` events (works immediately between tabs, windows, or same network/device), plus optional WebRTC via PeerJS.
-  - Real-time synced dice rolls, pawn steps, chess moves, tic-tac-toe marks, and turns!
+## 🌟 What's New in v4.0 Pro
+
+### 📱 1. Ultra-Responsive Screen Fitting & Zero-Scroll Layout
+- **100% Screen Height Fit**: Eliminated vertical scroll traps across all games. The active game viewport dynamically locks to `height: 100%; overflow: hidden;` so boards, player cards, timers, and action buttons are always in full view without requiring manual scrolling.
+- **Dynamic 1:1 Chessboard Autoscaling**:
+  - Automatically calculates maximum available square dimensions (`Math.min(availWidth, availHeight, maxCap)`) based on real-time screen viewport and player cards.
+  - Sits comfortably between player cards with 1:1 aspect ratio on any device (iPhone SE, Galaxy Fold, iPad, Ultra-wide displays).
+- **Non-Colliding Board Coordinates**:
+  - Rank numbers (`1–8`) and file letters (`a–h`) styled with `z-index: 3`, high-contrast wood tones, and subtle drop-shadows.
+  - Scaled piece footprint (`78%`) ensures pieces never collide with or obscure corner coordinates.
+- **High-Contrast Player Cards**:
+  - Emerald green active turn glow for local player; amber glow for opponent.
+  - High-contrast white typography (`#f8fafc`) eliminating dark-on-dark readability issues.
 
 ---
 
-### ❌⭕ 3. Upgraded Neon Cyber Tic-Tac-Toe Arena
-- Deep metallic frosted-glass 3×3 grid with glowing neon borders.
-- Animated SVG glyphs: electric cyan `X` and sunset rose `O` with laser drop-shadows.
-- Laser winning line animation.
-- Online duel support with room codes and link sharing.
-- Unbeatable Minimax AI mode.
+### 🎛️ 2. Bottom-Left Floating Action Controls (FAB)
+- **Compact Quick-Actions Toggle**:
+  - Sleek circular trigger icon positioned at the bottom-left of the screen, active only during games (`body.in-game-screen`).
+  - Smooth 90° rotation and cyan glow indicator when expanded.
+- **Side-by-Side Dual Action Buttons**:
+  - **Restart Button** (`fa-rotate-right`): Triggers the contextual restart confirmation dialog for the active game (Ludo match reset, Tic-Tac-Toe round reset, Chess rematch/board reset).
+  - **Fullscreen Button** (`fa-expand` / `fa-compress`): Toggles document fullscreen mode with automatic icon state synchronization.
+  - Styled with royal blue gradients, glowing light-blue borders, and drop-shadows matching native mobile gaming consoles.
+  - Collapses smoothly on trigger tap, outside clicks, or pressing `Escape`.
 
 ---
 
-### ♟️ 4. Tournament Staunton Chessboard & Real 3D Goties
-- **Authentic Staunton Tournament Vectors**:
-  - Replaced all simplistic shapes with official, globally recognized **Staunton Cburnett tournament pieces**:
-    - **Pawn (प्यादा)**: Proportioned spherical head, flared collar, and weighted pedestal.
-    - **Knight (घोड़ा)**: Sculpted horse head with perked ears, mane, muzzle, and eye details.
-    - **Bishop (ऊंट)**: Mitre cap with carved cleft slit and jewel finial.
-    - **Rook (हाथी)**: Castle battlement with 3 distinct crenels and stone base.
-    - **Queen (रानी)**: Regal 5-point coronet with pearls and sweeping gown.
-    - **King (राजा)**: Imperial arched crown crested with the Christian cross patonce.
-- **Realistic Piece Click & Hover Animations**:
-  - **3D Piece Elevation**: Clicking a piece smoothly lifts it up ($Z$-axis elevation) with a realistic contact drop-shadow and glowing cyan selection aura.
-  - **Pulsing Legal Move Targets**: Target destination squares display animated emerald pulse dots (`.legal-move::after`).
-  - **Capture Impact Flash**: Enemy piece squares pulse with crimson capture rings (`.legal-capture::after`) and explode with an impact puff upon capture.
-- **Tournament Features**:
-  - Red pulsing aura on the King when in check!
-  - Move history notation panel, undo, resign, and Blitz/Rapid/Standard tournament clocks.
-  - Online room link & code support for remote duels.
+### 💬 3. Real-Time Esports Chat & 3D Reaction Bursts
+- **Match Chat Drawer (`#modal-game-chat`)**:
+  - Accessible via top-bar header button across Ludo, Tic-Tac-Toe, Chess, and the matchmaking lobby.
+  - Fast gaming quick-chat chips (*"Good game!"*, *"Nice move!"*, *"Rematch?"*).
+- **Categorized 3D Apple-Style Emoji Picker**:
+  - Drawer tabs: 😀 Faces, ❤️ Love, 🙌 Hands, 🔥 Vibes.
+  - Accurate cursor text insertion into message inputs.
+- **One-Tap Quick Reaction Bar**:
+  - Instant reaction pills (🔥, 👏, 😂, ❤️, 🎉, 💀, 👑, ⚡).
+  - Triggers **Instagram-style floating particle bursts** that float from bottom to top across left, center, and right zones with natural sway, rotation, and automatic cleanup.
+- **In-Game Avatar Speech Bubbles**:
+  - Messages and emoji reactions pop up directly above player avatars on active boards (Ludo player pods, Tic-Tac-Toe scorecards, Chess boxes).
 
 ---
 
-### 📖 5. Interactive Piece & Goti Rules Guide (Live Move Simulator)
-- **Rules for Every Piece (गोटियों के नियम)**:
-  - Accessible via `📖 Piece Rules` on the Chess and Ludo top bars, or directly from the Home screen.
-  - Interactive chip selector for **Pawn**, **Knight**, **Bishop**, **Rook**, **Queen**, **King**, and **Ludo Goti**.
-  - Includes points value, role, English and Hindi names, step-by-step movement rules, capture rules, and Grandmaster strategy tips.
-- **Live Interactive Move Simulator**:
-  - 5×5 interactive board that shows the exact movement vectors and captures for each selected goti.
-  - `▶️ Play Move Animation` button that animates the piece stepping, hopping, or sliding in real time with procedural sound effects!
-  - Users can click any square on the simulator to watch the piece glide to that tile.
+### 🎙️ 4. Real-Time WebRTC Voice Chat
+- **One-Tap Microphone Toggle**:
+  - Top-bar mic button across every game allowing instantaneous microphone mute/unmute.
+- **WebRTC Peer-to-Peer Audio Calls**:
+  - Direct P2P audio stream routing via WebRTC (`#remote-voice-audio`) with deafen/mute controls.
+- **Speaking Wave Halo Pulse**:
+  - Real-time Web Audio Analyser detects voice levels and pulses glowing green/amber halo rings on speaking players' avatars across all 3 games.
+- **Hardware-Free Fallback**:
+  - Gracefully falls back to simulated voice mode if hardware mic permissions are unavailable or denied, ensuring zero console exceptions.
 
 ---
 
-## 🚀 How to Launch
-Open [`index.html`](file:///c:/Users/91821/.gemini/antigravity/scratch/all_rahat_project/UI-UX%20Degine/app-game/index.html) in any modern browser (Chrome, Edge, Firefox, Safari) or run it using any live server.
+### 🌐 5. Instant Multiplayer & Room Code Sharing
+- **6-Character Room Codes & Direct Links**:
+  - Instant room generation (e.g. `57ESXW`) with direct URL invites (`?game=ludo&room=57ESXW`).
+  - Guests open the link and land directly in the lobby with custom name and avatar entry.
+- **Dual-Channel Synchronization**:
+  - Uses `BroadcastChannel` and cross-tab storage detection for zero-latency local play, combined with public relay fallback.
+  - Live friend connection status with automated ping/pong keep-alive heartbeats.
+
+---
+
+### 🎲 6. Real 3D Vector Ludo
+- **Authentic Vector Board**:
+  - 4 solid corner yards with inner white rounded boxes and 4 colored pawn sockets.
+  - Center home diamond with 4 colored triangles meeting at golden trophy crest.
+  - Official safe cells: 4 start cells + 4 star safe zones (`[0, 8, 13, 21, 26, 34, 39, 47]`).
+- **Pawn Capture & Kill Rules**:
+  - Landing on opponent pawns kills them back to their yard socket and grants an immediate extra turn.
+  - Roll a 6 to exit yard; extra rolls on 6, captures, and home goals.
+- **3D Rolling Tray Stadium**:
+  - Rotating 3D dice cube with physics and full-width one-tap roll buttons.
+
+---
+
+### ♟️ 7. Tournament Wooden Chess
+- **Authentic Staunton Vector Pieces**:
+  - Custom high-detail SVGs for King, Queen, Rook, Bishop, Knight, and Pawn.
+  - 3D piece elevation on selection with emerald legal move dots and crimson capture rings.
+- **Tournament Tools**:
+  - Dual 10-minute countdown timers, undo last move, match resignation, and live move history scroll list.
+  - Pulse check warning on King when under attack.
+
+---
+
+### ❌⭕ 8. Neon Grid Tic-Tac-Toe
+- **Cyberpunk Neon Arena**:
+  - Frosted-glass 3×3 grid with glowing neon borders.
+  - Animated electric cyan `X` and sunset rose `O` glyphs.
+  - Unbeatable Minimax AI bot mode, PvP, and real-time multiplayer duels.
+
+---
+
+### 🎨 9. Studio Background & Theme Customizer
+- **Animated Canvas Particles**:
+  - 5 interactive presets: Vibrant, Cyber, Cyberpunk, Obsidian, and Cosmic.
+  - Dynamic gradient pickers for Home Wallpaper, Cards, and Navigation bars.
+  - Instant Light Mode and Dark Mode support with synchronized theme toggles.
+
+---
+
+## 📁 Project Structure
+
+```text
+UI-UX Degine/app-game/
+├── index.html                   # Main application entry point & screens
+├── README.md                    # Project documentation & release notes
+└── assets/
+    ├── css/
+    │   ├── style.css            # Core responsive UI, game screens & floating controls
+    │   └── chat-voice.css       # Esports chat modal, emoji drawer & voice wave styles
+    ├── js/
+    │   ├── app.js               # Application router, modals, fullscreen & FAB controls
+    │   ├── ludo.js              # Vector Ludo game engine, rules & 3D dice physics
+    │   ├── chess.js             # Tournament Chess engine, piece SVGs & autoscaling
+    │   ├── tictactoe.js         # Tic-Tac-Toe engine & Minimax AI bot
+    │   ├── chat-voice.js        # Esports chat, 3D emojis, floating bursts & WebRTC voice
+    │   ├── multiplayer.js       # P2P room codes, invite links & network sync
+    │   ├── audio.js             # Web Audio API procedural sound synthesizer
+    │   ├── avatars.js           # GameVerse 3D avatar generator
+    │   ├── confetti.js          # Fullscreen celebratory particle confetti
+    │   ├── storage.js           # LocalStorage settings, profile & statistics
+    │   ├── bg-customizer.js     # Background & particle canvas studio
+    │   ├── piece-guide.js       # Interactive piece movement simulator
+    │   └── rtechcoding-header.js# Dynamic brand header integration
+    └── images/                  # Game backgrounds, icons & assets
+```
+
+---
+
+## 🚀 How to Run & Play
+
+1. Open [`index.html`](file:///c:/Users/91821/.gemini/antigravity/scratch/all_rahat_project/UI-UX%20Degine/app-game/index.html) directly in any modern browser (Chrome, Edge, Firefox, Safari, Brave).
+2. Or serve via any local static server:
+   ```bash
+   # Using VS Code Live Server extension, or Python:
+   python -m http.server 8080
+   # Open http://localhost:8080 in your browser
+   ```
+3. **Multiplayer Play**:
+   - Tap **Play with Friends** $\rightarrow$ **Create Room**.
+   - Copy the share link or room code and send to a friend.
+   - Enjoy real-time board gameplay, in-game chat, and voice calls!
