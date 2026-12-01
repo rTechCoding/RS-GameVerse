@@ -9,7 +9,7 @@ class ConfettiCannon {
     this.particles = [];
     this.animationId = null;
     this.colors = ['#FF2D55', '#4CD964', '#5AC8FA', '#FFCC00', '#FF9500', '#AF52DE', '#FF3B30'];
-  }
+  } 
 
   init(canvasElement) {
     this.canvas = canvasElement;
