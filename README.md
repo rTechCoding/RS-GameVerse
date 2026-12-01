@@ -1,7 +1,7 @@
 # 🎮 PlaySphere (GameVerse) — Professional Multi-Game Gaming App (v4.0 Pro)
 
 An authentic, modern, and production-ready **Multi-Game Gaming Application** built with a mobile-first app UI/UX, accurate realistic boards, peer-to-peer multiplayer room codes & shareable links, real-time voice chat, in-game esports messaging & floating emoji bursts, 3D animations, sound synthesis, and computer AI.
- 
+
 ---
 
 ## 🌟 What's New in v4.0 Pro
@@ -108,6 +108,15 @@ An authentic, modern, and production-ready **Multi-Game Gaming Application** bui
 
 ---
 
+### 🛡️ 10. Separate Anti-Hacker & Anti-Cheat Security Shield (`security-shield.js`)
+- **XSS & HTML/URI Injection Defense**: Strict HTML entity escaping, Unicode BiDi override stripping, URL parameter sanitization, and SVG/script image upload blocking across chat, player pods, avatars, and invite modals.
+- **Prototype Pollution & Safe JSON Guard**: Deep-strips `__proto__`, `constructor`, and `prototype` keys from JSON payloads, storage objects, and network frames.
+- **LocalStorage Integrity Protection**: Signs persistent storage (`aura_game_hub_data_v1`) with an anti-tamper integrity checksum and enforces numeric bounds on coins, gems, XP, levels, and match stats.
+- **Multiplayer Packet Firewall & Anti-Cheat**: Enforces a strict multiplayer action whitelist, packet size limits, sliding-window anti-flood rate limiting, and coordinate/dice bounds checks for Ludo, Chess, and Tic-Tac-Toe.
+- **Clickjacking & Runtime DOM Watchdog**: Cross-origin frame-busting defense, drag-drop payload filtering, Self-XSS console warnings, and a `MutationObserver` watchdog blocking unauthorized `<script>` or `<iframe>` injections.
+
+---
+
 ## 📁 Project Structure
 
 ```text
@@ -119,6 +128,7 @@ UI-UX Degine/app-game/
     │   ├── style.css            # Core responsive UI, game screens & floating controls
     │   └── chat-voice.css       # Esports chat modal, emoji drawer & voice wave styles
     ├── js/
+    │   ├── security-shield.js   # Standalone anti-hacker, XSS, anti-cheat & tamper guard
     │   ├── app.js               # Application router, modals, fullscreen & FAB controls
     │   ├── ludo.js              # Vector Ludo game engine, rules & 3D dice physics
     │   ├── chess.js             # Tournament Chess engine, piece SVGs & autoscaling
