@@ -1,0 +1,1099 @@
+/* ==========================================================================
+   PlaySphere / GameVerse - Real-Time Player Chat & Emoji Popup System v2.0
+   Clean, Esports-Ready In-Game Text & Emoji Communication Modal
+   ========================================================================== */
+
+/* 1. In-Game Top-Bar Triggers & Badges */
+.btn-game-chat-trigger,
+.btn-game-voice-trigger {
+  position: relative !important;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s ease, border-color 0.2s ease !important;
+}
+
+.btn-game-chat-trigger:hover,
+.btn-game-voice-trigger:hover {
+  transform: translateY(-2px) scale(1.06) !important;
+  border-color: #38bdf8 !important;
+}
+
+.btn-game-voice-trigger.voice-active {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.25), rgba(16, 185, 129, 0.35)) !important;
+  border-color: #22c55e !important;
+  color: #22c55e !important;
+  box-shadow: 0 0 14px rgba(34, 197, 94, 0.45) !important;
+}
+
+.btn-game-voice-trigger.voice-active i {
+  color: #22c55e !important;
+}
+
+.btn-game-voice-trigger.speaking-pulse {
+  animation: voiceMicPulse 1s infinite alternate ease-in-out !important;
+}
+
+@keyframes voiceMicPulse {
+  0% { transform: scale(1); box-shadow: 0 0 10px rgba(34, 197, 94, 0.4); }
+  100% { transform: scale(1.12); box-shadow: 0 0 20px rgba(34, 197, 94, 0.85); }
+}
+
+.chat-unread-badge {
+  position: absolute;
+  top: -4px;
+  right: -5px;
+  background: linear-gradient(135deg, #ef4444, #f43f5e);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  min-width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #030617;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.75);
+  animation: unreadPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  padding: 0 3px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+@keyframes unreadPop {
+  0% { transform: scale(0); }
+  70% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+/* 2. Chat Popup Modal (Centered Esports Glass Dialog) */
+.chat-app-modal {
+  z-index: 10000 !important;
+}
+
+.chat-modal-dialog {
+  max-width: 410px !important;
+  width: 92% !important;
+  max-height: 85vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 16px 18px 16px !important;
+  border-radius: 24px !important;
+  background: linear-gradient(180deg, #0d142d 0%, #060919 100%) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+  box-shadow: 0 12px 45px rgba(0, 0, 0, 0.85), 0 0 30px rgba(14, 165, 233, 0.25) !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  gap: 10px !important;
+  position: relative !important;
+}
+
+/* Light Theme Support for Chat Modal */
+[data-theme="light"] .chat-modal-dialog,
+body.light-theme .chat-modal-dialog {
+  background: #ffffff !important;
+  border: 1.5px solid rgba(2, 132, 199, 0.35) !important;
+  box-shadow: 0 12px 40px rgba(2, 132, 199, 0.18) !important;
+}
+
+/* 3. Modal Header */
+.chat-popup-header {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding-bottom: 8px !important;
+  margin-bottom: 0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  flex-shrink: 0 !important;
+}
+
+[data-theme="light"] .chat-popup-header,
+body.light-theme .chat-popup-header {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+
+.chat-popup-title-wrap {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+.chat-popup-icon {
+  font-size: 1.4rem !important;
+}
+
+.chat-popup-titles {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.chat-popup-titles h3 {
+  margin: 0 !important;
+  font-size: 1.15rem !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  letter-spacing: -0.3px !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8) !important;
+}
+
+[data-theme="light"] .chat-popup-titles h3,
+body.light-theme .chat-popup-titles h3 {
+  color: #0f172a !important;
+  text-shadow: none !important;
+}
+
+.chat-status-indicator {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  font-size: 0.72rem !important;
+  color: #38bdf8 !important;
+  font-weight: 700 !important;
+}
+
+[data-theme="light"] .chat-status-indicator,
+body.light-theme .chat-status-indicator {
+  color: #0284c7 !important;
+}
+
+/* 4. Messages Feed Container */
+.chat-messages-container {
+  flex: 1 1 auto !important;
+  min-height: 190px !important;
+  max-height: 250px !important;
+  overflow-y: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  padding: 8px 6px 8px 4px !important;
+  border-radius: 14px !important;
+  background: rgba(10, 15, 34, 0.55) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.35) transparent;
+}
+
+[data-theme="light"] .chat-messages-container,
+body.light-theme .chat-messages-container {
+  background: #f8fafc !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  scrollbar-color: rgba(2, 132, 199, 0.35) transparent;
+}
+
+/* Custom Scrollbar */
+.chat-messages-container::-webkit-scrollbar {
+  width: 5px !important;
+}
+.chat-messages-container::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.35) !important;
+  border-radius: 10px !important;
+}
+
+/* 5. Chat Message Bubbles */
+.chat-msg {
+  display: flex !important;
+  flex-direction: column !important;
+  max-width: 82% !important;
+  animation: chatMsgFade 0.22s ease-out !important;
+}
+
+@keyframes chatMsgFade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.chat-msg.msg-self {
+  align-self: flex-end !important;
+  align-items: flex-end !important;
+}
+
+.chat-msg.msg-other {
+  align-self: flex-start !important;
+  align-items: flex-start !important;
+}
+
+.chat-msg.msg-system {
+  align-self: center !important;
+  max-width: 95% !important;
+  text-align: center !important;
+}
+
+.chat-msg-meta {
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  font-size: 0.68rem !important;
+  color: #94a3b8 !important;
+  margin-bottom: 2px !important;
+  padding: 0 4px !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+}
+
+[data-theme="light"] .chat-msg-meta,
+body.light-theme .chat-msg-meta {
+  color: #64748b !important;
+}
+
+.meta-avatar {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 22px !important;
+  height: 22px !important;
+  max-width: 22px !important;
+  max-height: 22px !important;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+  font-size: 0.82rem !important;
+  vertical-align: middle !important;
+  flex-shrink: 0 !important;
+}
+
+.meta-avatar img,
+.meta-avatar svg {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 50% !important;
+  display: block !important;
+}
+
+.meta-sender {
+  font-weight: 700 !important;
+  max-width: 140px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  display: inline-block !important;
+}
+
+.meta-time {
+  opacity: 0.8 !important;
+  font-size: 0.65rem !important;
+}
+
+.chat-bubble {
+  padding: 7px 13px !important;
+  border-radius: 16px !important;
+  font-size: 0.85rem !important;
+  line-height: 1.35 !important;
+  word-break: break-word !important;
+}
+
+.chat-msg.msg-self .chat-bubble {
+  background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%) !important;
+  color: #ffffff !important;
+  border-bottom-right-radius: 4px !important;
+  box-shadow: 0 2px 10px rgba(2, 132, 199, 0.35) !important;
+}
+
+.chat-msg.msg-other .chat-bubble {
+  background: rgba(30, 41, 59, 0.9) !important;
+  color: #f1f5f9 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-bottom-left-radius: 4px !important;
+}
+
+[data-theme="light"] .chat-msg.msg-other .chat-bubble,
+body.light-theme .chat-msg.msg-other .chat-bubble {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+
+.chat-msg.msg-system .chat-bubble {
+  background: rgba(56, 189, 248, 0.12) !important;
+  border: 1px dashed rgba(56, 189, 248, 0.35) !important;
+  color: #38bdf8 !important;
+  font-size: 0.75rem !important;
+  font-weight: 700 !important;
+  border-radius: 20px !important;
+  padding: 4px 12px !important;
+}
+
+/* 6. Quick Emojis Bar */
+.chat-emojis-bar-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  flex-shrink: 0 !important;
+}
+
+.chat-emojis-bar-label {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  color: #94a3b8 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+}
+
+[data-theme="light"] .chat-emojis-bar-label,
+body.light-theme .chat-emojis-bar-label {
+  color: #64748b !important;
+}
+
+.emojis-hint {
+  font-weight: 600 !important;
+  font-size: 0.65rem !important;
+  color: #38bdf8 !important;
+  text-transform: none !important;
+}
+
+[data-theme="light"] .emojis-hint,
+body.light-theme .emojis-hint {
+  color: #0284c7 !important;
+}
+
+.chat-emojis-row {
+  display: flex !important;
+  gap: 6px !important;
+  overflow-x: auto !important;
+  padding: 4px 2px 6px !important;
+  scroll-behavior: smooth !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.chat-emojis-row::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.btn-reaction {
+  flex-shrink: 0 !important;
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  font-size: 1.25rem !important;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', sans-serif !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease !important;
+  box-sizing: border-box !important;
+}
+
+/* Red Heart Emoji Styling - Always vivid Red across all OS and browsers */
+.emoji-heart-red,
+.btn-reaction[data-emoji="❤️"],
+.btn-reaction[data-emoji*="❤"],
+.btn-reaction-heart {
+  color: #ff2a5f !important;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', sans-serif !important;
+}
+
+.emoji-heart-red {
+  display: inline-block !important;
+  color: #ff2a5f !important;
+  text-shadow: 0 0 10px rgba(255, 42, 95, 0.7) !important;
+  filter: drop-shadow(0 2px 6px rgba(255, 42, 95, 0.55)) !important;
+}
+
+.flying-emoji-particle.emoji-heart-red {
+  color: #ff2a5f !important;
+  filter: drop-shadow(0 4px 14px rgba(255, 42, 95, 0.8)) drop-shadow(0 0 18px rgba(255, 42, 95, 0.5)) !important;
+}
+
+.chat-bubble-emoji,
+.toast-reaction-val,
+.bubble-reaction {
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', sans-serif !important;
+}
+
+.btn-reaction:hover,
+.btn-reaction:active {
+  transform: translateY(-2px) scale(1.18) !important;
+  background: rgba(56, 189, 248, 0.22) !important;
+  border-color: #38bdf8 !important;
+  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.35) !important;
+}
+
+[data-theme="light"] .btn-reaction,
+body.light-theme .btn-reaction {
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+}
+[data-theme="light"] .btn-reaction:hover,
+body.light-theme .btn-reaction:hover {
+  background: rgba(2, 132, 199, 0.15) !important;
+  border-color: #0284c7 !important;
+}
+
+/* 7. Quick Chat Presets */
+.quick-chat-presets {
+  display: flex !important;
+  gap: 6px !important;
+  overflow-x: auto !important;
+  padding: 2px 2px 4px !important;
+  flex-shrink: 0 !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.quick-chat-presets::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.quick-chat-chip {
+  flex-shrink: 0 !important;
+  padding: 4px 10px !important;
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  background: rgba(56, 189, 248, 0.12) !important;
+  border: 1px solid rgba(56, 189, 248, 0.3) !important;
+  color: #38bdf8 !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  transition: all 0.15s ease !important;
+}
+
+.quick-chat-chip:hover,
+.quick-chat-chip:active {
+  background: rgba(56, 189, 248, 0.28) !important;
+  border-color: #38bdf8 !important;
+  color: #ffffff !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 2px 8px rgba(56, 189, 248, 0.3) !important;
+}
+
+[data-theme="light"] .quick-chat-chip,
+body.light-theme .quick-chat-chip {
+  background: rgba(2, 132, 199, 0.1) !important;
+  border: 1px solid rgba(2, 132, 199, 0.25) !important;
+  color: #0284c7 !important;
+}
+[data-theme="light"] .quick-chat-chip:hover,
+body.light-theme .quick-chat-chip:hover {
+  background: #0284c7 !important;
+  color: #ffffff !important;
+}
+
+/* 8. Input Form: Text & Emojis & Floating 7-Col Emoji Picker Panel */
+.chat-emoji-picker-panel {
+  position: absolute !important;
+  bottom: 68px !important;
+  left: 8px !important;
+  right: 8px !important;
+  z-index: 60 !important;
+  background: rgba(12, 20, 39, 0.98) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+  border-radius: 20px !important;
+  padding: 12px 6px 14px 6px !important;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.92), 0 0 28px rgba(0, 210, 255, 0.25) !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  overflow-x: hidden !important;
+  overflow-y: hidden !important;
+  max-height: none !important;
+  height: auto !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  animation: emojiPanelSlideUp 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.2) forwards !important;
+}
+
+@keyframes emojiPanelSlideUp {
+  0% { opacity: 0; transform: translateY(12px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.chat-emoji-picker-panel::-webkit-scrollbar,
+.chat-emoji-picker-panel *::-webkit-scrollbar,
+.emoji-picker-grid-7col::-webkit-scrollbar,
+.emoji-picker-grid-7col *::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.emoji-picker-grid-7col {
+  display: grid !important;
+  grid-template-columns: repeat(7, 1fr) !important;
+  gap: 8px 2px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  overflow-x: hidden !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  justify-items: center !important;
+  align-items: center !important;
+}
+
+.chat-emoji-item {
+  width: 100% !important;
+  max-width: 40px !important;
+  min-width: 0 !important;
+  height: 38px !important;
+  aspect-ratio: 1 / 1 !important;
+  background: transparent !important;
+  border: none !important;
+  font-size: 1.55rem !important;
+  line-height: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 10px !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.2), background 0.15s ease !important;
+  user-select: none !important;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Twemoji Mozilla', 'Segoe UI Symbol', sans-serif !important;
+}
+
+.chat-emoji-item:hover,
+.chat-emoji-item:active {
+  transform: scale(1.22) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+
+.chat-emoji-item.emoji-heart-red {
+  color: #ff2a5f !important;
+  filter: drop-shadow(0 0 10px rgba(255, 42, 95, 0.7)) !important;
+}
+
+.chat-input-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding-top: 4px !important;
+  flex-shrink: 0 !important;
+  position: relative !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.btn-emoji-toggle,
+.btn-emoji-insert {
+  width: 44px !important;
+  height: 44px !important;
+  flex-shrink: 0 !important;
+  border-radius: 14px !important;
+  background: #111a30 !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.12) !important;
+  font-size: 1.4rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease !important;
+  user-select: none !important;
+}
+
+.btn-emoji-toggle:hover,
+.btn-emoji-toggle:active,
+.btn-emoji-insert:hover,
+.btn-emoji-insert:active {
+  transform: scale(1.08) !important;
+  background: #1e294b !important;
+  border-color: #38bdf8 !important;
+}
+
+.chat-input-field {
+  flex: 1 1 auto !important;
+  height: 44px !important;
+  padding: 0 14px !important;
+  font-size: 0.92rem !important;
+  border-radius: 14px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.12) !important;
+  background: #111a30 !important;
+  color: #ffffff !important;
+  outline: none !important;
+  box-sizing: border-box !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+  font-family: inherit !important;
+}
+
+.chat-input-field::placeholder {
+  color: rgba(255, 255, 255, 0.45) !important;
+  font-size: 0.88rem !important;
+}
+
+.chat-input-field:focus {
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.35) !important;
+}
+
+[data-theme="light"] .chat-emoji-picker-panel,
+body.light-theme .chat-emoji-picker-panel {
+  background: #ffffff !important;
+  border: 1.5px solid #cbd5e1 !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15) !important;
+}
+
+[data-theme="light"] .btn-emoji-toggle,
+body.light-theme .btn-emoji-toggle,
+[data-theme="light"] .btn-emoji-insert,
+body.light-theme .btn-emoji-insert {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+}
+
+[data-theme="light"] .chat-input-field,
+body.light-theme .chat-input-field {
+  background: #ffffff !important;
+  border: 1.5px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+[data-theme="light"] .chat-input-field:focus,
+body.light-theme .chat-input-field:focus {
+  border-color: #0284c7 !important;
+  box-shadow: 0 0 10px rgba(2, 132, 199, 0.2) !important;
+}
+
+.btn-chat-send {
+  min-width: 68px !important;
+  height: 44px !important;
+  padding: 0 16px !important;
+  flex-shrink: 0 !important;
+  border-radius: 14px !important;
+  border: none !important;
+  background: #2563eb !important;
+  color: #ffffff !important;
+  font-family: inherit !important;
+  font-size: 0.95rem !important;
+  font-weight: 800 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4) !important;
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.btn-chat-send:hover,
+.btn-chat-send:active {
+  transform: scale(1.05) !important;
+  background: #1d4ed8 !important;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.6) !important;
+}
+
+/* 9. Floating Non-Intrusive Speech Bubble & In-Game Toast */
+.game-chat-toast-container {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9998;
+  pointer-events: none !important; /* CRITICAL: Never block board taps or dice rolls */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 90%;
+  max-width: 360px;
+  user-select: none;
+}
+
+.game-toast-bubble {
+  pointer-events: none !important; /* CRITICAL: Never intercept clicks during game */
+  background: radial-gradient(ellipse at 50% 50%, rgba(10, 22, 68, 0.96) 0%, rgba(4, 9, 36, 0.98) 100%) !important;
+  border: 1.5px solid #00d2ff !important;
+  border-radius: 9999px !important;
+  padding: 5px 14px 5px 6px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  box-shadow: 
+    0 8px 30px rgba(0, 0, 0, 0.8), 
+    0 0 20px rgba(0, 210, 255, 0.45),
+    inset 0 1px 2px rgba(255, 255, 255, 0.4) !important;
+  animation: inGameToastSlide 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards !important;
+  color: #ffffff !important;
+  max-width: 95% !important;
+  overflow: hidden !important;
+}
+
+.game-toast-bubble.toast-dismissing {
+  animation: inGameToastDismiss 0.35s ease forwards !important;
+}
+
+@keyframes inGameToastSlide {
+  0% { transform: translateY(-24px) scale(0.88); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes inGameToastDismiss {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-16px) scale(0.92); opacity: 0; }
+}
+
+.toast-avatar-ring {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid #00d2ff;
+  box-shadow: 0 0 10px rgba(0, 210, 255, 0.6);
+  background: #020617;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.toast-avatar-ring svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.toast-emoji-icon {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.toast-content-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  max-width: 240px;
+  flex: 1;
+  text-align: left;
+}
+
+.toast-sender-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.1;
+}
+
+.toast-sender-name {
+  font-family: 'Outfit', 'Montserrat', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  color: #00d2ff;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 130px;
+  text-shadow: 0 0 8px rgba(0, 210, 255, 0.5);
+}
+
+.toast-chat-tag {
+  font-size: 8.5px;
+  font-weight: 800;
+  background: rgba(0, 210, 255, 0.15);
+  color: #7dd3fc;
+  padding: 1px 5px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 210, 255, 0.3);
+  white-space: nowrap;
+}
+
+.toast-msg-row {
+  font-family: 'Outfit', 'Montserrat', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 230px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.toast-text-val {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 230px;
+}
+
+.toast-reaction-val {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+/* In-Game Floating Avatar Speech Bubble (Anchored on Opponent Card) */
+.in-game-speech-bubble {
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #0284c7 0%, #2563eb 50%, #7c3aed 100%);
+  border: 1.5px solid #a5f3fc;
+  border-radius: 12px;
+  padding: 4px 10px;
+  color: #ffffff;
+  font-family: 'Outfit', 'Montserrat', sans-serif;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6), 0 0 14px rgba(0, 210, 255, 0.65);
+  pointer-events: none !important;
+  user-select: none;
+  z-index: 100;
+  animation: speechPopIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  max-width: 210px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.in-game-speech-bubble.reaction-bubble {
+  padding: 6px 14px !important;
+  border-radius: 9999px !important;
+  background: radial-gradient(ellipse at 50% 50%, rgba(13, 27, 78, 0.96) 0%, rgba(4, 9, 36, 0.98) 100%) !important;
+  border: 1.5px solid #00d2ff !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 16px rgba(0, 210, 255, 0.5) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.in-game-speech-bubble.local-speech-bubble.reaction-bubble {
+  background: radial-gradient(ellipse at 50% 50%, rgba(6, 78, 59, 0.96) 0%, rgba(4, 38, 30, 0.98) 100%) !important;
+  border-color: #34d399 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 16px rgba(52, 211, 153, 0.5) !important;
+}
+
+.in-game-speech-bubble.local-speech-bubble.reaction-bubble .bubble-arrow-point {
+  border-top-color: #34d399 !important;
+}
+
+.in-game-speech-bubble.bubble-leaving {
+  animation: speechPopOut 0.3s ease forwards;
+}
+
+.in-game-speech-bubble.local-speech-bubble {
+  background: linear-gradient(135deg, #059669 0%, #10b981 50%, #06b6d4 100%) !important;
+  border-color: #6ee7b7 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6), 0 0 14px rgba(16, 185, 129, 0.65) !important;
+}
+
+.in-game-speech-bubble.local-speech-bubble .bubble-arrow-point {
+  border-top-color: #6ee7b7 !important;
+}
+
+.bubble-arrow-point {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 6px solid #a5f3fc;
+  border-bottom: none;
+}
+
+@keyframes speechPopIn {
+  0% { transform: translateX(-50%) translateY(8px) scale(0.7); opacity: 0; }
+  100% { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes speechPopOut {
+  0% { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateX(-50%) translateY(-6px) scale(0.85); opacity: 0; }
+}
+
+[data-theme="light"] .game-toast-bubble,
+body.light-theme .game-toast-bubble {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(240, 249, 255, 0.98) 100%) !important;
+  border: 1.5px solid #0284c7 !important;
+  border-radius: 9999px !important;
+  box-shadow: 0 8px 24px rgba(2, 132, 199, 0.22), 0 0 12px rgba(2, 132, 199, 0.15) !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .toast-sender-name,
+body.light-theme .toast-sender-name {
+  color: #0284c7 !important;
+  text-shadow: none !important;
+}
+
+[data-theme="light"] .toast-msg-row,
+body.light-theme .toast-msg-row {
+  color: #0f172a !important;
+  text-shadow: none !important;
+}
+
+[data-theme="light"] .toast-text,
+body.light-theme .toast-text {
+  color: #0f172a !important;
+}
+
+/* 10. Flying Emoji Particle Burst & Real 3D Apple Emoji Animations (User Reference Code) */
+.emoji-burst-container {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 100005 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+body > .emoji-burst-container {
+  position: fixed !important;
+}
+
+/* Floating Instagram Emoji Burst Effect - Bottom to Top as Floating Screen Bubbles */
+.floating-emoji {
+  position: absolute !important;
+  bottom: 10px !important;
+  width: 50px !important;
+  height: 50px !important;
+  padding: 6px !important;
+  background: radial-gradient(circle at 35% 35%, rgba(15, 30, 75, 0.92) 0%, rgba(4, 9, 32, 0.96) 100%) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.75) !important;
+  border-radius: 50% !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 16px rgba(0, 210, 255, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.4) !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  object-fit: contain !important;
+  box-sizing: border-box !important;
+  animation: floatUpBottomToTop 2.3s cubic-bezier(0.2, 0.8, 0.35, 1) forwards !important;
+  z-index: 100005 !important;
+  transform-origin: center bottom !important;
+  will-change: transform, opacity;
+}
+
+[data-theme="light"] .floating-emoji,
+body.light-theme .floating-emoji {
+  background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.98) 0%, rgba(230, 245, 255, 0.96) 100%) !important;
+  border: 1.5px solid #0284c7 !important;
+  box-shadow: 0 8px 22px rgba(2, 132, 199, 0.25), 0 0 14px rgba(2, 132, 199, 0.2) !important;
+}
+
+@keyframes floatUpBottomToTop {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 0, 0) scale(0.4) rotate(0deg);
+  }
+  8% {
+    opacity: 1;
+    transform: translate3d(calc(-50% + var(--drift, 0px) * 0.2), -8vh, 0) scale(1.25) rotate(var(--rot-1, 10deg));
+  }
+  30% {
+    opacity: 1;
+    transform: translate3d(calc(-50% + var(--drift, 0px) * 0.55), -35vh, 0) scale(1.2) rotate(var(--rot-2, -10deg));
+  }
+  60% {
+    opacity: 0.95;
+    transform: translate3d(calc(-50% + var(--drift, 0px) * 0.85), -68vh, 0) scale(1.15) rotate(var(--rot-1, 6deg));
+  }
+  85% {
+    opacity: 0.75;
+    transform: translate3d(calc(-50% + var(--drift, 0px)), -92vh, 0) scale(1.05) rotate(var(--rot-2, -4deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(-50% + var(--drift, 0px)), -108vh, 0) scale(0.85) rotate(0deg);
+  }
+}
+
+@keyframes floatUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 0, 0) scale(0.4) rotate(0deg);
+  }
+  8% {
+    opacity: 1;
+    transform: translate3d(calc(-50% + var(--drift, 0px) * 0.2), -8vh, 0) scale(1.25) rotate(var(--rot-1, 10deg));
+  }
+  30% {
+    opacity: 1;
+    transform: translate3d(calc(-50% + var(--drift, 0px) * 0.55), -35vh, 0) scale(1.2) rotate(var(--rot-2, -10deg));
+  }
+  60% {
+    opacity: 0.95;
+    transform: translate3d(calc(-50% + var(--drift, 0px) * 0.85), -68vh, 0) scale(1.15) rotate(var(--rot-1, 6deg));
+  }
+  85% {
+    opacity: 0.75;
+    transform: translate3d(calc(-50% + var(--drift, 0px)), -92vh, 0) scale(1.05) rotate(var(--rot-2, -4deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(-50% + var(--drift, 0px)), -108vh, 0) scale(0.85) rotate(0deg);
+  }
+}
+
+.flying-emoji-particle {
+  position: absolute !important;
+  font-size: clamp(2.4rem, 5vw, 3.2rem) !important;
+  line-height: 1 !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  display: inline-block !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 12px rgba(255, 255, 255, 0.35));
+  will-change: transform, opacity;
+  animation: socialMediaFloatEmoji 2.8s cubic-bezier(0.2, 0.8, 0.35, 1) forwards !important;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Twemoji Mozilla', 'Segoe UI Symbol', sans-serif !important;
+  transform-origin: center bottom !important;
+}
+
+.flying-emoji-particle.emoji-heart-red {
+  color: #ff2a5f !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 6px 20px rgba(255, 42, 95, 0.95)) drop-shadow(0 0 24px rgba(255, 42, 95, 0.7)) !important;
+}
+
+@keyframes socialMediaFloatEmoji {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 0, 0) scale(0.35) rotate(0deg);
+  }
+  8% {
+    opacity: 1;
+    transform: translate3d(calc(-50% + var(--tx, 0px) * 0.25), -8vh, 0) scale(calc(var(--target-scale, 1.2) * 1.25)) rotate(var(--rot-1, 10deg));
+  }
+  30% {
+    opacity: 1;
+    transform: translate3d(calc(-50% + var(--tx, 0px) * 0.6), -35vh, 0) scale(var(--target-scale, 1.15)) rotate(var(--rot-2, -8deg));
+  }
+  60% {
+    opacity: 0.95;
+    transform: translate3d(calc(-50% + var(--tx, 0px) * 0.9), -68vh, 0) scale(var(--target-scale, 1.05)) rotate(var(--rot-1, 6deg));
+  }
+  85% {
+    opacity: 0.75;
+    transform: translate3d(calc(-50% + var(--tx, 0px)), -92vh, 0) scale(calc(var(--target-scale, 1) * 0.95)) rotate(var(--rot-2, -4deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(-50% + var(--tx, 0px)), -110vh, 0) scale(calc(var(--target-scale, 1) * 0.75)) rotate(0deg);
+  }
+}
+
+/* 11. In-Game Board Avatar Speaking Glow Halos */
+.avatar-speaking-pulse {
+  position: relative;
+  box-shadow: 0 0 0 3px #22c55e, 0 0 18px rgba(34, 197, 94, 0.85) !important;
+  animation: avatarVoicePulse 1.2s infinite ease-in-out !important;
+}
+
+@keyframes avatarVoicePulse {
+  0% { transform: scale(1); box-shadow: 0 0 0 2px #22c55e, 0 0 10px rgba(34, 197, 94, 0.6); }
+  50% { transform: scale(1.06); box-shadow: 0 0 0 5px #22c55e, 0 0 22px rgba(34, 197, 94, 0.95); }
+  100% { transform: scale(1); box-shadow: 0 0 0 2px #22c55e, 0 0 10px rgba(34, 197, 94, 0.6); }
+}
