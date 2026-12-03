@@ -2,7 +2,7 @@
  * rTechCoding Header - Animated Background Headers
  * https://finisher.co/lab/header/ 100% drop-in replacement by rTechCoding
  * Version 1.2.0 - High Visibility, Flawless Skew, Zero Clipped Gaps
- */
+ */ 
 (function (root, factory) {
   if (typeof define === 'function' && define.amd) {
     define([], factory);
