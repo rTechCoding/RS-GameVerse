@@ -5,7 +5,7 @@
  * Standalone defensive security layer protecting against: 
  *  1. Cross-Site Scripting (XSS) & HTML/Attribute Injection 
  *  2. Prototype Pollution (__proto__, constructor, prototype)
- *  3. Clickjacking & Unauthorized Frame Embedding
+ *  3. Clickjacking & Unauthorized Frame Embedding 
  *  4. LocalStorage Tampering & Economy/Stat Manipulation (Integrity Checksum)
  *  5. Multiplayer Packet Spoofing, Oversized Payloads & Flood/DDoS Attacks
  *  6. Game Move Forgery & Out-of-Bounds Cheat Packets (Ludo, Chess, TTT)
