@@ -2,8 +2,8 @@
  * ============================================================================
  * GameVerse (PlaySphere) — Anti-Hacker & Anti-Cheat Security Shield (v1.0)
  * ============================================================================
- * Standalone defensive security layer protecting against:
- *  1. Cross-Site Scripting (XSS) & HTML/Attribute Injection
+ * Standalone defensive security layer protecting against: 
+ *  1. Cross-Site Scripting (XSS) & HTML/Attribute Injection 
  *  2. Prototype Pollution (__proto__, constructor, prototype)
  *  3. Clickjacking & Unauthorized Frame Embedding
  *  4. LocalStorage Tampering & Economy/Stat Manipulation (Integrity Checksum)
