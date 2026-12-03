@@ -2,6 +2,7 @@
  * GameVerse High-Quality Cartoon Vector Avatars
  * Authentic styling matching GameVerse mobile app designs.
  */
+
 window.GameVerseAvatars = (function () {
   const avatars = {
     boy_hoodie: `
