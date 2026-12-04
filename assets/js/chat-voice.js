@@ -2,7 +2,6 @@
  * PlaySphere / GameVerse - Real-Time Player Chat & Voice Call System v1.0
  * Comprehensive In-Game Voice Streaming, Audio Visualizers, Fast Presets & Real-Time Emojis
  */
-
 // Unicode Red Heart Helper (Ensures hearts are always vibrant red across all operating systems & devices)
 function formatHeartEmojis(str) {
   if (!str || typeof str !== 'string') return '';
