@@ -208,7 +208,7 @@ body {
   display: flex !important;
   justify-content: center !important;
   align-items: center !important;
-  padding: 6px 10px !important;
+  padding: 0px 0px !important;
   overflow: hidden !important;
   box-sizing: border-box !important;
   margin: 0 !important;
@@ -15182,7 +15182,7 @@ body.mobile-bezel-mode #custom-photo-adjust-box:not(.is-open) {
    ========================================================================== */
 .app-viewport-wrapper {
   margin: 0 !important;
-  padding: 6px 10px !important;
+  padding: 0px 0px !important;
   flex: 1 1 0 !important;
   height: 100% !important;
   min-height: 0 !important;
@@ -16615,7 +16615,7 @@ body.light-theme .gv-drawer-content::-webkit-scrollbar-track {
 
 /* 1. App Shell Container in Expanded View */
 body:not(.mobile-bezel-mode) .app-viewport-wrapper {
-  padding: 8px 16px !important;
+  padding: 0px 0px !important;
 }
 
 body:not(.mobile-bezel-mode) .app-mobile-container {
