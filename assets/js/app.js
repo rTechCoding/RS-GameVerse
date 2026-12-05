@@ -2,8 +2,8 @@
  * Main Application Coordinator
  * Handles Navigation, Modals, Theme Switching, Screen Routing,
  * Leaderboard & Stats Rendering, Profile Management, and Online Room Sharing with Player Names.
- */ 
- 
+ */
+
 class App {
   constructor() {
     this.currentScreen = 'home';
@@ -22,9 +22,9 @@ class App {
       window.confettiCannon.init(confettiCanvas);
     }
 
-    // Apply saved settings
+    // Apply saved settings (default to light mode)
     const settings = window.gameStorage.getSettings();
-    this.applyTheme(settings.theme || 'dark');
+    this.applyTheme(settings.theme || 'light');
     this.applyFrameMode(settings.frameMode || 'mobile');
     window.soundEngine.setSoundEnabled(settings.sound !== false);
     window.soundEngine.setMusicEnabled(settings.music === true);
@@ -429,7 +429,7 @@ class App {
     toggles.forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
-        const current = document.documentElement.getAttribute('data-theme') || 'dark';
+        const current = document.documentElement.getAttribute('data-theme') || 'light';
         const next = current === 'dark' ? 'light' : 'dark';
         this.applyTheme(next, true);
         window.soundEngine.playClick();
@@ -751,7 +751,7 @@ class App {
     if (musicToggle) musicToggle.checked = settings.music === true;
 
     const themeSelect = document.getElementById('drawer-theme-select');
-    if (themeSelect) themeSelect.value = settings.theme || 'dark';
+    if (themeSelect) themeSelect.value = settings.theme || 'light';
 
     const frameBtn = document.getElementById('drawer-btn-toggle-frame');
     if (frameBtn) {
