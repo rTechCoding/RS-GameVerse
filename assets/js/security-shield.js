@@ -13,6 +13,7 @@
  *  8. Runtime DOM Script/Event Injection (MutationObserver Watchdog)
  *  9. Self-XSS Console Warnings & Drag-Drop Script Hijacking
  */
+
 (function (global) {
   'use strict';
 
