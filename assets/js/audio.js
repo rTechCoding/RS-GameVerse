@@ -61,7 +61,7 @@ class SoundEngine {
     this.init();
     if (!this.ctx) return;
     try {
-      // Realistic acoustic dice rattle: rapid tumbling clicks with randomized intervals & frequencies
+      // Realistic acoustic dice rattle: rapid tumbling clicks with randomized intervals & frequencies 
       for (let i = 0; i < 8; i++) {
         setTimeout(() => {
           if (!this.ctx) return;
