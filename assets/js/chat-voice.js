@@ -3,6 +3,7 @@
  * Comprehensive In-Game Voice Streaming, Audio Visualizers, Fast Presets & Real-Time Emojis
  */
 // Unicode Red Heart Helper (Ensures hearts are always vibrant red across all operating systems & devices)
+
 function formatHeartEmojis(str) {
   if (!str || typeof str !== 'string') return '';
   return str.replace(/❤️|❤|💖|💘|💝|💕|💓/g, '<span class="emoji-heart-red" style="color: #ff2a5f !important; filter: drop-shadow(0 0 10px rgba(255,42,95,0.7)); display: inline-block;">$&</span>');
