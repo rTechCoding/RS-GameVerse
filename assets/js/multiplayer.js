@@ -3,7 +3,7 @@
  * Supports Shareable Game Links & 6-Character Game Codes.
  * Real-time cross-device synchronization via WebRTC (PeerJS with Google STUN)
  * with BroadcastChannel & LocalStorage fallback.
- */ 
+ */
 
 class MultiplayerManager {
   constructor() {
@@ -14,6 +14,8 @@ class MultiplayerManager {
     this.hostAvatar = '🥷';
     this.guestName = 'Player 2';
     this.guestAvatar = '🦊';
+    this.opponentPlayerId = null;
+    this.opponentLevel = 0;
     this.peer = null;
     this.conn = null;
     this.hostPeerId = null;
@@ -126,14 +128,21 @@ class MultiplayerManager {
   initCloudRelay() {
     this.closeCloudRelay();
     if (!this.roomCode) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     const clean = this.getCleanCode(this.roomCode).toLowerCase();
     const topic = `playsphere_room_${clean}`;
     const sseUrl = `https://ntfy.sh/${topic}/sse`;
+    this._cloudSseErrors = 0;
+    this._cloudPollErrors = 0;
+    this._cloudPollNextAllowedAt = 0;
 
     // 1. Instant real-time SSE stream
     try {
       if (typeof EventSource !== 'undefined') {
         this.cloudEventSource = new EventSource(sseUrl);
+        this.cloudEventSource.onopen = () => {
+          this._cloudSseErrors = 0;
+        };
         this.cloudEventSource.onmessage = (event) => {
           try {
             if (!event.data) return;
@@ -164,25 +173,34 @@ class MultiplayerManager {
           } catch (e) {}
         };
         this.cloudEventSource.onerror = () => {
-          // SSE reconnecting silently
+          this._cloudSseErrors = (this._cloudSseErrors || 0) + 1;
+          if (this._cloudSseErrors >= 2 && this.cloudEventSource) {
+            try { this.cloudEventSource.close(); } catch (e) {}
+            this.cloudEventSource = null;
+          }
         };
         console.log(`[Multiplayer] Cloud real-time relay connected on topic: ${topic}`);
       }
-    } catch (e) {
-      console.warn('[Multiplayer] Cloud relay init error:', e);
-    }
+    } catch (e) {}
 
     // 2. High-reliability, non-starving polling fallback
     // Uses AbortController with 2000ms timeout and single-flight lock so browser never blocks POSTs!
     this.cloudPollInterval = setInterval(() => {
       if (!this.roomCode || this.isPollingCloud) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      if (Date.now() < (this._cloudPollNextAllowedAt || 0)) return;
       this.isPollingCloud = true;
       try {
         if (typeof fetch !== 'undefined') {
           const controller = new AbortController();
           const timeoutId = setTimeout(() => controller.abort(), 2000);
           fetch(`https://ntfy.sh/${topic}/json?poll=1&since=20s`, { signal: controller.signal })
-            .then(res => res.text())
+            .then(res => {
+              if (!res.ok) throw new Error(`HTTP_${res.status}`);
+              this._cloudPollErrors = 0;
+              this._cloudPollNextAllowedAt = 0;
+              return res.text();
+            })
             .then(text => {
               clearTimeout(timeoutId);
               this.isPollingCloud = false;
@@ -220,6 +238,9 @@ class MultiplayerManager {
             .catch(() => {
               clearTimeout(timeoutId);
               this.isPollingCloud = false;
+              this._cloudPollErrors = (this._cloudPollErrors || 0) + 1;
+              const backoffMs = Math.min(30000, 3000 * Math.pow(2, Math.min(4, this._cloudPollErrors - 1)));
+              this._cloudPollNextAllowedAt = Date.now() + backoffMs;
             });
         } else {
           this.isPollingCloud = false;
@@ -244,6 +265,7 @@ class MultiplayerManager {
 
   sendCloudRelay(message) {
     if (!this.roomCode) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     const clean = this.getCleanCode(this.roomCode).toLowerCase();
     const topic = `playsphere_room_${clean}`;
     const url = `https://ntfy.sh/${topic}`;
@@ -254,14 +276,10 @@ class MultiplayerManager {
         fetch(url, {
           method: 'POST',
           headers: {
-            'Content-Type': 'text/plain',
-            'Title': 'PlaySphere',
-            'Priority': 'urgent'
+            'Content-Type': 'text/plain'
           },
           body: rawBody
-        }).catch(err => {
-          console.warn('[Multiplayer] Cloud relay post error:', err);
-        });
+        }).catch(() => {});
       }
     } catch (e) {}
   }
@@ -456,6 +474,9 @@ class MultiplayerManager {
       gameType: this.gameType,
       guestName: this.guestName,
       guestAvatar: this.guestAvatar,
+      guestPlayerId: window.gameStorage?.getHumanPlayerId?.() || null,
+      verifiedHuman: true,
+      isBot: false,
       guestPeerId,
       hostName: this.hostName,
       timestamp: Date.now()
@@ -489,8 +510,7 @@ class MultiplayerManager {
   }
 
   initPeerConnection(peerId, onOpenCallback) {
-    if (typeof Peer === 'undefined') {
-      console.warn('[Multiplayer] PeerJS library not loaded, using local cross-tab fallback');
+    if (typeof Peer === 'undefined' || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
       if (onOpenCallback) onOpenCallback(null);
       return;
     }
@@ -501,7 +521,7 @@ class MultiplayerManager {
       }
 
       this.peer = new Peer(peerId, {
-        debug: 1,
+        debug: 0,
         config: {
           iceServers: [
             { urls: 'stun:stun.l.google.com:19302' },
@@ -947,8 +967,8 @@ class MultiplayerManager {
 
     if (data.action === 'PING') return;
 
-    // Ignore stale messages from before this room session started
-    if (this.roomCreatedAt && typeof data.timestamp === 'number' && data.timestamp < (this.roomCreatedAt - 5000)) {
+    // Ignore ancient cloud replay messages from well before this room started (allow 120s for device clock skew)
+    if (this.roomCreatedAt && typeof data.timestamp === 'number' && data.timestamp < (this.roomCreatedAt - 120000)) {
       return;
     }
 
@@ -990,6 +1010,11 @@ class MultiplayerManager {
       if (incomingGuestPeerId && typeof incomingGuestPeerId === 'string') {
         this.guestPeerId = incomingGuestPeerId;
       }
+      const incomingGuestPlayerId = payload.guestPlayerId || data.guestPlayerId || payload.playerId;
+      if (incomingGuestPlayerId && typeof incomingGuestPlayerId === 'string') {
+        this.opponentPlayerId = incomingGuestPlayerId;
+      }
+      window.app?.updateInGameFriendRequestButtons?.();
       if (this.isHost) {
         this.hasGuestJoined = true;
         this.updateRoomState({
@@ -1009,6 +1034,9 @@ class MultiplayerManager {
           hostMicOn: Boolean(window.chatVoiceManager?.isMicOn),
           hostName: this.hostName,
           hostAvatar: this.hostAvatar,
+          hostPlayerId: window.gameStorage?.getHumanPlayerId?.() || null,
+          verifiedHuman: true,
+          isBot: false,
           guestName: this.guestName,
           guestAvatar: this.guestAvatar,
           roomCode: this.roomCode
@@ -1035,6 +1063,9 @@ class MultiplayerManager {
         this.hostName = cleanH;
       }
       if (data.payload?.hostAvatar) this.hostAvatar = data.payload.hostAvatar;
+      if (data.payload?.hostPlayerId && typeof data.payload.hostPlayerId === 'string') {
+        this.opponentPlayerId = data.payload.hostPlayerId;
+      }
       if (data.payload?.guestName) this.guestName = data.payload.guestName;
       if (data.payload?.twoPlayerFormat) this.twoPlayerFormat = data.payload.twoPlayerFormat;
       if (data.payload?.playerCount) this.playerCount = data.payload.playerCount;
@@ -1044,6 +1075,7 @@ class MultiplayerManager {
         window.chatVoiceManager.connectPeerVoiceCall();
       }
       if (this.onHostAcknowledged) this.onHostAcknowledged(this.hostName, this.hostAvatar, this.twoPlayerFormat, this.playerCount);
+      window.app?.updateInGameFriendRequestButtons?.();
       return;
     }
 
@@ -1125,6 +1157,58 @@ class MultiplayerManager {
     if (data.action === 'CHAT_MESSAGE' || data.action === 'CHAT_REACTION' || data.action === 'VOICE_STATE') {
       if (window.chatVoiceManager && typeof window.chatVoiceManager.handleRemoteSignal === 'function') {
         window.chatVoiceManager.handleRemoteSignal(data);
+      }
+      return;
+    }
+
+    // Verified Real-Human Friend Request / Accept over live multiplayer room
+    if (data.action === 'FRIEND_REQUEST_HUMAN') {
+      const p = data.payload || {};
+      if (p.isBot === true || p.verifiedHuman !== true || !window.gameStorage) return;
+      const res = window.gameStorage.receiveHumanFriendRequest({
+        id: p.requestId || `hreq_${Date.now()}`,
+        playerId: p.playerId || '',
+        peerId: p.peerId || (this.isHost ? this.guestPeerId : this.hostPeerId) || '',
+        roomCode: this.roomCode || '',
+        name: p.name || (this.isHost ? this.guestName : this.hostName),
+        avatar: p.avatar || (this.isHost ? this.guestAvatar : this.hostAvatar),
+        level: typeof p.level === 'number' ? p.level : 0,
+        badge: p.badge || 'Online Opponent',
+        source: 'online_peer',
+        isBot: false,
+        verifiedHuman: true,
+        challengeGame: this.gameType || 'ludo'
+      });
+      if (res && res.ok && window.app) {
+        window.app.updateFriendRequestsVisibility?.();
+        window.app.refreshFriendModalUI?.();
+        window.app.updateInGameFriendRequestButtons?.();
+        window.app.showInGameFriendRequestNotification?.(res.request);
+      }
+      return;
+    }
+
+    if (data.action === 'FRIEND_ACCEPT_HUMAN') {
+      const p = data.payload || {};
+      if (p.isBot === true || p.verifiedHuman !== true || !window.gameStorage) return;
+      const added = window.gameStorage.addRealHumanFriend({
+        id: p.id || `hfriend_${Date.now()}`,
+        playerId: p.playerId || '',
+        peerId: p.peerId || (this.isHost ? this.guestPeerId : this.hostPeerId) || '',
+        roomCode: this.roomCode || '',
+        name: p.name || (this.isHost ? this.guestName : this.hostName),
+        avatar: p.avatar || (this.isHost ? this.guestAvatar : this.hostAvatar),
+        level: typeof p.level === 'number' ? p.level : 0,
+        badge: p.badge || 'Verified Player',
+        source: 'online_peer',
+        isBot: false,
+        verifiedHuman: true
+      });
+      if (added && window.app) {
+        window.app.updateFriendRequestsVisibility?.();
+        window.app.refreshFriendModalUI?.();
+        window.app.updateInGameFriendRequestButtons?.();
+        window.app.showInGameFriendAcceptedNotification?.(added);
       }
       return;
     }

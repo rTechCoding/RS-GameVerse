@@ -2,10 +2,10 @@
  * ============================================================================
  * GameVerse (PlaySphere) — Anti-Hacker & Anti-Cheat Security Shield (v1.0)
  * ============================================================================
- * Standalone defensive security layer protecting against: 
- *  1. Cross-Site Scripting (XSS) & HTML/Attribute Injection 
+ * Standalone defensive security layer protecting against:
+ *  1. Cross-Site Scripting (XSS) & HTML/Attribute Injection
  *  2. Prototype Pollution (__proto__, constructor, prototype)
- *  3. Clickjacking & Unauthorized Frame Embedding 
+ *  3. Clickjacking & Unauthorized Frame Embedding
  *  4. LocalStorage Tampering & Economy/Stat Manipulation (Integrity Checksum)
  *  5. Multiplayer Packet Spoofing, Oversized Payloads & Flood/DDoS Attacks
  *  6. Game Move Forgery & Out-of-Bounds Cheat Packets (Ludo, Chess, TTT)
@@ -13,7 +13,6 @@
  *  8. Runtime DOM Script/Event Injection (MutationObserver Watchdog)
  *  9. Self-XSS Console Warnings & Drag-Drop Script Hijacking
  */
-
 (function (global) {
   'use strict';
 
@@ -49,7 +48,9 @@
     'CHESS_RESTART',
     'TTT_MOVE',
     'TTT_RESTART',
-    'TTT_NEW_GAME'
+    'TTT_NEW_GAME',
+    'FRIEND_REQUEST_HUMAN',
+    'FRIEND_ACCEPT_HUMAN'
   ]);
 
   // Trusted external hosts for scripts / assets
@@ -275,7 +276,7 @@
     if (clean.profile && typeof clean.profile === 'object') {
       clean.profile.name = sanitizeName(clean.profile.name, 'Player', 25);
       clean.profile.bio = sanitizeText(clean.profile.bio || '', 120);
-      clean.profile.level = clampNumber(clean.profile.level, 1, 999, 1);
+      clean.profile.level = clampNumber(clean.profile.level, 0, 999999, 0);
       clean.profile.xp = clampNumber(clean.profile.xp, 0, 99999999, 0);
       clean.profile.coins = clampNumber(clean.profile.coins, 0, 99999999, 0);
       clean.profile.gems = clampNumber(clean.profile.gems, 0, 9999999, 0);
@@ -299,20 +300,52 @@
       });
     }
 
+    const BLOCKED_BOT_OR_FAKE_NAMES = new Set([
+      'bot', 'ai', 'cpu', 'computer', 'ai bot', 'chess bot', 'ludo bot',
+      'zoya master', 'rahat pro gamer', 'alex vance', 'elena rostova',
+      'shadowbyte', 'kira knight', 'nova phoenix'
+    ]);
+
+    function isValidHumanFriendEntry(entry) {
+      if (!entry || typeof entry !== 'object') return false;
+      if (entry.isBot === true || entry.source === 'bot' || entry.source === 'seeded') {
+        return false;
+      }
+      if (entry.verifiedHuman !== true) return false;
+      const idStr = String(entry.id || '').trim().toLowerCase();
+      if (idStr === 'freq_1' || idStr === 'freq_2' || idStr.startsWith('bot_')) {
+        return false;
+      }
+      const rawName = sanitizeName(entry.name, '', 25);
+      const nameLower = rawName.toLowerCase();
+      if (!rawName || BLOCKED_BOT_OR_FAKE_NAMES.has(nameLower) || /\b(bot|cpu|ai)\b/i.test(nameLower)) {
+        return false;
+      }
+      return true;
+    }
+
     if (Array.isArray(clean.acceptedFriends)) {
-      clean.acceptedFriends = clean.acceptedFriends.slice(0, 100).map((f) => {
-        if (!f || typeof f !== 'object') return f;
-        f.name = sanitizeName(f.name, 'Friend', 25);
-        return f;
-      });
+      clean.acceptedFriends = clean.acceptedFriends
+        .slice(0, 100)
+        .filter(isValidHumanFriendEntry)
+        .map((f) => {
+          f.name = sanitizeName(f.name, 'Friend', 25);
+          return f;
+        });
+    } else {
+      clean.acceptedFriends = [];
     }
 
     if (Array.isArray(clean.friendRequests)) {
-      clean.friendRequests = clean.friendRequests.slice(0, 100).map((f) => {
-        if (!f || typeof f !== 'object') return f;
-        f.name = sanitizeName(f.name, 'Challenger', 25);
-        return f;
-      });
+      clean.friendRequests = clean.friendRequests
+        .slice(0, 100)
+        .filter(isValidHumanFriendEntry)
+        .map((f) => {
+          f.name = sanitizeName(f.name, 'Player', 25);
+          return f;
+        });
+    } else {
+      clean.friendRequests = [];
     }
 
     return clean;
@@ -487,6 +520,21 @@
       }
     }
 
+    if (action === 'FRIEND_REQUEST_HUMAN' || action === 'FRIEND_ACCEPT_HUMAN') {
+      if (payload.isBot === true || payload.source === 'bot') {
+        logThreat('BOT_FRIEND_BLOCKED', 'Blocked bot friend request packet.');
+        return { allowed: false, reason: 'bot_friend_blocked' };
+      }
+      const oppName = String(payload.name || payload.senderName || '');
+      if (/\b(bot|cpu|ai)\b/i.test(oppName)) {
+        logThreat('BOT_FRIEND_BLOCKED', 'Blocked bot-named friend request packet.');
+        return { allowed: false, reason: 'bot_friend_blocked' };
+      }
+      if (payload.name) payload.name = sanitizeName(payload.name, 'Player', 25);
+      if (payload.senderName) payload.senderName = sanitizeName(payload.senderName, 'Player', 25);
+      if (payload.playerId) payload.playerId = sanitizeText(String(payload.playerId), 24).toUpperCase();
+    }
+
     if (hasPayloadObj) {
       data.payload = payload;
     }
@@ -656,6 +704,18 @@
     signStorageData,
     verifyStorageData,
     enforceStorageSchema,
+    isValidHumanFriendEntry(entry) {
+      if (!entry || typeof entry !== 'object') return false;
+      if (entry.isBot === true || entry.source === 'bot' || entry.source === 'seeded') return false;
+      if (entry.verifiedHuman !== true) return false;
+      const idStr = String(entry.id || '').trim().toLowerCase();
+      if (idStr === 'freq_1' || idStr === 'freq_2' || idStr.startsWith('bot_')) return false;
+      const rawName = sanitizeName(entry.name, '', 25);
+      const lower = rawName.toLowerCase();
+      if (!rawName || /\b(bot|cpu|ai)\b/i.test(lower)) return false;
+      if (['zoya master', 'rahat pro gamer', 'alex vance', 'elena rostova', 'shadowbyte', 'kira knight', 'nova phoenix'].includes(lower)) return false;
+      return true;
+    },
     validateIncomingPacket,
     checkRateLimit,
     getSafeUrlParams,

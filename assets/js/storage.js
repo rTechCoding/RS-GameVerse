@@ -1,11 +1,32 @@
 /**
  * Storage & Game Data Manager
  * Handles persistent profile, achievements, stats, leaderboard, and settings.
- */ 
-
+ */
 class GameStorage {
   constructor() {
     this.STORAGE_KEY = 'aura_game_hub_data_v1';
+    this.data = this.load();
+  }
+
+  switchPlayerScope(playerId) {
+    const cleanId = playerId ? String(playerId).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') : '';
+    if (!cleanId) return;
+    const scopedKey = `aura_game_hub_data_v1_${cleanId}`;
+    if (this.STORAGE_KEY === scopedKey) return;
+    this.STORAGE_KEY = scopedKey;
+    try {
+      const existingScoped = localStorage.getItem(scopedKey);
+      if (!existingScoped) {
+        // Migrate legacy shared data ONLY if it already belongs to this same playerId
+        const legacyRaw = localStorage.getItem('aura_game_hub_data_v1');
+        if (legacyRaw) {
+          const parsed = JSON.parse(legacyRaw);
+          if (parsed?.profile?.playerId && String(parsed.profile.playerId).toUpperCase() === cleanId) {
+            localStorage.setItem(scopedKey, legacyRaw);
+          }
+        }
+      }
+    } catch (e) {}
     this.data = this.load();
   }
 
@@ -13,14 +34,16 @@ class GameStorage {
     return {
       profile: {
         name: 'Rahat 11',
+        playerId: null,
+        accountType: 'guest',
         avatar: 'boy_hoodie',
         customPhoto: null,
         photoType: 'vector',
         bio: 'Pro strategist & board game conqueror 🎮',
-        level: 9,
-        xp: 3255,
-        streak: 2,
-        maxStreak: 5,
+        level: 0,
+        xp: 0,
+        streak: 0,
+        maxStreak: 0,
         coins: 1590,
         gems: 245
       },
@@ -28,110 +51,62 @@ class GameStorage {
         {
           id: 'notif_1',
           type: 'tourney',
-          tag: 'Tournament',
+          tag: 'Welcome',
           icon: 'fa-trophy',
-          title: 'Victory Reward Claimed! 🏆',
-          desc: 'You earned 1st rank in the Weekend Arena! <strong>+500 Coins</strong> and <strong>+25 Gems</strong> added to your vault.',
-          time: '10m ago',
-          read: false,
-          markedReadTime: null
-        },
-        {
-          id: 'notif_2',
-          type: 'friend',
-          tag: 'Friend',
-          icon: 'fa-user-plus',
-          title: 'Friend Request from Rahat Gamer 👥',
-          desc: '<strong>Rahat Pro Gamer</strong> wants to connect and play online with you! Accept in Friend Requests to share play links.',
-          time: '1h ago',
-          read: false,
-          markedReadTime: null
-        },
-        {
-          id: 'notif_3',
-          type: 'streak',
-          tag: 'Streak',
-          icon: 'fa-fire',
-          title: 'Streak Milestone Achieved! 🔥',
-          desc: '3-Day Win Streak active! You unlocked the <em>On Fire</em> badge and received <strong>+100 Coins</strong> bonus.',
-          time: '3h ago',
+          title: 'Welcome to GameVerse! 🎮',
+          desc: 'Start playing Ludo, Chess, or Tic-Tac-Toe to earn XP, Coins, and level up from <strong>Level 0</strong>!',
+          createdAt: Date.now(),
+          time: this.formatNotificationDateTime(Date.now()),
           read: false,
           markedReadTime: null
         }
       ],
       notifMarkedAllTime: null,
-      friendRequests: [
-        {
-          id: 'freq_1',
-          name: 'Rahat Pro Gamer',
-          avatar: 'boy_hoodie',
-          level: 5,
-          badge: 'Ludo Specialist',
-          status: 'Online',
-          challengeGame: 'ludo',
-          time: '25m ago'
-        }
-      ],
-      acceptedFriends: [
-        {
-          id: 'freq_2',
-          name: 'Zoya Master',
-          avatar: 'girl_wavy',
-          level: 4,
-          badge: 'Chess Strategist',
-          status: 'Online',
-          challengeGame: 'chess',
-          online: true,
-          canPlayTogether: true,
-          acceptedAt: Date.now() - 3600000
-        }
-      ],
+      friendRequests: [],
+      acceptedFriends: [],
+      removedFriendIds: [],
       stats: {
-        ludo: { played: 14, won: 10, lost: 4 },
-        tictactoe: { played: 22, won: 17, lost: 3, draw: 2 },
-        chess: { played: 9, won: 6, lost: 3, draw: 0 }
+        ludo: { played: 0, won: 0, lost: 0 },
+        tictactoe: { played: 0, won: 0, lost: 0, draw: 0 },
+        chess: { played: 0, won: 0, lost: 0, draw: 0 }
       },
-      recentMatches: [
-        { id: 1, game: 'Ludo', gameKey: 'ludo', mode: '4-Player Team', result: 'You Won', timestamp: Date.now() - 2 * 3600 * 1000, date: '2h ago', score: '+150 XP' },
-        { id: 2, game: 'Tic-Tac-Toe', gameKey: 'tictactoe', mode: 'vs AI (Hard)', result: 'Draw', timestamp: Date.now() - 3 * 3600 * 1000, date: '3h ago', score: '+25 XP' },
-        { id: 3, game: 'Chess', gameKey: 'chess', mode: 'vs AI (Hard)', result: 'You Won', timestamp: Date.now() - 5 * 3600 * 1000, date: '5h ago', score: '+120 XP' }
-      ],
+      recentMatches: [],
       historyLastResetTime: Date.now(),
       settings: {
-        theme: 'dark',
+        theme: 'light',
         sound: true,
         music: false,
         animationSpeed: 'smooth',
         frameMode: 'mobile' // 'mobile' or 'desktop'
       },
       achievements: [
-        { id: 'first_win', name: 'First Glory', desc: 'Win your first game', icon: '🏆', unlocked: true },
-        { id: 'ludo_champ', name: 'Ludo Master', desc: 'Win 3 Ludo matches', icon: '🎲', unlocked: true },
-        { id: 'ttt_master', name: 'Grid Prodigy', desc: 'Win 5 Tic-Tac-Toe games', icon: '❌', unlocked: true },
-        { id: 'chess_grandmaster', name: 'Grandmaster', desc: 'Win a Chess match', icon: '♟️', unlocked: true },
-        { id: 'triple_threat', name: 'Triple Threat', desc: 'Play all 3 games', icon: '⚡', unlocked: true },
+        { id: 'first_win', name: 'First Glory', desc: 'Win your first game', icon: '🏆', unlocked: false },
+        { id: 'ludo_champ', name: 'Ludo Master', desc: 'Win 3 Ludo matches', icon: '🎲', unlocked: false },
+        { id: 'ttt_master', name: 'Grid Prodigy', desc: 'Win 5 Tic-Tac-Toe games', icon: '❌', unlocked: false },
+        { id: 'chess_grandmaster', name: 'Grandmaster', desc: 'Win a Chess match', icon: '♟️', unlocked: false },
+        { id: 'triple_threat', name: 'Triple Threat', desc: 'Play all 3 games', icon: '⚡', unlocked: false },
         { id: 'streak_master', name: 'On Fire', desc: 'Achieve a 5-win streak', icon: '🔥', unlocked: false }
       ],
       leaderboards: {
         allTime: [
           { rank: 1, name: 'Alex Vance', avatar: '👑', wins: 142, points: 8940, badge: 'Grand Champion' },
-          { rank: 2, name: 'Rahat Gamer', avatar: '🥷', wins: 33, points: 2470, badge: 'Master', isUser: true },
-          { rank: 3, name: 'Elena Rostova', avatar: '🦊', wins: 29, points: 2180, badge: 'Elite' },
-          { rank: 4, name: 'ShadowByte', avatar: '🤖', wins: 25, points: 1950, badge: 'Pro' },
-          { rank: 5, name: 'Kira Knight', avatar: '🦄', wins: 21, points: 1680, badge: 'Veteran' },
-          { rank: 6, name: 'Nova Phoenix', avatar: '⚡', wins: 18, points: 1420, badge: 'Rising Star' }
+          { rank: 2, name: 'Elena Rostova', avatar: '🦊', wins: 29, points: 2180, badge: 'Elite' },
+          { rank: 3, name: 'ShadowByte', avatar: '🤖', wins: 25, points: 1950, badge: 'Pro' },
+          { rank: 4, name: 'Kira Knight', avatar: '🦄', wins: 21, points: 1680, badge: 'Veteran' },
+          { rank: 5, name: 'Nova Phoenix', avatar: '⚡', wins: 18, points: 1420, badge: 'Rising Star' },
+          { rank: 6, name: 'Rahat 11', avatar: '🥷', wins: 0, points: 0, badge: 'Rookie', isUser: true }
         ],
         monthly: [
-          { rank: 1, name: 'Rahat Gamer', avatar: '🥷', wins: 19, points: 1540, badge: 'Monthly Leader', isUser: true },
-          { rank: 2, name: 'Elena Rostova', avatar: '🦊', wins: 16, points: 1290, badge: 'Challenger' },
-          { rank: 3, name: 'ShadowByte', avatar: '🤖', wins: 14, points: 1120, badge: 'Contender' },
-          { rank: 4, name: 'Alex Vance', avatar: '👑', wins: 11, points: 940, badge: 'Pro' }
+          { rank: 1, name: 'Elena Rostova', avatar: '🦊', wins: 16, points: 1290, badge: 'Challenger' },
+          { rank: 2, name: 'ShadowByte', avatar: '🤖', wins: 14, points: 1120, badge: 'Contender' },
+          { rank: 3, name: 'Alex Vance', avatar: '👑', wins: 11, points: 940, badge: 'Pro' },
+          { rank: 4, name: 'Rahat 11', avatar: '🥷', wins: 0, points: 0, badge: 'Rookie', isUser: true }
         ],
         weekly: [
-          { rank: 1, name: 'Rahat Gamer', avatar: '🥷', wins: 8, points: 680, badge: 'Weekly Ace', isUser: true },
-          { rank: 2, name: 'Nova Phoenix', avatar: '⚡', wins: 6, points: 490, badge: 'Runner-up' },
-          { rank: 3, name: 'Kira Knight', avatar: '🦄', wins: 5, points: 410, badge: 'Podium' },
-          { rank: 4, name: 'Elena Rostova', avatar: '🦊', wins: 3, points: 260, badge: 'Contender' }
+          { rank: 1, name: 'Nova Phoenix', avatar: '⚡', wins: 6, points: 490, badge: 'Runner-up' },
+          { rank: 2, name: 'Kira Knight', avatar: '🦄', wins: 5, points: 410, badge: 'Podium' },
+          { rank: 3, name: 'Elena Rostova', avatar: '🦊', wins: 3, points: 260, badge: 'Contender' },
+          { rank: 4, name: 'Rahat 11', avatar: '🥷', wins: 0, points: 0, badge: 'Rookie', isUser: true }
         ]
       }
     };
@@ -157,11 +132,32 @@ class GameStorage {
           wasTampered = Boolean(check.tampered);
         }
         const data = Object.assign(this.getDefaultData(), verifiedParsed);
+        // Reset untouched legacy dummy seed so users start cleanly at Level 0
+        const isLegacySeed = Boolean(
+          data.profile &&
+          data.profile.xp === 3255 &&
+          data.stats?.ludo?.played === 14 &&
+          data.stats?.tictactoe?.played === 22 &&
+          data.stats?.chess?.played === 9
+        );
+        if (isLegacySeed) {
+          const freshDefaults = this.getDefaultData();
+          data.stats = freshDefaults.stats;
+          data.recentMatches = [];
+          data.achievements = freshDefaults.achievements;
+          data.leaderboards = freshDefaults.leaderboards;
+          data.profile.level = 0;
+          data.profile.xp = 0;
+          data.profile.streak = 0;
+          data.profile.maxStreak = 0;
+        }
         if (data.profile) {
-          if (!data.profile.coins || data.profile.coins === 12450 || data.profile.coins === 970) data.profile.coins = 1590;
-          if (!data.profile.gems) data.profile.gems = 245;
-          if (data.profile.level === 1 || data.profile.level === 12) data.profile.level = 9;
-          if (!data.profile.xp || data.profile.xp === 680) data.profile.xp = 3255;
+          if (data.profile.coins === undefined || data.profile.coins === null || data.profile.coins === 12450 || data.profile.coins === 970) data.profile.coins = 1590;
+          if (data.profile.gems === undefined || data.profile.gems === null) data.profile.gems = 245;
+          if (typeof data.profile.xp !== 'number' || data.profile.xp < 0) data.profile.xp = 0;
+          const s = data.stats || {};
+          const totalWins = (s.ludo?.won || 0) + (s.tictactoe?.won || 0) + (s.chess?.won || 0);
+          data.profile.level = Math.max(0, totalWins);
           if (data.profile.name === 'Rahat Ansari' || data.profile.name === 'Rahat Gamer') data.profile.name = 'Rahat 11';
           // Sanitize profile name: prevent base64, data URLs, machine strings, or corrupted long text
           if (!data.profile.name || 
@@ -173,13 +169,20 @@ class GameStorage {
           }
           if (!data.profile.avatar) data.profile.avatar = 'boy_hoodie';
         }
-        if (!Array.isArray(data.acceptedFriends) || data.acceptedFriends.length === 0) {
-          data.acceptedFriends = this.getDefaultData().acceptedFriends;
+        // Enforce strict Human-Only friend lists (strip any seeded fake, random, or bot entries)
+        data.friendRequests = Array.isArray(data.friendRequests)
+          ? data.friendRequests.filter((r) => this.isValidHumanPlayer(r))
+          : [];
+        data.acceptedFriends = Array.isArray(data.acceptedFriends)
+          ? data.acceptedFriends.filter((f) => this.isValidHumanPlayer(f))
+          : [];
+        if (Array.isArray(data.notifications)) {
+          data.notifications = data.notifications.filter((n) => n && n.id !== 'notif_2');
         }
-        // Default to GameVerse dark neon theme
+        // Default to clean Light theme unless user explicitly customized theme
         if (!data.settings) data.settings = {};
         if (localStorage.getItem('playsphere_theme_customized') !== 'true') {
-          data.settings.theme = 'dark';
+          data.settings.theme = 'light';
         }
         this.data = window.SecurityShield ? window.SecurityShield.enforceStorageSchema(data) : data;
         this.cleanExpiredMatches();
@@ -276,6 +279,8 @@ class GameStorage {
       if (nameOrObj.name) cleanName = String(nameOrObj.name).trim();
       if (nameOrObj.avatar) cleanAvatar = nameOrObj.avatar;
       if (nameOrObj.bio !== undefined) cleanBio = String(nameOrObj.bio).trim();
+      if (nameOrObj.playerId) this.data.profile.playerId = String(nameOrObj.playerId).trim().toUpperCase();
+      if (nameOrObj.accountType) this.data.profile.accountType = String(nameOrObj.accountType);
     } else {
       if (nameOrObj) cleanName = String(nameOrObj).trim();
       if (avatar) cleanAvatar = avatar;
@@ -299,33 +304,62 @@ class GameStorage {
     this.save();
   }
 
+  formatNotificationDateTime(ts) {
+    const d = new Date(typeof ts === 'number' ? ts : Date.now());
+    try {
+      const datePart = d.toLocaleDateString([], { day: '2-digit', month: 'short', year: 'numeric' });
+      const timePart = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
+      return `${datePart} • ${timePart}`;
+    } catch (e) {
+      return d.toLocaleString();
+    }
+  }
+
   // =========================================================================
-  // Notifications Management (Auto-delete after 1 minute of Mark All as Read)
+  // Notifications Management (Mark All as Read converts highlight to normal; manual swipe-to-delete)
   // =========================================================================
   cleanExpiredNotifications() {
     if (!Array.isArray(this.data.notifications)) {
       this.data.notifications = this.getDefaultData().notifications;
     }
     const now = Date.now();
-    const AUTO_DELETE_MS = 60 * 1000; // 1 minute (60,000ms)
+    let changed = false;
+    this.data.notifications.forEach(n => {
+      if (n && !n.createdAt) {
+        n.createdAt = now;
+        n.time = this.formatNotificationDateTime(n.createdAt);
+        changed = true;
+      }
+    });
 
-    // Check if global mark-all-time is expired
+    // 1-minute auto-delete disabled/commented out: read notifications stay in normal state until manually deleted
+    if (this.data.notifMarkedAllTime) {
+      this.data.notifMarkedAllTime = null;
+      changed = true;
+    }
+    /*
+    const AUTO_DELETE_MS = 60 * 1000;
     if (this.data.notifMarkedAllTime && (now - this.data.notifMarkedAllTime) >= AUTO_DELETE_MS) {
       this.data.notifications = this.data.notifications.filter(n => !n.read);
       this.data.notifMarkedAllTime = null;
+      changed = true;
+    }
+    */
+    if (changed) {
       this.save();
-    } else {
-      // Check individual markedReadTime
-      const initialCount = this.data.notifications.length;
-      this.data.notifications = this.data.notifications.filter(n => {
-        if (n.read && n.markedReadTime && (now - n.markedReadTime) >= AUTO_DELETE_MS) {
-          return false;
-        }
-        return true;
-      });
-      if (this.data.notifications.length !== initialCount) {
-        this.save();
+    }
+    return this.data.notifications;
+  }
+
+  deleteNotification(notifId) {
+    if (!Array.isArray(this.data.notifications)) return [];
+    const before = this.data.notifications.length;
+    this.data.notifications = this.data.notifications.filter(n => n && n.id !== notifId);
+    if (this.data.notifications.length !== before) {
+      if (this.data.notifications.length === 0) {
+        this.data.notifMarkedAllTime = null;
       }
+      this.save();
     }
     return this.data.notifications;
   }
@@ -340,7 +374,8 @@ class GameStorage {
 
   markAllNotificationsRead() {
     const now = Date.now();
-    this.data.notifMarkedAllTime = now;
+    // Auto-delete after 1min disabled: only mark read so highlight turns normal
+    this.data.notifMarkedAllTime = null;
     if (Array.isArray(this.data.notifications)) {
       this.data.notifications.forEach(n => {
         n.read = true;
@@ -361,82 +396,13 @@ class GameStorage {
   }
 
   getNotifRemainingSeconds() {
+    // 1-minute auto-delete disabled
+    /*
     if (!this.data.notifMarkedAllTime) return 0;
     const elapsed = Date.now() - this.data.notifMarkedAllTime;
-    const remaining = Math.max(0, Math.ceil((60000 - elapsed) / 1000));
-    return remaining;
-  }
-
-  // =========================================================================
-  // Friend Requests & Play with Friends System
-  // =========================================================================
-  getFriendRequests() {
-    if (!Array.isArray(this.data.friendRequests)) {
-      this.data.friendRequests = this.getDefaultData().friendRequests;
-    }
-    return this.data.friendRequests;
-  }
-
-  getAcceptedFriends() {
-    if (!Array.isArray(this.data.acceptedFriends)) {
-      this.data.acceptedFriends = [];
-    }
-    return this.data.acceptedFriends;
-  }
-
-  getFriendRequestCount() {
-    return this.getFriendRequests().length;
-  }
-
-  acceptFriendRequest(requestId) {
-    const requests = this.getFriendRequests();
-    const reqIndex = requests.findIndex(r => r.id === requestId);
-    if (reqIndex !== -1) {
-      const acceptedFriend = Object.assign({}, requests[reqIndex], {
-        acceptedAt: Date.now(),
-        canPlayTogether: true,
-        online: true
-      });
-      requests.splice(reqIndex, 1);
-      if (!Array.isArray(this.data.acceptedFriends)) this.data.acceptedFriends = [];
-      this.data.acceptedFriends.unshift(acceptedFriend);
-      this.save();
-      return acceptedFriend;
-    }
-    return null;
-  }
-
-  declineFriendRequest(requestId) {
-    const requests = this.getFriendRequests();
-    this.data.friendRequests = requests.filter(r => r.id !== requestId);
-    this.save();
-    return true;
-  }
-
-  removeFriend(friendId) {
-    if (!Array.isArray(this.data.acceptedFriends)) return false;
-    const initialLen = this.data.acceptedFriends.length;
-    this.data.acceptedFriends = this.data.acceptedFriends.filter(f => f.id !== friendId);
-    this.save();
-    return this.data.acceptedFriends.length < initialLen;
-  }
-
-  addCustomFriend(friendName, avatar = 'boy_hoodie') {
-    const newFriend = {
-      id: 'friend_' + Date.now(),
-      name: String(friendName).trim(),
-      avatar: avatar,
-      level: Math.floor(Math.random() * 5) + 2,
-      badge: 'Game Partner',
-      status: 'Online',
-      acceptedAt: Date.now(),
-      canPlayTogether: true,
-      online: true
-    };
-    if (!Array.isArray(this.data.acceptedFriends)) this.data.acceptedFriends = [];
-    this.data.acceptedFriends.unshift(newFriend);
-    this.save();
-    return newFriend;
+    return Math.max(0, Math.ceil((60000 - elapsed) / 1000));
+    */
+    return 0;
   }
 
   getStats() {
@@ -489,8 +455,8 @@ class GameStorage {
       this.data.profile.streak = 0;
     }
 
-    // Check level up (every 500 XP)
-    this.data.profile.level = Math.floor(this.data.profile.xp / 400) + 1;
+    // Level starts at 0 and increases strictly according to total game wins
+    this.data.profile.level = Math.max(0, this.getTotalStats().totalWins);
 
     // Format result string
     const resultText = result === 'win' ? 'You Won' : result === 'draw' ? 'Draw' : 'Defeat';
@@ -583,39 +549,69 @@ class GameStorage {
     };
     this.data.recentMatches = [];
     this.data.profile.xp = 0;
-    this.data.profile.level = 1;
+    this.data.profile.level = 0;
     this.data.profile.streak = 0;
+    this.data.profile.maxStreak = 0;
     this.updateUserInLeaderboard();
     this.save();
   }
 
+  formatNotificationDateTime(ts) {
+    const d = new Date(typeof ts === 'number' ? ts : Date.now());
+    try {
+      const datePart = d.toLocaleDateString([], { day: '2-digit', month: 'short', year: 'numeric' });
+      const timePart = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
+      return `${datePart} • ${timePart}`;
+    } catch (e) {
+      return d.toLocaleString();
+    }
+  }
+
   // =========================================================================
-  // Notifications Management (Auto-delete after 1 minute of Mark All as Read)
+  // Notifications Management (Mark All as Read converts highlight to normal; manual swipe-to-delete)
   // =========================================================================
   cleanExpiredNotifications() {
     if (!Array.isArray(this.data.notifications)) {
       this.data.notifications = this.getDefaultData().notifications;
     }
     const now = Date.now();
-    const AUTO_DELETE_MS = 60 * 1000; // 1 minute (60,000ms)
+    let changed = false;
+    this.data.notifications.forEach(n => {
+      if (n && !n.createdAt) {
+        n.createdAt = now;
+        n.time = this.formatNotificationDateTime(n.createdAt);
+        changed = true;
+      }
+    });
 
-    // Check if global mark-all-time is expired
+    // 1-minute auto-delete disabled/commented out: read notifications stay in normal state until manually deleted
+    if (this.data.notifMarkedAllTime) {
+      this.data.notifMarkedAllTime = null;
+      changed = true;
+    }
+    /*
+    const AUTO_DELETE_MS = 60 * 1000;
     if (this.data.notifMarkedAllTime && (now - this.data.notifMarkedAllTime) >= AUTO_DELETE_MS) {
       this.data.notifications = this.data.notifications.filter(n => !n.read);
       this.data.notifMarkedAllTime = null;
+      changed = true;
+    }
+    */
+    if (changed) {
       this.save();
-    } else {
-      // Check individual markedReadTime
-      const initialCount = this.data.notifications.length;
-      this.data.notifications = this.data.notifications.filter(n => {
-        if (n.read && n.markedReadTime && (now - n.markedReadTime) >= AUTO_DELETE_MS) {
-          return false;
-        }
-        return true;
-      });
-      if (this.data.notifications.length !== initialCount) {
-        this.save();
+    }
+    return this.data.notifications;
+  }
+
+  deleteNotification(notifId) {
+    if (!Array.isArray(this.data.notifications)) return [];
+    const before = this.data.notifications.length;
+    this.data.notifications = this.data.notifications.filter(n => n && n.id !== notifId);
+    if (this.data.notifications.length !== before) {
+      if (this.data.notifications.length === 0) {
+        this.data.notifMarkedAllTime = null;
       }
+      this.save();
     }
     return this.data.notifications;
   }
@@ -630,7 +626,8 @@ class GameStorage {
 
   markAllNotificationsRead() {
     const now = Date.now();
-    this.data.notifMarkedAllTime = now;
+    // Auto-delete after 1min disabled: only mark read so highlight turns normal
+    this.data.notifMarkedAllTime = null;
     if (Array.isArray(this.data.notifications)) {
       this.data.notifications.forEach(n => {
         n.read = true;
@@ -651,18 +648,75 @@ class GameStorage {
   }
 
   getNotifRemainingSeconds() {
+    // 1-minute auto-delete disabled
+    /*
     if (!this.data.notifMarkedAllTime) return 0;
     const elapsed = Date.now() - this.data.notifMarkedAllTime;
-    const remaining = Math.max(0, Math.ceil((60000 - elapsed) / 1000));
-    return remaining;
+    return Math.max(0, Math.ceil((60000 - elapsed) / 1000));
+    */
+    return 0;
   }
 
   // =========================================================================
-  // Friend Requests & Play with Friends System
+  // Human-Only Friend Requests & Play with Friends System
+  // (Random requests & Bot friend requests are strictly blocked)
   // =========================================================================
+  getHumanPlayerId() {
+    if (!this.data.profile) this.data.profile = this.getDefaultData().profile;
+    if (!this.data.profile.playerId || !/^(GV|GUEST)-[A-Z0-9]{4,12}$/i.test(String(this.data.profile.playerId))) {
+      const prefix = this.data.profile.accountType === 'human' ? 'GV' : 'GUEST';
+      const num = Math.floor(1000 + Math.random() * 9000);
+      this.data.profile.playerId = `${prefix}-${num}`;
+      this.save();
+    }
+    return this.data.profile.playerId;
+  }
+
+  isValidHumanPlayer(candidate) {
+    if (!candidate || typeof candidate !== 'object') return false;
+    if (window.SecurityShield && typeof window.SecurityShield.isValidHumanFriendEntry === 'function') {
+      return window.SecurityShield.isValidHumanFriendEntry(candidate);
+    }
+    if (candidate.isBot === true || candidate.source === 'bot' || candidate.source === 'seeded') {
+      return false;
+    }
+    if (candidate.verifiedHuman !== true) return false;
+    const idLower = String(candidate.id || '').toLowerCase();
+    if (idLower === 'freq_1' || idLower === 'freq_2' || idLower.startsWith('bot_')) {
+      return false;
+    }
+    const nameLower = String(candidate.name || '').trim().toLowerCase();
+    if (!nameLower || /\b(bot|cpu|ai)\b/i.test(nameLower)) return false;
+    if (['zoya master', 'rahat pro gamer', 'alex vance', 'elena rostova', 'shadowbyte', 'kira knight', 'nova phoenix'].includes(nameLower)) {
+      return false;
+    }
+    return true;
+  }
+
+  isAlreadyFriend(name, playerId, roomCode) {
+    const friends = this.getAcceptedFriends();
+    const cleanId = playerId ? String(playerId).trim().toUpperCase().replace(/^(GV|GUEST)_/, '$1-') : '';
+    const cleanName = name ? String(name).trim().toLowerCase() : '';
+    const cleanNameAsId = name ? String(name).trim().toUpperCase().replace(/^(GV|GUEST)_/, '$1-') : '';
+    return friends.some(f => {
+      const fPid = f.playerId ? String(f.playerId).trim().toUpperCase().replace(/^(GV|GUEST)_/, '$1-') : '';
+      const fName = f.name ? String(f.name).trim().toLowerCase() : '';
+      const fNameAsId = f.name ? String(f.name).trim().toUpperCase().replace(/^(GV|GUEST)_/, '$1-') : '';
+      if (cleanId && (fPid === cleanId || fNameAsId === cleanId)) return true;
+      if (cleanName && (fName === cleanName || (cleanNameAsId && fPid === cleanNameAsId))) return true;
+      if (roomCode && f.roomCode && String(f.roomCode).toUpperCase() === String(roomCode).toUpperCase()) return true;
+      return false;
+    });
+  }
+
   getFriendRequests() {
     if (!Array.isArray(this.data.friendRequests)) {
-      this.data.friendRequests = this.getDefaultData().friendRequests;
+      this.data.friendRequests = [];
+    }
+    const clean = this.data.friendRequests.filter(r => this.isValidHumanPlayer(r));
+    if (clean.length !== this.data.friendRequests.length) {
+      this.data.friendRequests = clean;
+      this.save();
     }
     return this.data.friendRequests;
   }
@@ -671,6 +725,11 @@ class GameStorage {
     if (!Array.isArray(this.data.acceptedFriends)) {
       this.data.acceptedFriends = [];
     }
+    const clean = this.data.acceptedFriends.filter(f => this.isValidHumanPlayer(f));
+    if (clean.length !== this.data.acceptedFriends.length) {
+      this.data.acceptedFriends = clean;
+      this.save();
+    }
     return this.data.acceptedFriends;
   }
 
@@ -678,14 +737,80 @@ class GameStorage {
     return this.getFriendRequests().length;
   }
 
+  receiveHumanFriendRequest(requestData) {
+    if (!requestData || typeof requestData !== 'object') return { ok: false, reason: 'invalid_request' };
+    const normalized = {
+      id: String(requestData.id || `hreq_${Date.now()}`),
+      playerId: requestData.playerId ? String(requestData.playerId).trim().toUpperCase() : '',
+      peerId: requestData.peerId ? String(requestData.peerId).trim() : '',
+      roomCode: requestData.roomCode ? String(requestData.roomCode).trim().toUpperCase() : '',
+      name: String(requestData.name || '').trim(),
+      avatar: requestData.avatar || 'boy_hoodie',
+      level: typeof requestData.level === 'number' && requestData.level >= 0 ? requestData.level : 0,
+      badge: requestData.badge || 'Verified Player',
+      status: 'Online',
+      source: requestData.source || 'online_peer',
+      isBot: Boolean(requestData.isBot),
+      verifiedHuman: Boolean(requestData.verifiedHuman !== false && !requestData.isBot),
+      challengeGame: requestData.challengeGame || 'ludo',
+      time: 'Just now'
+    };
+
+    if (!this.isValidHumanPlayer(normalized)) {
+      return { ok: false, reason: 'bot_or_random_blocked' };
+    }
+
+    const myId = this.getHumanPlayerId();
+    if (normalized.playerId && myId && normalized.playerId === myId) {
+      return { ok: false, reason: 'self_request_blocked' };
+    }
+
+    const existingReq = this.getFriendRequests().find(
+      r => (normalized.playerId && r.playerId === normalized.playerId) || r.id === normalized.id
+    );
+    const existingFriend = this.getAcceptedFriends().find(
+      f => (normalized.playerId && f.playerId === normalized.playerId) || (normalized.peerId && f.peerId === normalized.peerId)
+    );
+    if (existingReq || existingFriend) {
+      return { ok: false, reason: 'already_exists' };
+    }
+
+    this.data.friendRequests.unshift(normalized);
+    if (!Array.isArray(this.data.notifications)) this.data.notifications = [];
+    const notifTs = Date.now();
+    this.data.notifications.unshift({
+      id: 'notif_hreq_' + notifTs,
+      requestId: normalized.id,
+      type: 'friend',
+      tag: 'Human Friend',
+      icon: 'fa-user-plus',
+      title: `Friend Request from ${normalized.name}`,
+      desc: `Real player <strong>${normalized.name}</strong> (${normalized.playerId || normalized.roomCode}) sent you a friend request.`,
+      createdAt: notifTs,
+      time: this.formatNotificationDateTime(notifTs),
+      read: false,
+      markedReadTime: null
+    });
+    this.save();
+    return { ok: true, request: normalized };
+  }
+
   acceptFriendRequest(requestId) {
     const requests = this.getFriendRequests();
     const reqIndex = requests.findIndex(r => r.id === requestId);
     if (reqIndex !== -1) {
-      const acceptedFriend = Object.assign({}, requests[reqIndex], {
+      const candidate = requests[reqIndex];
+      if (!this.isValidHumanPlayer(candidate)) {
+        requests.splice(reqIndex, 1);
+        this.save();
+        return null;
+      }
+      const acceptedFriend = Object.assign({}, candidate, {
         acceptedAt: Date.now(),
         canPlayTogether: true,
-        online: true
+        online: true,
+        verifiedHuman: true,
+        isBot: false
       });
       requests.splice(reqIndex, 1);
       if (!Array.isArray(this.data.acceptedFriends)) this.data.acceptedFriends = [];
@@ -705,28 +830,54 @@ class GameStorage {
 
   removeFriend(friendId) {
     if (!Array.isArray(this.data.acceptedFriends)) return false;
+    const target = this.data.acceptedFriends.find(f => f.id === friendId);
+    if (target) {
+      if (!Array.isArray(this.data.removedFriendIds)) this.data.removedFriendIds = [];
+      if (target.playerId) this.data.removedFriendIds.push(String(target.playerId).toUpperCase());
+      if (target.id) this.data.removedFriendIds.push(String(target.id));
+    }
     const initialLen = this.data.acceptedFriends.length;
     this.data.acceptedFriends = this.data.acceptedFriends.filter(f => f.id !== friendId);
     this.save();
     return this.data.acceptedFriends.length < initialLen;
   }
 
-  addCustomFriend(friendName, avatar = 'boy_hoodie') {
-    const newFriend = {
-      id: 'friend_' + Date.now(),
-      name: String(friendName).trim(),
-      avatar: avatar,
-      level: Math.floor(Math.random() * 5) + 2,
-      badge: 'Game Partner',
+  isRemovedFriend(playerId, id) {
+    const list = Array.isArray(this.data.removedFriendIds) ? this.data.removedFriendIds : [];
+    const pid = playerId ? String(playerId).toUpperCase() : '';
+    const rawId = id ? String(id) : '';
+    return (pid && list.includes(pid)) || (rawId && list.includes(rawId));
+  }
+
+  addRealHumanFriend(player) {
+    const entry = {
+      id: String(player?.id || `hfriend_${Date.now()}`),
+      playerId: player?.playerId ? String(player.playerId).trim().toUpperCase() : '',
+      peerId: player?.peerId ? String(player.peerId).trim() : '',
+      roomCode: player?.roomCode ? String(player.roomCode).trim().toUpperCase() : '',
+      name: String(player?.name || '').trim(),
+      avatar: player?.avatar || 'boy_hoodie',
+      level: typeof player?.level === 'number' && player.level >= 0 ? player.level : 0,
+      badge: player?.badge || 'Verified Player',
       status: 'Online',
+      source: player?.source || 'online_peer',
+      isBot: Boolean(player?.isBot),
+      verifiedHuman: Boolean(player?.verifiedHuman !== false && !player?.isBot),
       acceptedAt: Date.now(),
       canPlayTogether: true,
       online: true
     };
+    if (!this.isValidHumanPlayer(entry)) {
+      return null;
+    }
     if (!Array.isArray(this.data.acceptedFriends)) this.data.acceptedFriends = [];
-    this.data.acceptedFriends.unshift(newFriend);
+    const exists = this.data.acceptedFriends.find(
+      f => (entry.playerId && f.playerId === entry.playerId) || (entry.peerId && f.peerId === entry.peerId)
+    );
+    if (exists) return exists;
+    this.data.acceptedFriends.unshift(entry);
     this.save();
-    return newFriend;
+    return entry;
   }
 }
 

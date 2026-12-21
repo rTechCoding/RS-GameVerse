@@ -51,6 +51,8 @@ class App {
     this.setupFullscreen();
     this.setupLudoBarsToggle();
     this.setupFloatingGameControls();
+    this.setupInGameFriendRequests();
+    this.setupPostGameDock();
 
     // Check if opened via invite link (?room=...) to show profile fill immediately!
     this.checkInviteUrlOnStart();
@@ -63,8 +65,25 @@ class App {
     this.updateLeaderboardScreen();
     this.updateFriendRequestsVisibility();
 
-    // Start App Intro Video Loader before Main Page ("looks flase screen then open")
-    this.playAppIntroLoader();
+    // Start App Intro Video Loader, then open separate Login / Guest ID page if needed
+    this.playAppIntroLoader(() => {
+      if (window.authManager && window.authManager.shouldShowLoginAfterLoader()) {
+        window.authManager.showLoginOverlay(() => {
+          this.updateHomeScreen();
+          this.updateProfileScreen();
+          this.updateFriendRequestsVisibility();
+          if (this._deferredInviteAfterAuth) {
+            const inv = this._deferredInviteAfterAuth;
+            this._deferredInviteAfterAuth = null;
+            this.openJoinGameWithNameModal(inv.room, inv.game, inv.host, inv.format, inv.players);
+          }
+        });
+      } else {
+        window.authManager?.pullPendingInboxRequests?.();
+        this.updateFriendRequestsVisibility();
+        setTimeout(() => window.authManager?.flushQueuedRequestBanners?.(), 350);
+      }
+    });
 
     // Visibility change
     document.addEventListener('visibilitychange', () => {
@@ -74,6 +93,28 @@ class App {
         window.soundEngine.startAmbientMusic();
       }
     });
+  }
+
+  escapeHtml(str) {
+    if (window.SecurityShield && typeof window.SecurityShield.escapeHtml === 'function') {
+      return window.SecurityShield.escapeHtml(String(str ?? ''));
+    }
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  isGameInOnlineMode(gameType) {
+    const mp = window.multiplayerManager;
+    if (!mp || !mp.isConnected) return false;
+    const type = gameType || this.pendingGameType || this.currentScreen;
+    if (type === 'ludo') return Boolean(window.ludoGame?.isOnlineRoom);
+    if (type === 'tictactoe') return Boolean(window.ticTacToeGame?.mode === 'online');
+    if (type === 'chess') return Boolean(window.chessGame?.mode === 'online');
+    return Boolean(mp.isMatchStarted);
   }
 
   /* [PlaySphere Enhancement]: Check if active game or online match is in progress */
@@ -146,6 +187,8 @@ class App {
     ['ludo', 'ttt', 'chess'].forEach(g => this.updateActiveRoomHeader(g, null));
 
     // 4. Close all modals and remove scroll lock classes
+    this.hidePostGameDock?.();
+    this._incomingRematchPromptActive = false;
     document.querySelectorAll('.app-modal.open').forEach(m => m.classList.remove('open'));
     document.body.classList.remove('in-game-screen', 'game-scroll-locked', 'game-refresh-locked');
     document.documentElement.classList.remove('game-refresh-locked');
@@ -263,7 +306,8 @@ class App {
 
     // If currently inside an active online game and navigating away (e.g. to stats/profile):
     const isCurrentGame = ['ludo', 'chess', 'tictactoe'].includes(this.currentScreen);
-    if (isCurrentGame && screenId !== this.currentScreen && window.multiplayerManager && window.multiplayerManager.roomCode) {
+    const targetIsRoomGame = Boolean(window.multiplayerManager?.gameType && screenId === window.multiplayerManager.gameType);
+    if (isCurrentGame && screenId !== this.currentScreen && !targetIsRoomGame && window.multiplayerManager && window.multiplayerManager.roomCode) {
       const isHost = window.multiplayerManager.isHost;
       const name = isHost ? window.multiplayerManager.hostName : window.multiplayerManager.guestName;
       window.multiplayerManager.sendAction('PLAYER_LEFT', {
@@ -332,13 +376,22 @@ class App {
     }
 
     const navItems = document.querySelectorAll('.nav-item');
-    navItems.forEach(item => {
+    navItems.forEach((item, idx) => {
       if (item.dataset.screen === screenId) {
         item.classList.add('active');
+        const navBar = document.getElementById('app-bottom-nav') || document.querySelector('.app-bottom-nav');
+        if (navBar) navBar.setAttribute('data-active-idx', String(item.dataset.navIdx ?? idx));
       } else {
         item.classList.remove('active');
       }
     });
+    if (!isGame) {
+      this.updateBottomNavWave(this._pendingClickedNavEl || null);
+      this._pendingClickedNavEl = null;
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => this.updateBottomNavWave());
+      }
+    }
 
     // Close floating game controls menu on screen change
     const fabMenu = document.getElementById('floating-controls-menu');
@@ -348,6 +401,8 @@ class App {
       fabTrigger.classList.remove('open');
       fabTrigger.setAttribute('aria-expanded', 'false');
     }
+
+    this.updateInGameFriendRequestButtons();
 
     if (screenId === 'home') this.updateHomeScreen();
     if (screenId === 'stats') this.updateStatsScreen();
@@ -369,11 +424,69 @@ class App {
     if (target) target.scrollTop = 0;
   }
 
+  triggerNavClickAnimation(itemEl) {
+    if (!itemEl || !itemEl.classList?.contains('nav-item')) return;
+    document.querySelectorAll('.app-bottom-nav .nav-item.nav-just-clicked').forEach(btn => {
+      btn.classList.remove('nav-just-clicked');
+    });
+    void itemEl.offsetWidth;
+    itemEl.classList.add('nav-just-clicked');
+    clearTimeout(this._navClickAnimTimer);
+    this._navClickAnimTimer = setTimeout(() => {
+      itemEl.classList.remove('nav-just-clicked');
+    }, 540);
+  }
+
+  updateBottomNavWave(clickedEl = null) {
+    const navBar = document.getElementById('app-bottom-nav') || document.querySelector('.app-bottom-nav');
+    const bump = document.getElementById('nav-wave-bump');
+    if (!navBar || !bump) return;
+
+    const activeItem = navBar.querySelector('.nav-item.active');
+    if (!activeItem) return;
+
+    const navWidth = navBar.offsetWidth || 0;
+    const itemWidth = activeItem.offsetWidth || 0;
+    const bumpWidth = bump.offsetWidth || 78;
+    if (navWidth > 0 && itemWidth > 0) {
+      const centerX = activeItem.offsetLeft + itemWidth / 2;
+      const offsetX = Math.max(4, Math.min(navWidth - bumpWidth - 4, centerX - bumpWidth / 2));
+      bump.style.transform = `translateX(${offsetX.toFixed(1)}px)`;
+    } else {
+      const items = Array.from(navBar.querySelectorAll('.nav-item'));
+      const idx = Math.max(0, items.indexOf(activeItem));
+      navBar.setAttribute('data-active-idx', String(idx));
+    }
+
+    if (clickedEl) {
+      this.triggerNavClickAnimation(clickedEl);
+    }
+  }
+
   setupNavigation() {
+    if (!this._navResizeBound) {
+      this._navResizeBound = true;
+      window.addEventListener('resize', () => this.updateBottomNavWave());
+    }
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => this.updateBottomNavWave());
+    }
+
     document.querySelectorAll('[data-navigate]').forEach(el => {
       el.addEventListener('click', (e) => {
         e.preventDefault();
         const screen = el.getAttribute('data-navigate');
+
+        if (el.classList.contains('nav-item')) {
+          if (screen === this.currentScreen) {
+            this._pendingClickedNavEl = null;
+            this.triggerNavClickAnimation(el);
+            this.updateBottomNavWave();
+            window.soundEngine?.playClick?.();
+          } else {
+            this._pendingClickedNavEl = el;
+          }
+        }
 
         // Settings trigger opens the top-left GameVerse Settings Drawer
         if (screen === 'settings') {
@@ -551,6 +664,226 @@ class App {
     });
   }
 
+  // =========================================================================
+  // In-Game Human Friend Request Button & Live Opponent Notification Banner
+  // (Only enabled when playing vs a Real Human; Bots are strictly blocked)
+  // =========================================================================
+  isPlayingRealHumanOpponent() {
+    const mp = window.multiplayerManager;
+    if (!mp || !mp.connected || !mp.roomCode) return false;
+    const screen = this.currentScreen;
+    if (screen === 'chess' && window.chessGame?.mode !== 'online') return false;
+    if (screen === 'tictactoe' && window.ticTacToeGame?.mode !== 'online') return false;
+    if (screen === 'ludo' && !window.ludoGame?.isOnlineRoom) return false;
+    const oppName = mp.isHost ? mp.guestName : mp.hostName;
+    if (/\b(bot|cpu|ai|computer)\b/i.test(String(oppName || ''))) return false;
+    return true;
+  }
+
+  updateInGameFriendRequestButtons() {
+    const mp = window.multiplayerManager;
+    const isRealHuman = this.isPlayingRealHumanOpponent();
+    const oppName = mp ? (mp.isHost ? mp.guestName : mp.hostName) : '';
+    const oppPlayerId = mp?.opponentPlayerId || '';
+    const alreadyFriend = isRealHuman && window.gameStorage?.isAlreadyFriend?.(oppName, oppPlayerId, mp?.roomCode);
+    const alreadySent = Boolean(isRealHuman && this._sentRoomFriendRequestCode === mp?.roomCode);
+
+    ['btn-ludo-add-friend', 'btn-ttt-add-friend', 'btn-chess-add-friend'].forEach(btnId => {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      if (!isRealHuman || alreadyFriend) {
+        btn.classList.add('is-hidden-btn');
+        btn.hidden = true;
+        btn.style.setProperty('display', 'none', 'important');
+        btn.classList.remove('is-sent', 'is-friend');
+        return;
+      }
+      btn.classList.remove('is-hidden-btn');
+      btn.hidden = false;
+      btn.style.setProperty('display', 'inline-flex', 'important');
+      btn.classList.remove('is-friend');
+      btn.classList.toggle('is-sent', Boolean(alreadySent));
+      if (alreadySent) {
+        btn.innerHTML = '<i class="fa-solid fa-user-clock"></i>';
+        btn.title = `Friend Request Sent to ${oppName || 'Opponent'}`;
+      } else {
+        btn.innerHTML = '<i class="fa-solid fa-user-plus"></i>';
+        btn.title = `Send Friend Request to ${oppName || 'Opponent'}`;
+      }
+    });
+  }
+
+  setupInGameFriendRequests() {
+    this._sentRoomFriendRequestCode = null;
+    this._ingameNotifTimer = null;
+
+    ['btn-ludo-add-friend', 'btn-ttt-add-friend', 'btn-chess-add-friend'].forEach(btnId => {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (!this.isPlayingRealHumanOpponent()) {
+          this.showToast('🤖 Bot opponents cannot receive friend requests! Play online with a real human.', 'warning');
+          return;
+        }
+        const mp = window.multiplayerManager;
+        const oppName = (mp.isHost ? mp.guestName : mp.hostName) || 'Opponent';
+        if (window.gameStorage?.isAlreadyFriend?.(oppName, mp.opponentPlayerId, mp.roomCode)) {
+          this.showToast(`✅ You and ${oppName} are already friends!`, 'info');
+          return;
+        }
+        if (this._sentRoomFriendRequestCode === mp.roomCode) {
+          this.showToast(`⏳ Friend request already sent to ${oppName}.`, 'info');
+          return;
+        }
+
+        const profile = window.gameStorage?.getProfile?.() || {};
+        const reqId = `hreq_${Date.now()}`;
+        const reqPayload = {
+          requestId: reqId,
+          playerId: window.gameStorage?.getHumanPlayerId?.() || '',
+          peerId: mp.isHost ? mp.hostPeerId : mp.guestPeerId,
+          roomCode: mp.roomCode,
+          name: profile.name || 'Player',
+          avatar: profile.avatar || 'boy_hoodie',
+          level: typeof profile.level === 'number' ? profile.level : 0,
+          badge: profile.accountType === 'guest' ? 'Guest Player' : 'Verified Player',
+          verifiedHuman: true,
+          isBot: false
+        };
+        mp.sendAction('FRIEND_REQUEST_HUMAN', reqPayload);
+        if (mp.opponentPlayerId && window.authManager) {
+          window.authManager.sendToPlayer(mp.opponentPlayerId, {
+            type: 'HUMAN_FRIEND_REQUEST',
+            requestId: reqId,
+            targetPlayerId: mp.opponentPlayerId,
+            fromPlayerId: reqPayload.playerId,
+            fromName: reqPayload.name,
+            fromAvatar: reqPayload.avatar,
+            fromLevel: reqPayload.level,
+            fromAccountType: profile.accountType || 'human',
+            verifiedHuman: true,
+            isBot: false
+          }, true);
+        }
+        this._sentRoomFriendRequestCode = mp.roomCode;
+        this.updateInGameFriendRequestButtons();
+        window.soundEngine?.playSuccess?.();
+        this.showToast(`👤 Friend request sent to ${oppName}!`, 'success');
+      });
+    });
+
+    const declineBtn = document.getElementById('btn-ingame-notif-decline');
+    if (declineBtn) {
+      declineBtn.addEventListener('click', () => {
+        const banner = document.getElementById('ingame-friend-notif-banner');
+        const reqId = banner?.getAttribute('data-req-id');
+        if (reqId && window.gameStorage) {
+          window.gameStorage.declineFriendRequest(reqId);
+          this.refreshFriendModalUI?.();
+          this.updateFriendRequestsVisibility?.();
+        }
+        banner?.classList.remove('open');
+        if (this._ingameNotifTimer) clearTimeout(this._ingameNotifTimer);
+      });
+    }
+  }
+
+  showInGameFriendRequestNotification(request) {
+    if (!request || request.isBot) return;
+    const banner = document.getElementById('ingame-friend-notif-banner');
+    const avatarEl = document.getElementById('ingame-notif-avatar');
+    const titleEl = document.getElementById('ingame-notif-title');
+    const descEl = document.getElementById('ingame-notif-desc');
+    const acceptBtn = document.getElementById('btn-ingame-notif-accept');
+    const declineBtn = document.getElementById('btn-ingame-notif-decline');
+    if (!banner) return;
+
+    banner.setAttribute('data-req-id', request.id);
+    if (avatarEl && window.GameVerseAvatars) {
+      avatarEl.innerHTML = window.GameVerseAvatars.render(request.avatar || 'boy_hoodie', request.name || 'Player');
+    }
+    if (titleEl) titleEl.textContent = `Friend Request from ${request.name} 👤`;
+    if (descEl) {
+      descEl.textContent = request.playerId
+        ? `Real player (${request.playerId}) wants to be your friend!`
+        : 'Your online opponent wants to add you as a friend!';
+    }
+    if (acceptBtn) {
+      acceptBtn.style.display = 'inline-flex';
+      acceptBtn.onclick = () => {
+        const accepted = window.gameStorage?.acceptFriendRequest(request.id);
+        if (accepted) {
+          window.authManager?.notifyRequestAccepted?.(accepted);
+          window.soundEngine?.playSuccess?.();
+          this.refreshFriendModalUI?.();
+          this.updateFriendRequestsVisibility?.();
+          this.updateInGameFriendRequestButtons();
+          this.showToast(`🎉 Accepted ${accepted.name}! Added to Friends.`, 'success');
+        }
+        banner.classList.remove('open');
+        if (this._ingameNotifTimer) clearTimeout(this._ingameNotifTimer);
+      };
+    }
+    if (declineBtn) declineBtn.style.display = 'inline-flex';
+
+    banner.classList.add('open');
+    this.refreshNotificationsUI?.();
+    this.refreshFriendModalUI?.();
+    this.updateFriendRequestsVisibility?.();
+
+    // If Friends modal is currently open on the receiver's screen, auto-switch to Incoming Requests tab!
+    const friendModal = document.getElementById('modal-friend-requests');
+    if (friendModal && friendModal.classList.contains('open')) {
+      document.getElementById('tab-btn-requests')?.click();
+    }
+
+    this.showToast(`👤 Friend Request from ${request.name}!`, 'info');
+    window.soundEngine?.playSuccess?.();
+    if (this._ingameNotifTimer) clearTimeout(this._ingameNotifTimer);
+    this._ingameNotifTimer = setTimeout(() => {
+      banner.classList.remove('open');
+    }, 12000);
+  }
+
+  showInGameFriendAcceptedNotification(friend) {
+    if (!friend || friend.isBot) return;
+    const banner = document.getElementById('ingame-friend-notif-banner');
+    const avatarEl = document.getElementById('ingame-notif-avatar');
+    const titleEl = document.getElementById('ingame-notif-title');
+    const descEl = document.getElementById('ingame-notif-desc');
+    const acceptBtn = document.getElementById('btn-ingame-notif-accept');
+    const declineBtn = document.getElementById('btn-ingame-notif-decline');
+    if (!banner) return;
+
+    banner.removeAttribute('data-req-id');
+    if (avatarEl && window.GameVerseAvatars) {
+      avatarEl.innerHTML = window.GameVerseAvatars.render(friend.avatar || 'boy_hoodie', friend.name || 'Player');
+    }
+    if (titleEl) titleEl.textContent = 'Friend Request Accepted 🤝';
+    if (descEl) descEl.textContent = `${friend.name} is now your GameVerse friend!`;
+    if (acceptBtn) acceptBtn.style.display = 'none';
+    if (declineBtn) declineBtn.style.display = 'inline-flex';
+
+    banner.classList.add('open');
+    this.refreshNotificationsUI?.();
+    this.refreshFriendModalUI?.();
+    this.updateFriendRequestsVisibility?.();
+
+    // If Friends modal is currently open on the receiver's screen, auto-switch to Incoming Requests tab!
+    const friendModal = document.getElementById('modal-friend-requests');
+    if (friendModal && friendModal.classList.contains('open')) {
+      document.getElementById('tab-btn-requests')?.click();
+    }
+
+    this.showToast(`👤 Friend Request from ${request.name}!`, 'info');
+    window.soundEngine?.playSuccess?.();
+    if (this._ingameNotifTimer) clearTimeout(this._ingameNotifTimer);
+    this._ingameNotifTimer = setTimeout(() => {
+      banner.classList.remove('open');
+    }, 6000);
+  }
+
   setupLudoBarsToggle() {
     const btn = document.getElementById('btn-ludo-toggle-bars');
     const updateBtn = (isMin) => {
@@ -718,6 +1051,15 @@ class App {
       });
     }
 
+    // Switch Account / Open Login Page in drawer
+    const logoutBtn = document.getElementById('drawer-btn-logout-auth');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', () => {
+        closeDrawer();
+        window.authManager?.logout();
+      });
+    }
+
     // Reset stats in drawer
     const resetBtn = document.getElementById('drawer-btn-reset-stats');
     if (resetBtn) {
@@ -763,7 +1105,7 @@ class App {
     const levelEl = document.getElementById('drawer-user-level');
     const avatarEl = document.getElementById('drawer-avatar-container');
     if (nameEl) nameEl.textContent = profile.name || 'Rahat 11';
-    if (levelEl) levelEl.textContent = profile.level || 1;
+    if (levelEl) levelEl.textContent = profile.level ?? 0;
     if (avatarEl && window.GameVerseAvatars) {
       avatarEl.innerHTML = window.GameVerseAvatars.render(profile.avatar || 'boy_hoodie', profile.name || 'Rahat 11');
     }
@@ -810,39 +1152,180 @@ class App {
         return;
       }
 
-      itemsList.innerHTML = notifs.map(n => `
-        <div class="notif-card ${n.read ? '' : 'unread'}" data-notif-id="${n.id}">
-          <div class="notif-card-icon icon-${n.type}">
-            <i class="fa-solid ${n.icon}"></i>
+      const dateHintHtml = `<div class="notif-swipe-hint"><i class="fa-solid fa-arrow-left"></i> Slide notification right-to-left to delete</div>`;
+      itemsList.innerHTML = dateHintHtml + notifs.map(n => {
+        const pendingReq = (n.type === 'friend' && n.requestId)
+          ? window.gameStorage.getFriendRequests().find(r => r.id === n.requestId)
+          : null;
+        const formattedDateTime = n.createdAt
+          ? window.gameStorage.formatNotificationDateTime(n.createdAt)
+          : (n.time && n.time !== 'Just now' ? n.time : window.gameStorage.formatNotificationDateTime(Date.now()));
+        const actionHtml = pendingReq ? `
+          <div class="notif-friend-inline-actions">
+            <button type="button" class="btn-ingame-accept" data-accept-id="${pendingReq.id}">✓ Accept</button>
+            <button type="button" class="btn-ingame-decline" data-decline-id="${pendingReq.id}">✕ Decline</button>
           </div>
-          <div class="notif-card-content">
-            <div class="notif-card-top">
-              <span class="notif-tag tag-${n.type}">${n.tag}</span>
-              <span class="notif-time">${n.time}</span>
+        ` : '';
+        return `
+        <div class="notif-swipe-item" data-notif-id="${this.escapeHtml(n.id)}">
+          <div class="notif-swipe-actions">
+            <button type="button" class="notif-swipe-delete-btn" data-delete-notif-id="${this.escapeHtml(n.id)}" title="Delete Notification" aria-label="Delete Notification">
+              <i class="fa-solid fa-trash-can"></i>
+              <span>Delete</span>
+            </button>
+          </div>
+          <div class="notif-card notif-swipe-card ${n.read ? '' : 'unread'}" data-notif-id="${this.escapeHtml(n.id)}">
+            <div class="notif-card-icon icon-${n.type}">
+              <i class="fa-solid ${n.icon}"></i>
             </div>
-            <h4>${n.title}</h4>
-            <p>${n.desc}</p>
+            <div class="notif-card-content">
+              <div class="notif-card-top">
+                <span class="notif-tag tag-${n.type}">${n.tag}</span>
+                <span class="notif-time"><i class="fa-regular fa-clock"></i> ${this.escapeHtml(formattedDateTime)}</span>
+              </div>
+              <h4>${n.title}</h4>
+              <p>${n.desc}</p>
+              ${actionHtml}
+            </div>
+            ${n.read ? '' : '<div class="notif-unread-dot"></div>'}
           </div>
-          ${n.read ? '' : '<div class="notif-unread-dot"></div>'}
         </div>
-      `).join('');
+      `;
+      }).join('');
 
-      // Check if auto-delete timer is active
-      const remaining = window.gameStorage.getNotifRemainingSeconds();
-      if (remaining > 0 && notifs.some(n => n.read)) {
-        if (autoDelBar) autoDelBar.style.display = 'flex';
-        if (autoDelSec) autoDelSec.textContent = remaining;
-      } else {
-        if (autoDelBar) autoDelBar.style.display = 'none';
-      }
+      // Auto-delete countdown bar stays hidden (read notifications remain normal until swiped to delete)
+      if (autoDelBar) autoDelBar.style.display = 'none';
     };
 
+    const itemsListEl = document.getElementById('notif-items-list');
+    if (itemsListEl && !itemsListEl.dataset.swipeBound) {
+      itemsListEl.dataset.swipeBound = '1';
+      let activeDrag = null;
+
+      const closeOtherSwipes = (exceptItem = null) => {
+        itemsListEl.querySelectorAll('.notif-swipe-item.swiped-open').forEach(el => {
+          if (el !== exceptItem) {
+            el.classList.remove('swiped-open');
+            const c = el.querySelector('.notif-swipe-card');
+            if (c) c.style.transform = '';
+          }
+        });
+      };
+
+      const startDrag = (clientX, clientY, target) => {
+        if (target.closest('.notif-swipe-delete-btn') || target.closest('.btn-ingame-accept') || target.closest('.btn-ingame-decline')) {
+          return;
+        }
+        const item = target.closest('.notif-swipe-item');
+        const card = item?.querySelector('.notif-swipe-card');
+        if (!item || !card) return;
+        activeDrag = {
+          item,
+          card,
+          startX: clientX,
+          startY: clientY,
+          baseOffset: item.classList.contains('swiped-open') ? -74 : 0,
+          currentOffset: item.classList.contains('swiped-open') ? -74 : 0,
+          lockedAxis: null
+        };
+      };
+
+      const moveDrag = (clientX, clientY, e) => {
+        if (!activeDrag) return;
+        const dx = clientX - activeDrag.startX;
+        const dy = clientY - activeDrag.startY;
+        if (!activeDrag.lockedAxis) {
+          if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+          activeDrag.lockedAxis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+          if (activeDrag.lockedAxis === 'x') {
+            closeOtherSwipes(activeDrag.item);
+            activeDrag.card.classList.add('is-dragging');
+          }
+        }
+        if (activeDrag.lockedAxis !== 'x') {
+          activeDrag = null;
+          return;
+        }
+        if (e && e.cancelable) e.preventDefault();
+        const nextOffset = Math.max(-88, Math.min(0, activeDrag.baseOffset + dx));
+        activeDrag.currentOffset = nextOffset;
+        activeDrag.card.style.transform = `translateX(${nextOffset}px)`;
+      };
+
+      const endDrag = () => {
+        if (!activeDrag) return;
+        const { item, card, currentOffset } = activeDrag;
+        card.classList.remove('is-dragging');
+        card.style.transform = '';
+        if (currentOffset <= -32) {
+          closeOtherSwipes(item);
+          item.classList.add('swiped-open');
+        } else {
+          item.classList.remove('swiped-open');
+        }
+        activeDrag = null;
+      };
+
+      itemsListEl.addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        if (t) startDrag(t.clientX, t.clientY, e.target);
+      }, { passive: true });
+      itemsListEl.addEventListener('touchmove', (e) => {
+        const t = e.touches[0];
+        if (t) moveDrag(t.clientX, t.clientY, e);
+      }, { passive: false });
+      itemsListEl.addEventListener('touchend', endDrag);
+      itemsListEl.addEventListener('touchcancel', endDrag);
+
+      itemsListEl.addEventListener('mousedown', (e) => {
+        if (e.button === 0) startDrag(e.clientX, e.clientY, e.target);
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (activeDrag) moveDrag(e.clientX, e.clientY, e);
+      });
+      window.addEventListener('mouseup', () => {
+        if (activeDrag) endDrag();
+      });
+
+      itemsListEl.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('.notif-swipe-delete-btn');
+        if (!delBtn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        window.soundEngine?.playClick();
+        const notifId = delBtn.getAttribute('data-delete-notif-id');
+        if (!notifId) return;
+        const swipeItem = delBtn.closest('.notif-swipe-item');
+
+        this.showConfirm(
+          'Are you sure you want to delete this notification?',
+          'Delete Notification? 🗑️',
+          () => {
+            window.gameStorage.deleteNotification(notifId);
+            renderNotifications();
+            this.showToast('Notification deleted! 🗑️', 'info');
+          },
+          {
+            type: 'danger',
+            icon: '🗑️',
+            confirmText: 'Yes, Delete',
+            cancelText: 'Cancel',
+            onCancel: () => {
+              swipeItem?.classList.remove('swiped-open');
+            }
+          }
+        );
+      });
+    }
+
+    this.refreshNotificationsUI = renderNotifications;
     renderNotifications();
 
     if (notifBtn && modal) {
       notifBtn.addEventListener('click', (e) => {
         e.preventDefault();
         window.soundEngine?.playClick();
+        window.authManager?.pullPendingInboxRequests?.();
         renderNotifications();
         modal.classList.add('open');
       });
@@ -857,6 +1340,7 @@ class App {
     if (dismissBtn) dismissBtn.addEventListener('click', closeModal);
     if (backdrop) backdrop.addEventListener('click', closeModal);
 
+    /* Auto-delete after 1 minute commented out: Mark All as Read converts unread highlight to normal
     const startAutoDeleteCountdown = () => {
       if (this.notifCountdownInterval) clearInterval(this.notifCountdownInterval);
       if (autoDelBar) autoDelBar.style.display = 'flex';
@@ -867,7 +1351,6 @@ class App {
         if (remaining <= 0) {
           clearInterval(this.notifCountdownInterval);
           this.notifCountdownInterval = null;
-          // Delete all read notifications after 1 minute of viewing
           window.gameStorage.clearReadNotifications();
           renderNotifications();
           this.showToast('All read notifications automatically cleared! 🧹', 'info');
@@ -878,18 +1361,17 @@ class App {
       this.notifCountdownInterval = setInterval(updateCountdown, 1000);
     };
 
-    // If an auto-delete was already active from earlier
     if (window.gameStorage.getNotifRemainingSeconds() > 0) {
       startAutoDeleteCountdown();
     }
+    */
 
     if (markReadBtn) {
       markReadBtn.addEventListener('click', () => {
         window.soundEngine?.playClick();
         window.gameStorage.markAllNotificationsRead();
         renderNotifications();
-        startAutoDeleteCountdown();
-        this.showToast('All marked as read! Will auto-delete in 1 minute ⏱️', 'success');
+        this.showToast('All notifications marked as read! ✓', 'success');
       });
     }
 
@@ -951,7 +1433,10 @@ class App {
         headerBadge.textContent = reqCount;
         headerBadge.style.display = reqCount > 0 ? 'flex' : 'none';
       }
-      if (modalBadge) modalBadge.textContent = reqCount;
+      if (modalBadge) {
+        modalBadge.textContent = reqCount;
+        modalBadge.style.display = reqCount > 0 ? 'flex' : 'none';
+      }
       if (chipReq) chipReq.textContent = reqCount;
       if (chipFriends) chipFriends.textContent = acceptedCount;
 
@@ -967,9 +1452,9 @@ class App {
       if (requests.length === 0) {
         container.innerHTML = `
           <div class="notif-empty-state">
-            <i class="fa-solid fa-user-check"></i>
-            <h4>No Pending Requests</h4>
-            <p>You have handled all incoming friend requests. View Accepted Friends to play together!</p>
+            <i class="fa-solid fa-user-shield"></i>
+            <h4>No Human Friend Requests</h4>
+            <p>Only verified real human requests are enabled (bots &amp; random requests are blocked). Share your Player ID or play online to connect!</p>
           </div>
         `;
         return;
@@ -1013,8 +1498,8 @@ class App {
         container.innerHTML = `
           <div class="notif-empty-state">
             <i class="fa-solid fa-user-group"></i>
-            <h4>No Friends Added Yet</h4>
-            <p>Accept pending requests in the tab above to unlock multiplayer rooms &amp; direct play links!</p>
+            <h4>No Human Friends Added Yet</h4>
+            <p>Send a request using a real player's ID above, or invite someone during an online match!</p>
           </div>
         `;
         return;
@@ -1022,24 +1507,25 @@ class App {
 
       container.innerHTML = friends.map(f => {
         const avatarMarkup = window.GameVerseAvatars.render(f.avatar, f.name);
+        const isOnline = window.authManager?.isFriendOnline?.(f) ?? false;
         return `
           <div class="friend-card-row accepted-friend-card">
             <div class="friend-card-left">
               <div class="friend-card-avatar-wrap">
                 ${avatarMarkup}
-                <span class="avatar-online-badge"></span>
+                <span class="${isOnline ? 'avatar-online-badge' : 'avatar-offline-badge'}"></span>
               </div>
               <div class="friend-card-meta">
                 <span class="friend-card-name">${f.name}</span>
-                <span class="friend-card-sub friend-card-status-online">
-                  <span class="friend-online-dot"></span> Online
+                <span class="friend-card-sub ${isOnline ? 'friend-card-status-online' : 'friend-card-status-offline'}">
+                  <span class="${isOnline ? 'friend-online-dot' : 'friend-offline-dot'}"></span> ${isOnline ? 'Online' : 'Offline'}
                 </span>
               </div>
             </div>
             <div class="friend-card-divider" aria-hidden="true"></div>
             <div class="friend-actions-group">
               <button class="btn-share-play-link" data-play-friend-id="${f.id}" data-friend-name="${f.name}" type="button" title="Play with ${f.name}">
-                <i class="fa-solid fa-share-nodes"></i>
+                <i class="fa-solid fa-gamepad"></i>
                 <span>Play with Friend</span>
                 <i class="fa-solid fa-chevron-right share-btn-arrow"></i>
               </button>
@@ -1052,24 +1538,118 @@ class App {
       }).join('');
     };
 
-    const refreshAll = () => {
+    const updateHumanFriendBar = () => {
+      const myIdEl = document.getElementById('my-human-player-id');
+      if (myIdEl && window.gameStorage) {
+        myIdEl.textContent = window.gameStorage.getHumanPlayerId();
+      }
+      const roomWrap = document.getElementById('live-room-friend-req-wrap');
+      if (roomWrap) {
+        const hasHumanOpponent = Boolean(
+          window.multiplayerManager &&
+          window.multiplayerManager.connected &&
+          window.multiplayerManager.roomCode
+        );
+        roomWrap.style.display = hasHumanOpponent ? 'block' : 'none';
+      }
+    };
+
+    const refreshAll = (shouldPing = false) => {
+      window.authManager?.pullPendingInboxRequests?.();
+      if (shouldPing) {
+        window.authManager?.pingFriendsPresence?.(window.gameStorage.getAcceptedFriends());
+      }
+      updateHumanFriendBar();
       updateBadgeAndCounts();
       renderRequestsList();
       renderAcceptedFriendsList();
     };
+    this.refreshFriendModalUI = () => refreshAll(false);
 
-    refreshAll();
+    refreshAll(false);
+
+    const copyMyIdBtn = document.getElementById('btn-copy-my-player-id');
+    if (copyMyIdBtn) {
+      copyMyIdBtn.addEventListener('click', () => {
+        const idText = window.gameStorage?.getHumanPlayerId?.() || '';
+        if (!idText) return;
+        navigator.clipboard?.writeText(idText).catch(() => {});
+        window.soundEngine?.playClick?.();
+        this.showToast(`Copied your Human ID: ${idText}`, 'success');
+      });
+    }
+
+    const sendHumanForm = document.getElementById('form-send-human-friend-req');
+    if (sendHumanForm) {
+      sendHumanForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('input-human-friend-id');
+        const targetId = input?.value?.trim() || '';
+        const res = window.authManager?.sendHumanFriendRequestById(targetId);
+        if (res?.ok) {
+          if (input) input.value = '';
+          window.soundEngine?.playSuccess?.();
+          this.showToast(res.message, 'success');
+        } else {
+          this.showToast(res?.message || 'Only verified real human Player IDs are allowed.', 'warning');
+        }
+      });
+    }
+
+    const sendRoomReqBtn = document.getElementById('btn-send-room-friend-req');
+    if (sendRoomReqBtn) {
+      sendRoomReqBtn.addEventListener('click', () => {
+        const mp = window.multiplayerManager;
+        if (!mp || !mp.connected || !mp.roomCode) {
+          this.showToast('Connect with a real human in an online room first.', 'warning');
+          return;
+        }
+        const profile = window.gameStorage?.getProfile?.() || {};
+        const reqId = `hreq_${Date.now()}`;
+        const reqPayload = {
+          requestId: reqId,
+          playerId: window.gameStorage?.getHumanPlayerId?.() || '',
+          peerId: mp.isHost ? mp.hostPeerId : mp.guestPeerId,
+          roomCode: mp.roomCode,
+          name: profile.name || 'Player',
+          avatar: profile.avatar || 'boy_hoodie',
+          level: typeof profile.level === 'number' ? profile.level : 0,
+          badge: profile.accountType === 'guest' ? 'Guest Player' : 'Verified Player',
+          verifiedHuman: true,
+          isBot: false
+        };
+        mp.sendAction('FRIEND_REQUEST_HUMAN', reqPayload);
+        if (mp.opponentPlayerId && window.authManager) {
+          window.authManager.sendToPlayer(mp.opponentPlayerId, {
+            type: 'HUMAN_FRIEND_REQUEST',
+            requestId: reqId,
+            targetPlayerId: mp.opponentPlayerId,
+            fromPlayerId: reqPayload.playerId,
+            fromName: reqPayload.name,
+            fromAvatar: reqPayload.avatar,
+            fromLevel: reqPayload.level,
+            fromAccountType: profile.accountType || 'human',
+            verifiedHuman: true,
+            isBot: false
+          }, true);
+        }
+        window.soundEngine?.playSuccess?.();
+        this.showToast('👤 Sent real human friend request to your room opponent!', 'success');
+      });
+    }
 
     // Open Friend Modal
     if (friendBtn && modal) {
       friendBtn.addEventListener('click', (e) => {
         e.preventDefault();
         window.soundEngine?.playClick();
-        refreshAll();
+        refreshAll(true);
         const friends = window.gameStorage.getAcceptedFriends();
         const reqs = window.gameStorage.getFriendRequests();
         if (friends.length > 0 && reqs.length === 0 && tabAccepted) {
           tabAccepted.click();
+        } else if (reqs.length > 0 && tabReq) {
+          tabReq.click();
         }
         modal.classList.add('open');
       });
@@ -1112,9 +1692,12 @@ class App {
         const reqId = acceptBtn.getAttribute('data-accept-id');
         const accepted = window.gameStorage.acceptFriendRequest(reqId);
         if (accepted) {
+          window.authManager?.notifyRequestAccepted?.(accepted);
           window.soundEngine?.playSuccess?.();
           this.showToast(`🎉 Accepted ${accepted.name}! "Play with Friend" option is now unlocked!`, 'success');
           refreshAll();
+          this.refreshNotificationsUI?.();
+          this.updateInGameFriendRequestButtons?.();
           // Switch to accepted tab to show the unlocked "Play with Friend Share Link"
           if (tabAccepted) tabAccepted.click();
         }
@@ -1129,6 +1712,7 @@ class App {
         window.soundEngine?.playClick();
         this.showToast('Friend request dismissed', 'info');
         refreshAll();
+        this.refreshNotificationsUI?.();
         return;
       }
 
@@ -1317,15 +1901,147 @@ class App {
       startMatchBtn.addEventListener('click', () => {
         modal?.classList.remove('open');
         const game = this.currentShareGame || 'ludo';
+        const targetFriend = this.currentShareFriend;
         const reuseRoom = Boolean(
           window.multiplayerManager &&
           window.multiplayerManager.isHost &&
           window.multiplayerManager.roomCode === this.currentShareRoomCode
         );
         this.openRoomLobby(game, { reuseExistingRoom: reuseRoom, twoPlayerFormat: 'single', playerCount: 2 });
-        this.showToast(`🚀 Lobby started for ${game.toUpperCase()} with friend!`, 'success');
+
+        // Send live direct match challenge to the selected friend's screen
+        if (targetFriend && window.authManager && this.currentShareRoomCode) {
+          this._pendingDirectChallenge = {
+            roomCode: this.currentShareRoomCode,
+            gameType: game,
+            friend: targetFriend
+          };
+          window.authManager.sendMatchChallenge(targetFriend, this.currentShareRoomCode, game, 'single', 2);
+          const waitingText = document.getElementById('lobby-waiting-text');
+          if (waitingText) {
+            waitingText.innerHTML = `<span style="color:#38bdf8;font-weight:800;">📨 Challenge sent to ${this.escapeHtml(targetFriend.name)}!</span><br><small style="color:var(--text-muted);font-weight:600;font-size:0.75rem;">Waiting for ${this.escapeHtml(targetFriend.name)} to accept or decline...</small>`;
+          }
+          this.showToast(`📨 Match invite sent to ${targetFriend.name} for ${game.toUpperCase()}!`, 'success');
+        } else {
+          this.showToast(`🚀 Lobby started for ${game.toUpperCase()} with friend!`, 'success');
+        }
       });
     }
+  }
+
+  /* Direct Friend Challenge Modals: Opponent Screen Accept/Decline & Owner Result Handlers */
+  showIncomingMatchChallengeModal(invite) {
+    if (!invite || invite.isBot || !invite.roomCode) return;
+    if (this._activeIncomingInviteId === invite.inviteId) return;
+    this._activeIncomingInviteId = invite.inviteId;
+
+    const gameNames = { ludo: '🎲 Ludo', tictactoe: '❌⭕ Tic-Tac-Toe', chess: '♟️ Chess' };
+    const gLabel = gameNames[invite.gameType] || String(invite.gameType || 'Game').toUpperCase();
+    const senderName = this.escapeHtml(invite.fromName || 'Friend');
+    const cleanNameNorm = String(invite.fromName || '').trim().toUpperCase().replace(/_/g, '-');
+    const cleanIdNorm = String(invite.fromPlayerId || '').trim().toUpperCase().replace(/_/g, '-');
+    const senderId = (invite.fromPlayerId && cleanNameNorm !== cleanIdNorm)
+      ? ` (${this.escapeHtml(invite.fromPlayerId)})`
+      : '';
+
+    this.showConfirm(
+      `<strong>${senderName}</strong>${senderId} is challenging you to <strong>${gLabel}</strong>!<br><small style="opacity:0.85;">Room Code: ${this.escapeHtml(invite.roomCode)}</small>`,
+      'Friend Challenge! 🎮',
+      () => {
+        // Opponent clicked Accept -> notify owner & join/open game immediately!
+        this._activeIncomingInviteId = null;
+        const profile = window.gameStorage?.getProfile?.() || {};
+        const myName = profile.name || 'Friend';
+        const myAvatar = profile.avatar || '🦊';
+        const format = invite.twoPlayerFormat || 'single';
+        const count = invite.playerCount || 2;
+
+        window.authManager?.respondToMatchChallenge(invite, true);
+        if (window.multiplayerManager) {
+          this._startedMatchRoom = invite.roomCode;
+          window.multiplayerManager.joinRoom(invite.roomCode, invite.gameType, myName, invite.fromName, myAvatar, {
+            twoPlayerFormat: format,
+            playerCount: count
+          });
+          window.multiplayerManager.isMatchStarted = true;
+        }
+        document.getElementById('modal-friend-requests')?.classList.remove('open');
+        document.getElementById('modal-share-play-link')?.classList.remove('open');
+        document.getElementById('modal-room-lobby')?.classList.remove('open');
+        this.showToast(`🎮 Accepted! Opening ${gLabel}...`, 'success');
+        this.startGameWithMode(invite.gameType, 'online', invite.fromName, myName, format, count);
+      },
+      {
+        type: 'success',
+        icon: '⚔️',
+        confirmText: 'Accept & Play 🚀',
+        cancelText: 'Decline ✕',
+        onCancel: () => {
+          this._activeIncomingInviteId = null;
+          window.authManager?.respondToMatchChallenge(invite, false);
+          this.showToast(`Declined ${invite.fromName || 'friend'}'s ${gLabel} challenge.`, 'info');
+        }
+      }
+    );
+  }
+
+  handleDirectChallengeAccepted(msg) {
+    if (!msg || !msg.roomCode) return;
+    const mp = window.multiplayerManager;
+    const activeRoom = mp?.roomCode || this._pendingDirectChallenge?.roomCode;
+    if (!activeRoom || activeRoom !== msg.roomCode) return;
+
+    const friendName = (msg.fromName && String(msg.fromName).trim()) || 'Friend';
+    const friendAvatar = msg.fromAvatar || '🦊';
+    const gType = msg.gameType || mp?.gameType || this._pendingDirectChallenge?.gameType || this.pendingGameType || 'ludo';
+    const format = msg.twoPlayerFormat || mp?.twoPlayerFormat || 'single';
+    const count = msg.playerCount || mp?.playerCount || 2;
+    const hostName = mp?.hostName || window.gameStorage?.getProfile?.()?.name || 'Host';
+
+    this._pendingDirectChallenge = null;
+    if (mp) {
+      mp.gameType = gType;
+      mp.guestName = friendName;
+      mp.guestAvatar = friendAvatar;
+      if (msg.fromPlayerId) mp.opponentPlayerId = msg.fromPlayerId;
+      mp.hasGuestJoined = true;
+      mp.connected = true;
+      mp.isMatchStarted = true;
+      const timerMinutes = mp.chessTimerMinutes || parseInt(document.getElementById('chess-timer-select')?.value || '10', 10);
+      mp.sendStartMatch({ twoPlayerFormat: format, playerCount: count, chessTimerMinutes: timerMinutes });
+    }
+
+    document.getElementById('modal-room-lobby')?.classList.remove('open');
+    document.getElementById('modal-share-play-link')?.classList.remove('open');
+    document.getElementById('modal-alert-popup')?.classList.remove('open');
+    this.showToast(`🎉 ${friendName} accepted! Starting ${gType.toUpperCase()}...`, 'success');
+    this.startGameWithMode(gType, 'online', hostName, friendName, format, count);
+  }
+
+  handleDirectChallengeDeclined(msg) {
+    if (!msg || !msg.roomCode) return;
+    const mp = window.multiplayerManager;
+    const activeRoom = mp?.roomCode || this._pendingDirectChallenge?.roomCode;
+    if (!activeRoom || activeRoom !== msg.roomCode) return;
+
+    this._pendingDirectChallenge = null;
+    const declinerName = this.escapeHtml(msg.fromName || 'Your friend');
+    const gameNames = { ludo: 'Ludo', tictactoe: 'Tic-Tac-Toe', chess: 'Chess' };
+    const gameLabel = gameNames[msg.gameType] || String(msg.gameType || 'Game').toUpperCase();
+
+    document.getElementById('modal-room-lobby')?.classList.remove('open');
+    document.getElementById('modal-share-play-link')?.classList.remove('open');
+    ['ludo', 'ttt', 'chess'].forEach(g => this.updateActiveRoomHeader(g, null));
+    if (mp) mp.leaveRoom(false);
+
+    this.showPopup({
+      title: 'Match Request Declined ❌',
+      message: `<strong>${declinerName}</strong> declined your <strong>${gameLabel}</strong> match invite.`,
+      type: 'warning',
+      icon: '🚪',
+      confirmText: 'OK'
+    });
+    this.showToast(`❌ ${msg.fromName || 'Friend'} declined your ${gameLabel} request.`, 'warning');
   }
 
   /* Opens the "Play with Friend" Direct Share modal */
@@ -1349,15 +2065,16 @@ class App {
     const infoCard = document.getElementById('share-target-friend-card');
     if (infoCard) {
       const avatarSvg = window.GameVerseAvatars.render(friend.avatar || 'girl_wavy', friend.name);
+      const isOnline = window.authManager?.isFriendOnline?.(friend) ?? false;
       infoCard.innerHTML = `
         <div class="friend-card-avatar-wrap">
           ${avatarSvg}
-          <span class="avatar-online-indicator"></span>
+          <span class="${isOnline ? 'avatar-online-indicator' : 'avatar-offline-badge'}"></span>
         </div>
         <div class="friend-card-info">
           <strong class="friend-name-text">${friend.name}</strong>
           <div class="friend-status-text">
-            <span class="friend-online-dot"></span> Ready for match
+            <span class="${isOnline ? 'friend-online-dot' : 'friend-offline-dot'}"></span> ${isOnline ? 'Online • Ready for match' : 'Offline • Send invite link'}
           </div>
         </div>
         <div class="friend-card-crown-decor" aria-hidden="true">
@@ -1416,6 +2133,32 @@ class App {
       const g = opt.getAttribute('data-game');
       opt.classList.toggle('active', g === this.currentShareGame);
     });
+
+    const startFriendBtn = document.getElementById('btn-start-friend-match');
+    const isFriendCurrentlyOnline = window.authManager?.isFriendOnline?.(friend) ?? false;
+    if (startFriendBtn) {
+      startFriendBtn.innerHTML = isFriendCurrentlyOnline
+        ? `🚀 Send Challenge &amp; Play Now &rarr;`
+        : `🚀 Open Match Lobby Now &rarr;`;
+    }
+
+    this.updateSharePlayFriendStatusUI = () => {
+      const shareModal = document.getElementById('modal-share-play-link');
+      if (!shareModal || !shareModal.classList.contains('open') || !this.currentShareFriend) return;
+      const nowOnline = window.authManager?.isFriendOnline?.(this.currentShareFriend) ?? false;
+      const statusTextEl = shareModal.querySelector('.friend-status-text');
+      const avatarInd = shareModal.querySelector('#share-target-friend-card .avatar-online-indicator, #share-target-friend-card .avatar-offline-badge');
+      const btnEl = document.getElementById('btn-start-friend-match');
+      if (statusTextEl) {
+        statusTextEl.innerHTML = `<span class="${nowOnline ? 'friend-online-dot' : 'friend-offline-dot'}"></span> ${nowOnline ? 'Online • Ready for match' : 'Offline • Send invite link'}`;
+      }
+      if (avatarInd) {
+        avatarInd.className = nowOnline ? 'avatar-online-indicator' : 'avatar-offline-badge';
+      }
+      if (btnEl) {
+        btnEl.innerHTML = nowOnline ? `🚀 Send Challenge &amp; Play Now &rarr;` : `🚀 Open Match Lobby Now &rarr;`;
+      }
+    };
 
     modal.classList.add('open');
     window.soundEngine?.playClick();
@@ -1519,14 +2262,13 @@ class App {
     const drawerNameEl = document.getElementById('drawer-user-name');
     const drawerLevelEl = document.getElementById('drawer-user-level');
     if (drawerNameEl) drawerNameEl.textContent = profile.name || 'Rahat 11';
-    if (drawerLevelEl) drawerLevelEl.textContent = `${profile.level || 1}`;
+    if (drawerLevelEl) drawerLevelEl.textContent = `${profile.level ?? 0}`;
 
-    // Precise Level & XP Calculation: 400 XP per level
-    const level = profile.level || 1;
-    const totalXP = profile.xp || 0;
-    const XP_PER_LEVEL = 400;
-    const baseXP = (level - 1) * XP_PER_LEVEL;
-    const currentLevelXP = Math.max(0, totalXP - baseXP);
+    // Level starts at 0 and tracks game wins; XP bar progresses every 100 XP
+    const level = Math.max(0, Number(profile.level ?? 0));
+    const totalXP = Math.max(0, Number(profile.xp ?? 0));
+    const XP_PER_LEVEL = 100;
+    const currentLevelXP = totalXP % XP_PER_LEVEL;
     const progressPercent = Math.min(100, Math.max(0, Math.round((currentLevelXP / XP_PER_LEVEL) * 100)));
 
     if (levelEl) levelEl.textContent = `${level}`;
@@ -1540,15 +2282,15 @@ class App {
       homeXpContainer.setAttribute('title', `Level ${level}: ${currentLevelXP} / ${XP_PER_LEVEL} XP (Total: ${totalXP.toLocaleString()} XP) • Click to open Rules & Guide`);
     }
 
-    if (coinsEl) coinsEl.textContent = (profile.coins || 1590).toLocaleString();
-    if (gemsEl) gemsEl.textContent = (profile.gems || 245).toLocaleString();
+    if (coinsEl) coinsEl.textContent = (profile.coins ?? 1590).toLocaleString();
+    if (gemsEl) gemsEl.textContent = (profile.gems ?? 245).toLocaleString();
 
     const winRateEl = document.getElementById('home-stat-winrate');
     const totalWinsEl = document.getElementById('home-stat-wins');
     const streakEl = document.getElementById('home-stat-streak');
     if (winRateEl) winRateEl.textContent = `${stats.winRate}%`;
     if (totalWinsEl) totalWinsEl.textContent = stats.totalWins;
-    if (streakEl) streakEl.textContent = `${profile.streak || 2} 🔥`;
+    if (streakEl) streakEl.textContent = `${profile.streak ?? 0} 🔥`;
 
     const recentContainer = document.getElementById('home-recent-list');
     if (recentContainer) {
@@ -1662,11 +2404,10 @@ class App {
       }
     }
     if (bioEl) bioEl.textContent = profile.bio;
-    const pLevel = profile.level || 1;
-    const pTotalXP = profile.xp || 0;
-    const P_XP_PER_LEVEL = 400;
-    const pBaseXP = (pLevel - 1) * P_XP_PER_LEVEL;
-    const pCurrentLevelXP = Math.max(0, pTotalXP - pBaseXP);
+    const pLevel = Math.max(0, Number(profile.level ?? 0));
+    const pTotalXP = Math.max(0, Number(profile.xp ?? 0));
+    const P_XP_PER_LEVEL = 100;
+    const pCurrentLevelXP = pTotalXP % P_XP_PER_LEVEL;
     const pProgress = Math.min(100, Math.max(0, Math.round((pCurrentLevelXP / P_XP_PER_LEVEL) * 100)));
 
     if (levelEl) levelEl.textContent = `Level ${pLevel}`;
@@ -3000,7 +3741,11 @@ class App {
       else if (singleRadio) singleRadio.checked = true;
 
       setTimeout(() => {
-        this.openJoinGameWithNameModal(room, game, host, format, players);
+        if (window.authManager && window.authManager.shouldShowLoginAfterLoader()) {
+          this._deferredInviteAfterAuth = { room, game, host, format, players };
+        } else {
+          this.openJoinGameWithNameModal(room, game, host, format, players);
+        }
       }, 50);
     }
   }
@@ -3087,6 +3832,7 @@ class App {
       if (this.hasPendingRematchRequest) {
         this.hasPendingRematchRequest = false;
         document.getElementById('modal-game-over')?.classList.remove('open');
+        document.getElementById('modal-alert-popup')?.classList.remove('open');
         document.querySelectorAll('.app-popup-overlay').forEach(el => el.remove());
         const myName = window.multiplayerManager.isHost ? window.multiplayerManager.hostName : window.multiplayerManager.guestName;
         const format = payload?.twoPlayerFormat || window.multiplayerManager.twoPlayerFormat || window.ludoGame?.twoPlayerFormat || 'single';
@@ -3103,7 +3849,9 @@ class App {
       }
 
       // Close game over modal and prompt user to Accept or Decline
+      this._incomingRematchPromptActive = true;
       document.getElementById('modal-game-over')?.classList.remove('open');
+      document.getElementById('modal-alert-popup')?.classList.remove('open');
       document.querySelectorAll('.app-popup-overlay').forEach(el => el.remove());
 
       this.showConfirm(
@@ -3111,6 +3859,7 @@ class App {
         'Re-Match Requested! ⚔️',
         () => {
           // User accepted rematch!
+          this._incomingRematchPromptActive = false;
           this.hasPendingRematchRequest = false;
           const myName = window.multiplayerManager.isHost ? window.multiplayerManager.hostName : window.multiplayerManager.guestName;
           const format = payload?.twoPlayerFormat || window.multiplayerManager.twoPlayerFormat || window.ludoGame?.twoPlayerFormat || 'single';
@@ -3122,7 +3871,7 @@ class App {
             gameType: gType
           });
           this.showToast('🚀 Re-Match accepted! Starting game...', 'success');
-          this.restartCurrentGame(gType, format, count);
+          this.restartCurrentGame(gType, format, count, { preserveScores: true });
         },
         {
           type: 'success',
@@ -3131,12 +3880,15 @@ class App {
           cancelText: 'Decline 🚪',
           onCancel: () => {
             // User declined rematch
+            this._incomingRematchPromptActive = false;
             this.hasPendingRematchRequest = false;
             const myName = window.multiplayerManager.isHost ? window.multiplayerManager.hostName : window.multiplayerManager.guestName;
             window.multiplayerManager.sendAction('REMATCH_DECLINED', {
               senderName: myName,
               gameType: gType
             });
+            this.hidePostGameDock();
+            this.reopenGameOverIfInGame();
             this.showToast('Re-match declined. You can play again anytime!', 'info');
           }
         }
@@ -3145,21 +3897,27 @@ class App {
 
     // 3. Handle Re-Match Accepted on Requester's device
     window.multiplayerManager.onRematchAccepted = (payload) => {
+      this._incomingRematchPromptActive = false;
       this.hasPendingRematchRequest = false;
       const gType = payload?.gameType || this.pendingGameType || this.currentScreen || 'ludo';
       const sender = payload?.senderName || payload?.guestName || 'Friend';
       const format = payload?.twoPlayerFormat || window.multiplayerManager.twoPlayerFormat || window.ludoGame?.twoPlayerFormat || 'single';
       const count = payload?.playerCount || window.multiplayerManager.playerCount || (window.ludoGame?.players?.length === 2 ? 2 : 4);
       document.getElementById('modal-game-over')?.classList.remove('open');
+      document.getElementById('modal-alert-popup')?.classList.remove('open');
       document.querySelectorAll('.app-popup-overlay').forEach(el => el.remove());
       this.showToast(`🎉 ${sender} accepted re-match! Match starting! 🚀`, 'success');
-      this.restartCurrentGame(gType, format, count);
+      this.restartCurrentGame(gType, format, count, { preserveScores: true });
     };
 
     // 3b. Handle Re-Match Declined on Requester's device
     window.multiplayerManager.onRematchDeclined = (payload) => {
+      this._incomingRematchPromptActive = false;
       this.hasPendingRematchRequest = false;
+      document.getElementById('modal-alert-popup')?.classList.remove('open');
       const sender = payload?.senderName || 'Friend';
+      this.hidePostGameDock();
+      this.reopenGameOverIfInGame();
       this.showToast(`❌ ${sender} declined the re-match.`, 'warning');
     };
 
@@ -3185,15 +3943,98 @@ class App {
     };
   }
 
-  requestRematch() {
-    const isOnline = Boolean(window.multiplayerManager && window.multiplayerManager.isConnected);
+  setupPostGameDock() {
+    const rematchBtn = document.getElementById('btn-dock-rematch');
+    const setupBtn = document.getElementById('btn-dock-setup');
+    const homeBtn = document.getElementById('btn-dock-home');
+
+    if (rematchBtn) {
+      rematchBtn.addEventListener('click', () => {
+        window.soundEngine?.playClick?.();
+        this.requestRematch(this.currentScreen || this.pendingGameType);
+      });
+    }
+    if (setupBtn) {
+      setupBtn.addEventListener('click', () => {
+        window.soundEngine?.playClick?.();
+        this.hidePostGameDock();
+        this.openGameSetup(this.currentScreen || this.pendingGameType || 'ludo');
+      });
+    }
+    if (homeBtn) {
+      homeBtn.addEventListener('click', () => {
+        window.soundEngine?.playClick?.();
+        this.hidePostGameDock();
+        this.returnToHome(false);
+      });
+    }
+  }
+
+  showPostGameDock(gameType) {
+    // Bottom post-game dock icons are kept hidden across all games
+    this.hidePostGameDock();
+  }
+
+  hidePostGameDock() {
+    const dock = document.getElementById('postgame-rematch-dock');
+    if (!dock) return;
+    dock.classList.remove('open');
+    dock.hidden = true;
+    dock.setAttribute('aria-hidden', 'true');
+  }
+
+  reopenGameOverIfInGame() {
+    if (['ludo', 'tictactoe', 'chess'].includes(this.currentScreen)) {
+      document.getElementById('modal-game-over')?.classList.add('open');
+    }
+  }
+
+  showRematchWaitingDialog(type, oppName, format, count) {
+    const sender = window.multiplayerManager.isHost ? window.multiplayerManager.hostName : window.multiplayerManager.guestName;
+    this.showPopup({
+      title: 'Waiting for Rematch... ⚔️',
+      message: `Rematch request sent to <strong>${this.escapeHtml(oppName || 'your friend')}</strong>.<br>Waiting for them to accept!`,
+      type: 'info',
+      icon: '⏳',
+      confirmText: 'Resend Request 🔄',
+      cancelText: 'Cancel',
+      onConfirm: () => {
+        if (!this.hasPendingRematchRequest || !this.isGameInOnlineMode(type)) return;
+        window.multiplayerManager.sendAction('REMATCH_REQUEST', {
+          gameType: type,
+          twoPlayerFormat: format,
+          playerCount: count,
+          senderName: sender,
+          timestamp: Date.now()
+        });
+        this.showToast(`🔄 Rematch request re-sent to ${oppName || 'friend'}!`, 'info');
+        // Keep waiting dialog open so options remain visible until opponent responds
+        setTimeout(() => {
+          if (this.hasPendingRematchRequest) {
+            this.showRematchWaitingDialog(type, oppName, format, count);
+          }
+        }, 50);
+      },
+      onCancel: () => {
+        this.hasPendingRematchRequest = false;
+        this.hidePostGameDock();
+        this.reopenGameOverIfInGame();
+        this.showToast('Rematch waiting cancelled.', 'info');
+      }
+    });
+  }
+
+  requestRematch(gameType) {
+    const type = gameType || this.pendingGameType || this.currentScreen || 'ludo';
+    const isOnline = this.isGameInOnlineMode(type);
     if (isOnline) {
-      const type = this.pendingGameType || this.currentScreen || 'ludo';
       const sender = window.multiplayerManager.isHost ? window.multiplayerManager.hostName : window.multiplayerManager.guestName;
       const oppName = window.multiplayerManager.isHost ? window.multiplayerManager.guestName : window.multiplayerManager.hostName;
       const format = window.multiplayerManager.twoPlayerFormat || window.ludoGame?.twoPlayerFormat || 'single';
       const count = window.multiplayerManager.playerCount || (window.ludoGame?.players?.length === 2 ? 2 : 4);
       this.hasPendingRematchRequest = true;
+      document.getElementById('modal-game-over')?.classList.remove('open');
+      this.hidePostGameDock();
       window.multiplayerManager.sendAction('REMATCH_REQUEST', {
         gameType: type,
         twoPlayerFormat: format,
@@ -3201,16 +4042,22 @@ class App {
         senderName: sender,
         timestamp: Date.now()
       });
-      this.showToast(`⏳ Restart / Re-match requested! Waiting for ${oppName || 'friend'} to accept...`, 'info', '🔄');
+      this.showRematchWaitingDialog(type, oppName, format, count);
+    } else {
+      this.restartCurrentGame(type);
     }
   }
 
-  restartCurrentGame(gameType, customFormat, customPlayerCount) {
+  restartCurrentGame(gameType, customFormat, customPlayerCount, extraOptions = {}) {
     const type = gameType || this.pendingGameType || this.currentScreen || 'ludo';
-    const isOnline = Boolean(window.multiplayerManager && window.multiplayerManager.isConnected);
+    const isOnline = this.isGameInOnlineMode(type);
+    this.hasPendingRematchRequest = false;
+    this._incomingRematchPromptActive = false;
+    this.hidePostGameDock();
 
-    // Always close Game Over modal and remove any confirmation overlays
+    // Always close Game Over modal, alert popup, and any confirmation overlays
     document.getElementById('modal-game-over')?.classList.remove('open');
+    document.getElementById('modal-alert-popup')?.classList.remove('open');
     document.querySelectorAll('.app-popup-overlay').forEach(el => el.remove());
 
     if (isOnline) {
@@ -3218,7 +4065,7 @@ class App {
       const guest = window.multiplayerManager.guestName || 'Player 2';
       const format = customFormat || window.multiplayerManager.twoPlayerFormat || window.ludoGame?.twoPlayerFormat || 'single';
       const count = customPlayerCount || window.multiplayerManager.playerCount || (window.ludoGame?.players?.length === 2 ? 2 : 4);
-      this.startGameWithMode(type, 'online', host, guest, format, count);
+      this.startGameWithMode(type, 'online', host, guest, format, count, extraOptions);
       this.showToast('🚀 New match started!', 'success');
       return;
     }
@@ -3230,16 +4077,18 @@ class App {
       this.showToast('🎲 Ludo match restarted!', 'success');
     } else if (type === 'tictactoe') {
       if (window.ticTacToeGame) {
-        window.ticTacToeGame.restartRound();
+        window.ticTacToeGame.restartRound(true);
       }
       this.showToast('⭕ Tic-Tac-Toe restarted!', 'success');
     } else if (type === 'chess') {
       if (window.chessGame) {
+        const prevMax = window.chessGame.clocks ? window.chessGame.clocks.max : 600;
+        const timerMins = prevMax > 0 ? Math.round(prevMax / 60) : 0;
         window.chessGame.setup({
           mode: window.chessGame.mode || 'ai',
           difficulty: window.chessGame.difficulty || 'medium',
           playerColor: window.chessGame.playerColor || 'w',
-          timerMinutes: window.chessGame.clocks && window.chessGame.clocks.max > 0 ? window.chessGame.clocks.max / 60 : 10,
+          timerMinutes: timerMins,
           whiteName: window.chessGame.whiteName || 'White',
           blackName: window.chessGame.blackName || 'Black'
         });
@@ -3414,7 +4263,8 @@ class App {
       backdropVideo.currentTime = 0;
       backdropVideo.muted = true;
     }
-    video.muted = false;
+    // Start muted to satisfy browser autoplay policy cleanly without console warnings
+    video.muted = true;
     updateSoundUI();
 
     const startBackdrop = () => {
@@ -3459,11 +4309,18 @@ class App {
     this.playAppIntroLoader(onComplete);
   }
 
-  startGameWithMode(type, mode, customHostName, customGuestName, customTwoPlayerFormat, customPlayerCount) {
+  startGameWithMode(type, mode, customHostName, customGuestName, customTwoPlayerFormat, customPlayerCount, extraOptions = {}) {
     const isOnline = (mode === 'online');
     const targetType = type || this.pendingGameType || window.multiplayerManager?.gameType || 'ludo';
+    this.hidePostGameDock();
+
+    if (!isOnline && window.multiplayerManager && window.multiplayerManager.roomCode) {
+      window.multiplayerManager.leaveRoom(false);
+      ['ludo', 'ttt', 'chess'].forEach(g => this.updateActiveRoomHeader(g, null));
+    }
 
     if (isOnline && window.multiplayerManager) {
+      window.multiplayerManager.gameType = targetType;
       window.multiplayerManager.connected = true;
       window.multiplayerManager.isMatchStarted = true;
       if (customTwoPlayerFormat) {
@@ -3508,7 +4365,12 @@ class App {
 
       const difficulty = document.getElementById('ludo-difficulty')?.value || 'medium';
 
-      if (isOnline && window.multiplayerManager) {
+      if (!isOnline && window.multiplayerManager && window.multiplayerManager.roomCode) {
+      window.multiplayerManager.leaveRoom(false);
+      ['ludo', 'ttt', 'chess'].forEach(g => this.updateActiveRoomHeader(g, null));
+    }
+
+    if (isOnline && window.multiplayerManager) {
         window.multiplayerManager.twoPlayerFormat = twoPlayerFormat;
       }
 
@@ -3594,7 +4456,8 @@ class App {
         difficulty,
         humanSymbol: isOnline ? (window.multiplayerManager.isHost ? 'X' : 'O') : symbol,
         playerXName: playerX,
-        playerOName: playerO
+        playerOName: playerO,
+        preserveScores: Boolean(extraOptions && extraOptions.preserveScores)
       });
     } else if (targetType === 'chess') {
       const difficulty = document.getElementById('chess-difficulty')?.value || 'medium';
@@ -3617,6 +4480,8 @@ class App {
         blackName: blackPlayer
       });
     }
+
+    this.updateInGameFriendRequestButtons();
   }
 
   // Game Over Modal
@@ -3655,50 +4520,56 @@ class App {
     const playAgainBtn = document.getElementById('btn-game-over-again');
     const restartBtn = document.getElementById('btn-game-over-restart');
     const homeBtn = document.getElementById('btn-game-over-home');
+    const isOnlineModal = this.isGameInOnlineMode(effectiveGameType);
 
-    playAgainBtn.onclick = () => {
-      modal.classList.remove('open');
-      const isOnline = Boolean(window.multiplayerManager && window.multiplayerManager.isConnected);
-      if (isOnline) {
-        window.soundEngine?.playClick();
-        this.hasPendingRematchRequest = true;
-        const myName = window.multiplayerManager.isHost ? window.multiplayerManager.hostName : window.multiplayerManager.guestName;
-        const oppName = window.multiplayerManager.isHost ? window.multiplayerManager.guestName : window.multiplayerManager.hostName;
-        const gType = gameType || this.pendingGameType || this.currentScreen || 'ludo';
+    if (playAgainBtn) {
+      const labelSpan = playAgainBtn.querySelector('span');
+      if (labelSpan) labelSpan.textContent = isOnlineModal ? 'Rematch' : 'Play Again';
+      playAgainBtn.onclick = () => {
+        modal.classList.remove('open');
+        const isOnline = this.isGameInOnlineMode(effectiveGameType);
+        if (isOnline) {
+          window.soundEngine?.playClick();
+          this.requestRematch(effectiveGameType);
+          return;
+        }
+        window.soundEngine?.playClick?.();
+        this.hidePostGameDock();
+        if (onPlayAgain) {
+          onPlayAgain();
+        } else {
+          this.restartCurrentGame(effectiveGameType);
+        }
+      };
+    }
 
-        // Broadcast REMATCH_REQUEST to the other player
-        window.multiplayerManager.sendAction('REMATCH_REQUEST', {
-          senderName: myName,
-          gameType: gType,
-          timestamp: Date.now()
-        });
+    if (restartBtn) {
+      restartBtn.onclick = () => {
+        modal.classList.remove('open');
+        this.hidePostGameDock();
+        window.soundEngine?.playClick?.();
+        if (onRestart) {
+          onRestart();
+        } else {
+          this.openGameSetup(effectiveGameType);
+        }
+      };
+    }
 
-        this.showToast(`⏳ Re-Match requested! Waiting for ${oppName || 'friend'} to accept...`, 'info', '⚔️');
-        return;
-      }
-      if (onPlayAgain) {
-        onPlayAgain();
-      } else {
-        this.restartCurrentGame(gameType);
-      }
-    };
+    if (homeBtn) {
+      homeBtn.onclick = () => {
+        modal.classList.remove('open');
+        this.hidePostGameDock();
+        // [PlaySphere Enhancement]: Back to home from Game Over cleanly resets state & auto-refreshes
+        this.returnToHome(true);
+      };
+    }
 
-    restartBtn.onclick = () => {
-      modal.classList.remove('open');
-      if (onRestart) {
-        onRestart();
-      } else {
-        this.restartCurrentGame(gameType);
-      }
-    };
-
-    homeBtn.onclick = () => {
-      modal.classList.remove('open');
-      // [PlaySphere Enhancement]: Back to home from Game Over cleanly resets state & auto-refreshes
-      this.returnToHome(true);
-    };
-
-    modal.classList.add('open');
+    this.showPostGameDock(effectiveGameType);
+    // Do not open Game Over on top of an active incoming Rematch request prompt
+    if (!this._incomingRematchPromptActive) {
+      modal.classList.add('open');
+    }
   }
 
   // Profile Fill & Check Methods
@@ -4760,6 +5631,17 @@ function bindInGameControls() {
   });
 
   const restartTttHandler = () => {
+    if (window.ticTacToeGame?.mode === 'online' && window.multiplayerManager && window.multiplayerManager.isConnected) {
+      window.app.showConfirm(
+        'Send a re-match / restart request to your friend?',
+        'Restart Online Tic-Tac-Toe? ⭕',
+        () => {
+          window.app.requestRematch('tictactoe');
+        },
+        { type: 'warning', icon: '🔄', confirmText: 'Yes, Request Restart 🚀', cancelText: 'No, Keep Playing' }
+      );
+      return;
+    }
     const hasMoves = window.ticTacToeGame?.board && window.ticTacToeGame.board.some(c => c !== null);
     if (hasMoves && window.ticTacToeGame?.gameActive) {
       window.app.showConfirm(

@@ -1,7 +1,6 @@
 /**
  * Tic-Tac-Toe Game Engine with Real-Time Room Code & Share Link Support
  */
- 
 class TicTacToeGame {
   constructor() {
     this.board = Array(9).fill(null);
@@ -28,6 +27,9 @@ class TicTacToeGame {
     this.humanPlayer = options.humanSymbol || 'X';
     this.playerXName = options.playerXName || (this.mode === 'ai' ? (this.humanPlayer === 'X' ? 'You' : 'AI Bot') : 'Player X');
     this.playerOName = options.playerOName || (this.mode === 'ai' ? (this.humanPlayer === 'O' ? 'You' : 'AI Bot') : 'Player O');
+    if (!options.preserveScores) {
+      this.scores = { X: 0, O: 0, draw: 0 };
+    }
     
     if (this.mode === 'online' && window.multiplayerManager) {
       window.multiplayerManager.onActionReceived = (action, payload) => {
@@ -46,6 +48,11 @@ class TicTacToeGame {
   }
 
   restartRound(isRemote = false) {
+    if (this.aiMoveTimeout) {
+      clearTimeout(this.aiMoveTimeout);
+      this.aiMoveTimeout = null;
+    }
+    this.matchGeneration = (this.matchGeneration || 0) + 1;
     this.board = Array(9).fill(null);
     this.currentPlayer = 'X';
     this.gameActive = true;
@@ -57,7 +64,7 @@ class TicTacToeGame {
     }
 
     if (this.mode === 'ai' && this.currentPlayer !== this.humanPlayer) {
-      setTimeout(() => this.makeAIMove(), 500);
+      this.aiMoveTimeout = setTimeout(() => this.makeAIMove(), 500);
     }
   }
 
@@ -95,7 +102,8 @@ class TicTacToeGame {
     }
 
     if (this.gameActive && this.mode === 'ai' && this.currentPlayer !== this.humanPlayer) {
-      setTimeout(() => this.makeAIMove(), 450);
+      if (this.aiMoveTimeout) clearTimeout(this.aiMoveTimeout);
+      this.aiMoveTimeout = setTimeout(() => this.makeAIMove(), 450);
     }
   }
 
@@ -261,7 +269,9 @@ class TicTacToeGame {
 
     window.gameStorage.recordMatch('tictactoe', matchResult, this.mode === 'online' ? 'Online Duel' : `vs AI (${this.difficulty})`);
 
+    const tttGen = this.matchGeneration;
     setTimeout(() => {
+      if (tttGen !== this.matchGeneration) return;
       if (window.app) {
         window.app.showGameOverModal({
           title,

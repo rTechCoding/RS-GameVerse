@@ -2,7 +2,6 @@
  * Web Audio API Sound System
  * Synthesizes sound effects and background ambient music with zero external audio assets.
  */
- 
 class SoundEngine {
   constructor() {
     this.ctx = null;
@@ -10,9 +9,31 @@ class SoundEngine {
     this.musicEnabled = false;
     this.musicInterval = null;
     this.musicStep = 0;
+    this.hasUserGesture = false;
+    this._bindUserGestureUnlock();
+  }
+
+  _bindUserGestureUnlock() {
+    if (typeof window === 'undefined') return;
+    const unlock = () => {
+      this.hasUserGesture = true;
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      ['pointerdown', 'keydown', 'touchstart', 'click'].forEach(ev => {
+        window.removeEventListener(ev, unlock, true);
+      });
+    };
+    ['pointerdown', 'keydown', 'touchstart', 'click'].forEach(ev => {
+      window.addEventListener(ev, unlock, { capture: true, passive: true });
+    });
   }
 
   init() {
+    const activeByBrowser = typeof navigator !== 'undefined' && navigator.userActivation && navigator.userActivation.hasBeenActive;
+    if (!this.hasUserGesture && !activeByBrowser) {
+      return;
+    }
     if (!this.ctx) {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       if (AudioContext) {
@@ -20,7 +41,7 @@ class SoundEngine {
       }
     }
     if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume();
+      this.ctx.resume().catch(() => {});
     }
   }
 
@@ -61,7 +82,7 @@ class SoundEngine {
     this.init();
     if (!this.ctx) return;
     try {
-      // Realistic acoustic dice rattle: rapid tumbling clicks with randomized intervals & frequencies 
+      // Realistic acoustic dice rattle: rapid tumbling clicks with randomized intervals & frequencies
       for (let i = 0; i < 8; i++) {
         setTimeout(() => {
           if (!this.ctx) return;

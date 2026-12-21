@@ -1,6 +1,7 @@
 /**
  * Complete Chess Game Engine with Tournament UI & Real-Time Multiplayer Room Sync
  */
+
 const PIECE_SVGS = {
   P: `<svg viewBox="0 0 45 45"><path d="m 22.5,9 c -2.21,0 -4,1.79 -4,4 0,0.89 0.29,1.71 0.78,2.38 C 17.33,16.5 16,18.59 16,21 c 0,2.03 0.94,3.84 2.41,5.03 C 15.41,27.09 11,31.58 11,39.5 l 23,0 c 0,-7.92 -4.41,-12.41 -7.41,-13.47 1.47,-1.19 2.41,-3 2.41,-5.03 0,-2.41 -1.33,-4.5 -3.28,-5.62 c 0.49,-0.67 0.78,-1.49 0.78,-2.38 0,-2.21 -1.79,-4 -4,-4 z" fill="#ffffff" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/></svg>`,
   N: `<svg viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m 22,10 c 10.5,1 16.5,8 16,29 L 15,39 C 15,28 9,28 9,15 c 0,-3.5 3,-5.5 5.5,-5.5 3.5,0 5.5,2.5 5.5,5.5" fill="#ffffff"/><path d="M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10" fill="#ffffff"/><circle cx="9.5" cy="25.5" r="0.8" fill="#1e293b"/><path d="M 15 15.5 A 0.5 1.5 0 1 1 14 15.5 A 0.5 1.5 0 1 1 15 15.5 Z" transform="matrix(0.866,0.5,-0.5,0.866,9.693,-5.173)" fill="#1e293b"/></g></svg>`,
@@ -126,12 +127,19 @@ class TournamentChessGame {
   }
 
   setup(options = {}) {
+    if (this.aiMoveTimeout) {
+      clearTimeout(this.aiMoveTimeout);
+      this.aiMoveTimeout = null;
+    }
+    this.matchGeneration = (this.matchGeneration || 0) + 1;
     this.mode = options.mode || 'ai';
     this.difficulty = options.difficulty || 'medium';
     this.playerColor = options.playerColor || 'w';
     this.whiteName = options.whiteName || (options.playerColor === 'w' ? 'White' : (this.mode === 'ai' ? 'Stockfish AI' : 'White'));
     this.blackName = options.blackName || (options.playerColor === 'b' ? 'Black' : (this.mode === 'ai' ? 'Stockfish AI' : 'Black'));
-    const timerMinutes = parseInt(options.timerMinutes || 10, 10);
+    const timerMinutes = (options.timerMinutes !== undefined && options.timerMinutes !== null)
+      ? parseInt(options.timerMinutes, 10)
+      : 10;
     this.clocks.max = timerMinutes > 0 ? timerMinutes * 60 : 0;
     this.clocks.w = this.clocks.max;
     this.clocks.b = this.clocks.max;
@@ -166,7 +174,7 @@ class TournamentChessGame {
     this.render();
 
     if (this.mode === 'ai' && this.turn !== this.playerColor) {
-      setTimeout(() => this.makeAIMove(), 600);
+      this.aiMoveTimeout = setTimeout(() => this.makeAIMove(), 600);
     }
   }
 
@@ -237,8 +245,14 @@ class TournamentChessGame {
         title: 'Time Expired!',
         message: `${timedOutColor === 'w' ? 'White' : 'Black'} ran out of time. ${winner} claims the win!`,
         gameType: 'chess',
-        onPlayAgain: () => this.setup({ mode: this.mode, difficulty: this.difficulty, playerColor: this.playerColor, timerMinutes: this.clocks.max / 60 }),
-        onRestart: () => this.setup({ mode: this.mode, difficulty: this.difficulty, playerColor: this.playerColor, timerMinutes: this.clocks.max / 60 })
+        onPlayAgain: () => {
+          if (window.app) window.app.restartCurrentGame('chess');
+          else this.setup({ mode: this.mode, difficulty: this.difficulty, playerColor: this.playerColor, timerMinutes: this.clocks.max / 60, whiteName: this.whiteName, blackName: this.blackName });
+        },
+        onRestart: () => {
+          if (window.app) window.app.openGameSetup('chess');
+          else this.setup({ mode: this.mode, difficulty: this.difficulty, playerColor: this.playerColor, timerMinutes: this.clocks.max / 60, whiteName: this.whiteName, blackName: this.blackName });
+        }
       });
     }
   }
@@ -396,7 +410,9 @@ class TournamentChessGame {
         }
 
         window.gameStorage.recordMatch('chess', isUserWinner ? 'win' : 'loss', `Checkmate`);
+        const chessGen1 = this.matchGeneration;
         setTimeout(() => {
+          if (chessGen1 !== this.matchGeneration) return;
           if (window.app) {
             window.app.showGameOverModal({
               title: `👑 Checkmate! ${winner} Wins!`,
@@ -406,7 +422,7 @@ class TournamentChessGame {
                 if (window.app) window.app.restartCurrentGame('chess');
               },
               onRestart: () => {
-                if (window.app) window.app.restartCurrentGame('chess');
+                if (window.app) window.app.openGameSetup('chess');
               }
             });
           }
@@ -414,7 +430,9 @@ class TournamentChessGame {
       } else {
         window.soundEngine.playLoss();
         window.gameStorage.recordMatch('chess', 'draw', 'Stalemate');
+        const chessGen2 = this.matchGeneration;
         setTimeout(() => {
+          if (chessGen2 !== this.matchGeneration) return;
           if (window.app) {
             window.app.showGameOverModal({
               title: `Draw by Stalemate!`,
@@ -424,7 +442,7 @@ class TournamentChessGame {
                 if (window.app) window.app.restartCurrentGame('chess');
               },
               onRestart: () => {
-                if (window.app) window.app.restartCurrentGame('chess');
+                if (window.app) window.app.openGameSetup('chess');
               }
             });
           }
@@ -435,7 +453,8 @@ class TournamentChessGame {
     this.render();
 
     if (this.gameActive && this.mode === 'ai' && this.turn !== this.playerColor) {
-      setTimeout(() => this.makeAIMove(), 500);
+      if (this.aiMoveTimeout) clearTimeout(this.aiMoveTimeout);
+      this.aiMoveTimeout = setTimeout(() => this.makeAIMove(), 500);
     }
   }
 
@@ -493,8 +512,14 @@ class TournamentChessGame {
         title: didIWin ? '🏆 Opponent Resigned!' : '🏳️ Game Resigned',
         message: `${resignerColor === 'w' ? 'White' : 'Black'} surrendered. ${winner} claims victory.`,
         gameType: 'chess',
-        onPlayAgain: () => this.setup({ mode: this.mode, difficulty: this.difficulty, playerColor: this.playerColor, timerMinutes: this.clocks.max / 60, whiteName: this.whiteName, blackName: this.blackName }),
-        onRestart: () => this.setup({ mode: this.mode, difficulty: this.difficulty, playerColor: this.playerColor, timerMinutes: this.clocks.max / 60, whiteName: this.whiteName, blackName: this.blackName })
+        onPlayAgain: () => {
+          if (window.app) window.app.restartCurrentGame('chess');
+          else this.setup({ mode: this.mode, difficulty: this.difficulty, playerColor: this.playerColor, timerMinutes: this.clocks.max / 60, whiteName: this.whiteName, blackName: this.blackName });
+        },
+        onRestart: () => {
+          if (window.app) window.app.openGameSetup('chess');
+          else this.setup({ mode: this.mode, difficulty: this.difficulty, playerColor: this.playerColor, timerMinutes: this.clocks.max / 60, whiteName: this.whiteName, blackName: this.blackName });
+        }
       });
     }
   }

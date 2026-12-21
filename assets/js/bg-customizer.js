@@ -6,7 +6,7 @@
  * 2. All Cards (Profile, Games & Matches)
  * 3. Top Nav & Footer (Header & Bottom Bar Gradient)
  * Fully responsive with seamless Light Mode and Dark Mode support.
- */ 
+ */
 
 (function () {
   'use strict';
@@ -275,10 +275,10 @@
 
       this.lightSettings = {
         preset: 'bubbles',
-        applyToHome: true,
-        applyToCards: true,
-        applyToModals: true,
-        applyToNav: true,
+        applyToHome: false,
+        applyToCards: false,
+        applyToModals: false,
+        applyToNav: false,
         animMode: 'bubbles',
         customGradStart: null,
         customGradEnd: null
@@ -1218,7 +1218,11 @@
           ? `linear-gradient(135deg, ${this.customGradStart}f2 0%, ${this.customGradEnd}f7 100%)`
           : (p.navBg || p.cardBg);
 
+        const solidSurfaceMatch = String(navBg || '').match(/#[0-9a-fA-F]{3,8}|rgba?\([^)]+\)/);
+        const navSurface = this.customGradStart || (solidSurfaceMatch ? solidSurfaceMatch[0] : '#141c30');
+
         document.documentElement.style.setProperty('--custom-nav-bg-gradient', navBg);
+        document.documentElement.style.setProperty('--custom-nav-surface', navSurface);
         document.documentElement.style.setProperty('--custom-nav-border-color', p.cardBorder);
         document.documentElement.style.setProperty('--custom-nav-glow', p.cardGlow);
 
@@ -1230,6 +1234,7 @@
           el.classList.remove('custom-nav-styled');
         });
         document.documentElement.style.removeProperty('--custom-nav-bg-gradient');
+        document.documentElement.style.removeProperty('--custom-nav-surface');
         document.documentElement.style.removeProperty('--custom-nav-border-color');
         document.documentElement.style.removeProperty('--custom-nav-glow');
       }

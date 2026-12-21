@@ -8,7 +8,7 @@
  * - Complete International Rules: Roll 6 to exit, extra turns on 6/capture/goal, star safe zones, team mode
  * - Computer AI (Easy/Medium/Hard) with aggressive capture prioritization
  * - Real-time Share Link & Game Code Multiplayer Synchronization with Custom Player Names
- */ 
+ */
 
 const LUDO_OFFSETS = {
   red: 0,
@@ -90,6 +90,7 @@ class RealLudoGame {
     this.canRoll = true;
     this.hasRolled = false;
     this.consecutiveSixes = 0;
+    this.rollsWithoutSix = {};
     this.isRolling = false;
     this.gameActive = false;
     this.isTeamMode = false;
@@ -119,6 +120,11 @@ class RealLudoGame {
       clearTimeout(this._remoteRollTimer);
       this._remoteRollTimer = null;
     }
+    if (this.aiTimeout) {
+      clearTimeout(this.aiTimeout);
+      this.aiTimeout = null;
+    }
+    this.matchGeneration = (this.matchGeneration || 0) + 1;
     this.pendingPassTurnIndex = null;
     this.isMovingPawn = false;
     this.isTeamMode = options.mode === 'team';
@@ -181,6 +187,7 @@ class RealLudoGame {
     this.canRoll = true;
     this.hasRolled = false;
     this.consecutiveSixes = 0;
+    this.rollsWithoutSix = {};
     this.isRolling = false;
     this.gameActive = true;
     this.winners = [];
@@ -285,6 +292,61 @@ class RealLudoGame {
     return this.isPlayerLocal(this.getCurrentPlayer());
   }
 
+  randomUnitFloat() {
+    try {
+      if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+        const arr = new Uint32Array(1);
+        crypto.getRandomValues(arr);
+        return arr[0] / 4294967296;
+      }
+    } catch (e) {}
+    return Math.random();
+  }
+
+  getSmartDiceValue() {
+    const curr = this.getCurrentPlayer();
+    const color = curr ? curr.color : null;
+    if (!color || !this.tokens[color]) {
+      return Math.floor(this.randomUnitFloat() * 6) + 1;
+    }
+
+    if (!this.rollsWithoutSix) this.rollsWithoutSix = {};
+    const playerTokens = this.tokens[color];
+    const inYard = playerTokens.filter(t => t.step === -1).length;
+    const activeOnTrack = playerTokens.some(t => t.step >= 0 && t.step < 56);
+    const canUseSix = playerTokens.some(t => t.step === -1 || (t.step >= 0 && t.step + 6 <= 56));
+    const misses = this.rollsWithoutSix[color] || 0;
+
+    // Never force a 3rd consecutive 6 forfeit
+    if (this.consecutiveSixes >= 2 || !canUseSix) {
+      return Math.floor(this.randomUnitFloat() * 6) + 1;
+    }
+
+    // Real-game Ludo fair pity system:
+    // 1. All tokens stuck in yard -> quick boost & guaranteed 6 by 4th roll
+    if (!activeOnTrack && inYard > 0) {
+      let sixChance = 0.28;
+      if (misses === 2) sixChance = 0.50;
+      else if (misses >= 3) sixChance = 1.0;
+
+      if (this.randomUnitFloat() < sixChance) {
+        return 6;
+      }
+      return Math.floor(this.randomUnitFloat() * 5) + 1;
+    }
+
+    // 2. Tokens already on track -> natural ~18-22% base odds, escalating pity by roll 6-8
+    let sixChance = inYard > 0 ? 0.20 : 0.1667;
+    if (misses >= 4 && misses < 6) sixChance = 0.35;
+    else if (misses === 6) sixChance = 0.55;
+    else if (misses >= 7) sixChance = 1.0;
+
+    if (this.randomUnitFloat() < sixChance) {
+      return 6;
+    }
+    return Math.floor(this.randomUnitFloat() * 5) + 1;
+  }
+
   rollDice(isRemoteAction = false, remoteValue = null) {
     if (!this.gameActive) return;
     if (this.isMovingPawn) return;
@@ -313,11 +375,13 @@ class RealLudoGame {
       diceCube.classList.add('rolling');
     }
 
+    const rollGen = this.matchGeneration;
     setTimeout(() => {
+      if (!this.gameActive || rollGen !== this.matchGeneration) return;
       if (isRemoteAction && remoteValue !== null) {
         this.diceValue = remoteValue;
       } else if (!isRemoteAction) {
-        this.diceValue = Math.floor(Math.random() * 6) + 1;
+        this.diceValue = this.getSmartDiceValue();
       }
       this.isRolling = false;
       this.hasRolled = true;
@@ -325,6 +389,16 @@ class RealLudoGame {
       if (diceCube) {
         diceCube.classList.remove('rolling');
         this.updateDiceFace(this.diceValue);
+      }
+
+      const rollingPlayer = this.getCurrentPlayer();
+      if (rollingPlayer && rollingPlayer.color) {
+        if (!this.rollsWithoutSix) this.rollsWithoutSix = {};
+        if (this.diceValue === 6) {
+          this.rollsWithoutSix[rollingPlayer.color] = 0;
+        } else {
+          this.rollsWithoutSix[rollingPlayer.color] = (this.rollsWithoutSix[rollingPlayer.color] || 0) + 1;
+        }
       }
 
       if (this.diceValue === 6) {
@@ -381,7 +455,11 @@ class RealLudoGame {
           }
         }
 
-        setTimeout(() => this.passTurn(), 950);
+        const forfeitGen = this.matchGeneration;
+        setTimeout(() => {
+          if (!this.gameActive || forfeitGen !== this.matchGeneration) return;
+          this.passTurn();
+        }, 950);
         return;
       }
 
@@ -395,6 +473,8 @@ class RealLudoGame {
   }
 
   evaluateTurnMoves() {
+    if (!this.gameActive) return;
+    const evalGen = this.matchGeneration;
     const player = this.getCurrentPlayer();
     const legalTokens = this.getLegalMoves(player.color, this.diceValue);
 
@@ -404,6 +484,7 @@ class RealLudoGame {
       if (this.isOnlineRoom && window.multiplayerManager) {
         if (this.isCurrentPlayerLocal()) {
           setTimeout(() => {
+            if (!this.gameActive || evalGen !== this.matchGeneration) return;
             this.passTurn();
             window.multiplayerManager.sendAction('LUDO_PASS_TURN', {
               nextTurnIndex: this.currentTurnIndex
@@ -413,17 +494,24 @@ class RealLudoGame {
         // Remote device waits for authoritative LUDO_PASS_TURN action from active player
         return;
       }
-      setTimeout(() => this.passTurn(), 750);
+      setTimeout(() => {
+        if (!this.gameActive || evalGen !== this.matchGeneration) return;
+        this.passTurn();
+      }, 750);
       return;
     }
 
     if (player.isAI) {
-      setTimeout(() => this.makeAIMove(legalTokens), 600);
+      if (this.aiTimeout) clearTimeout(this.aiTimeout);
+      this.aiTimeout = setTimeout(() => {
+        if (!this.gameActive || evalGen !== this.matchGeneration) return;
+        this.makeAIMove(legalTokens);
+      }, 580);
     } else if (this.isCurrentPlayerLocal()) {
       // 1) Auto move if only 1 single goti can legally move anywhere!
       if (legalTokens.length === 1) {
         setTimeout(() => {
-          if (this.gameActive && this.hasRolled && this.isCurrentPlayerLocal()) {
+          if (this.gameActive && evalGen === this.matchGeneration && this.hasRolled && this.isCurrentPlayerLocal()) {
             this.moveToken(player.color, legalTokens[0].id);
           }
         }, 400);
@@ -432,7 +520,7 @@ class RealLudoGame {
       // All yard tokens are identical, so auto-release the first yard token!
       else if (legalTokens.every(tok => tok.step === -1)) {
         setTimeout(() => {
-          if (this.gameActive && this.hasRolled && this.isCurrentPlayerLocal()) {
+          if (this.gameActive && evalGen === this.matchGeneration && this.hasRolled && this.isCurrentPlayerLocal()) {
             this.moveToken(player.color, legalTokens[0].id);
           }
         }, 400);
@@ -721,6 +809,7 @@ class RealLudoGame {
       const isSafe = LUDO_SAFE_CELLS.includes(globalPos);
 
       if (!isSafe) {
+        const capturedTargets = [];
         for (let oppColor of Object.keys(this.tokens)) {
           if (oppColor === color) continue;
           const oppPlayer = this.players.find(p => p.color === oppColor);
@@ -728,48 +817,67 @@ class RealLudoGame {
           if (!this.canCapture(currPlayer, oppPlayer)) continue;
 
           for (let oppTok of this.tokens[oppColor]) {
-            // If opponent is also on outer track
             if (oppTok.step >= 0 && oppTok.step <= 50) {
               const oppGlobal = (LUDO_OFFSETS[oppColor] + oppTok.step) % 52;
-              // Opponent on any of the 8 safe squares (starts or stars) CANNOT be killed!
-              if (LUDO_SAFE_CELLS.includes(oppGlobal) || isSafe) continue;
+              if (LUDO_SAFE_CELLS.includes(oppGlobal)) continue;
 
               if (oppGlobal === globalPos) {
-                // KILLED!
-                const startStep = oppTok.step;
-                earnedExtraTurn = true;
-                this.isMovingPawn = true;
-
-                if (window.app) {
-                  window.app.showToast(`⚔️ ${currPlayer.name} KILLED ${oppPlayer.name}'s goti! Returning home...`, 'warning', '⚔️');
-                }
-
-                // Broadcast kill to multiplayer only from the player making the active move!
-                if (!isRemoteAction && this.isOnlineRoom && window.multiplayerManager) {
-                  window.multiplayerManager.sendAction('LUDO_TOKEN_KILLED', {
-                    killedColor: oppColor,
-                    killedTokenId: oppTok.id,
-                    fromStep: startStep
-                  });
-                }
-
-                // Smoothly animate opponent goti returning step-by-step backwards to base
-                this.animateCapturedTokenReturn(oppColor, oppTok, startStep, () => {
-                  this.isMovingPawn = false;
-                  // Extra roll for the killer!
-                  this.canRoll = true;
-                  this.hasRolled = false;
-                  this.render();
-                  if (this.getCurrentPlayer().isAI) {
-                    if (!this.isOnlineRoom || (window.multiplayerManager && window.multiplayerManager.isHost)) {
-                      this.aiTimeout = setTimeout(() => this.executeAITurn(), 700);
-                    }
-                  }
-                });
-                return; // Let reverse return animation handle turn resolution
+                capturedTargets.push({ oppColor, oppPlayer, oppTok, startStep: oppTok.step });
               }
             }
           }
+        }
+
+        if (capturedTargets.length > 0) {
+          earnedExtraTurn = true;
+          this.isMovingPawn = true;
+          const primary = capturedTargets[0];
+
+          // Reset any additional simultaneous stacked enemies immediately so none remain on cell
+          for (let i = 1; i < capturedTargets.length; i++) {
+            const extra = capturedTargets[i];
+            extra.oppTok.step = -1;
+            extra.oppTok._isReturning = false;
+            if (!isRemoteAction && this.isOnlineRoom && window.multiplayerManager) {
+              window.multiplayerManager.sendAction('LUDO_TOKEN_KILLED', {
+                killedColor: extra.oppColor,
+                killedTokenId: extra.oppTok.id,
+                fromStep: extra.startStep
+              });
+            }
+          }
+
+          if (window.app) {
+            window.app.showToast(`⚔️ ${currPlayer.name} KILLED ${primary.oppPlayer.name}'s goti! Returning home...`, 'warning', '⚔️');
+          }
+
+          if (!isRemoteAction && this.isOnlineRoom && window.multiplayerManager) {
+            window.multiplayerManager.sendAction('LUDO_TOKEN_KILLED', {
+              killedColor: primary.oppColor,
+              killedTokenId: primary.oppTok.id,
+              fromStep: primary.startStep
+            });
+          }
+
+          const killGen = this.matchGeneration;
+          this.animateCapturedTokenReturn(primary.oppColor, primary.oppTok, primary.startStep, () => {
+            if (!this.gameActive || killGen !== this.matchGeneration) return;
+            this.isMovingPawn = false;
+            if (!isRemoteAction) {
+              this.canRoll = true;
+              this.hasRolled = false;
+            }
+            this.render();
+            if (this.getCurrentPlayer()?.isAI) {
+              if (!this.isOnlineRoom || (window.multiplayerManager && window.multiplayerManager.isHost)) {
+                this.aiTimeout = setTimeout(() => {
+                  if (!this.gameActive || killGen !== this.matchGeneration) return;
+                  this.executeAITurn();
+                }, 650);
+              }
+            }
+          });
+          return;
         }
       }
     }
@@ -857,7 +965,9 @@ class RealLudoGame {
     const winTitle = `🏆 ${teamTitle} Victory!`;
     const winDesc = `Legendary teamwork! ${teamNames} successfully guided all 8 tokens Home!`;
 
+    const teamGen = this.matchGeneration;
     setTimeout(() => {
+      if (teamGen !== this.matchGeneration) return;
       if (window.app) {
         window.app.showGameOverModal({
           title: winTitle,
@@ -897,7 +1007,9 @@ class RealLudoGame {
     let winTitle = `🏆 ${winnerPlayer.name} Wins!`;
     let winDesc = 'All 4 tokens conquered the center home diamond!';
 
+    const soloGen = this.matchGeneration;
     setTimeout(() => {
+      if (soloGen !== this.matchGeneration) return;
       if (window.app) {
         window.app.showGameOverModal({
           title: winTitle,
@@ -919,8 +1031,13 @@ class RealLudoGame {
   }
 
   passTurn() {
+    if (this.aiTimeout) {
+      clearTimeout(this.aiTimeout);
+      this.aiTimeout = null;
+    }
     this.consecutiveSixes = 0;
     this.hasRolled = false;
+    this.isRolling = false;
     this.canRoll = true;
 
     // Rule 6: Skip finished players automatically!
@@ -932,9 +1049,13 @@ class RealLudoGame {
 
     this.render();
 
+    const passGen = this.matchGeneration;
     if (this.getCurrentPlayer() && this.getCurrentPlayer().isAI && this.gameActive) {
       if (!this.isOnlineRoom || (window.multiplayerManager && window.multiplayerManager.isHost)) {
-        this.aiTimeout = setTimeout(() => this.executeAITurn(), 700);
+        this.aiTimeout = setTimeout(() => {
+          if (!this.gameActive || passGen !== this.matchGeneration) return;
+          this.executeAITurn();
+        }, 650);
       }
     }
   }
@@ -945,105 +1066,207 @@ class RealLudoGame {
     this.rollDice();
   }
 
-  /* Rule 7: Computer AI Team Logic 🤖 */
+  /* =========================================================================
+   * Advanced Tactical Computer AI Engine
+   * Evaluates: Win/Home finish, Step-weighted captures, Exact geometry threat
+   * lookbehind (1..6), Safe-star protection, Stalking enemies ahead, Smart
+   * yard deployment, and Team Mode synergy.
+   * ========================================================================= */
+  getCellThreatInfo(myColor, myPlayer, globalPos) {
+    if (LUDO_SAFE_CELLS.includes(globalPos)) {
+      return { threatCount: 0, minDist: 99, maxAttackerStep: 0 };
+    }
+    let threatCount = 0;
+    let minDist = 99;
+    let maxAttackerStep = 0;
+
+    for (const oppColor of Object.keys(this.tokens)) {
+      if (oppColor === myColor) continue;
+      const oppPlayer = this.players.find(p => p.color === oppColor);
+      if (this.isTeamMode && oppPlayer && myPlayer && oppPlayer.team === myPlayer.team) continue;
+
+      for (const oppTok of this.tokens[oppColor]) {
+        if (oppTok.step >= 0 && oppTok.step <= 50) {
+          const oppGlobal = (LUDO_OFFSETS[oppColor] + oppTok.step) % 52;
+          const dist = (globalPos - oppGlobal + 52) % 52;
+          // Accurate outer-track reach check: opponent must not enter home stretch before dist
+          if (dist >= 1 && dist <= 6 && (oppTok.step + dist) <= 50) {
+            threatCount++;
+            if (dist < minDist) minDist = dist;
+            if (oppTok.step > maxAttackerStep) maxAttackerStep = oppTok.step;
+          }
+        }
+      }
+    }
+    return { threatCount, minDist, maxAttackerStep };
+  }
+
+  getHuntTargetsAhead(myColor, myPlayer, myStep, myGlobalPos) {
+    if (myStep < 0 || myStep > 50) return { count: 0, bestPreyStep: 0 };
+    let count = 0;
+    let bestPreyStep = 0;
+
+    for (const oppColor of Object.keys(this.tokens)) {
+      if (oppColor === myColor) continue;
+      const oppPlayer = this.players.find(p => p.color === oppColor);
+      if (this.isTeamMode && oppPlayer && myPlayer && oppPlayer.team === myPlayer.team) continue;
+
+      for (const oppTok of this.tokens[oppColor]) {
+        if (oppTok.step >= 0 && oppTok.step <= 50) {
+          const oppGlobal = (LUDO_OFFSETS[oppColor] + oppTok.step) % 52;
+          if (LUDO_SAFE_CELLS.includes(oppGlobal)) continue;
+          const dist = (oppGlobal - myGlobalPos + 52) % 52;
+          if (dist >= 1 && dist <= 6 && (myStep + dist) <= 50) {
+            count++;
+            if (oppTok.step > bestPreyStep) bestPreyStep = oppTok.step;
+          }
+        }
+      }
+    }
+    return { count, bestPreyStep };
+  }
+
+  evaluateBotMoveScore(color, player, tok, diceValue) {
+    let score = 0;
+    const currentStep = tok.step;
+    const targetStep = currentStep === -1 ? 0 : currentStep + diceValue;
+    const myTokens = this.tokens[color] || [];
+    const activeOnTrack = myTokens.filter(t => t.step >= 0 && t.step <= 50).length;
+    const incompleteCount = myTokens.filter(t => t.step < 56).length;
+
+    // 1. Instant Win / Exact Finish into Home Diamond (+1800 / +5000 on game-winning finish)
+    if (targetStep === 56) {
+      return incompleteCount === 1 ? 5000 : 2000;
+    }
+
+    // Current position threat analysis
+    let currThreat = { threatCount: 0, minDist: 99 };
+    let wasOnSafeCell = false;
+    if (currentStep >= 0 && currentStep <= 50) {
+      const currGlobal = (LUDO_OFFSETS[color] + currentStep) % 52;
+      wasOnSafeCell = LUDO_SAFE_CELLS.includes(currGlobal);
+      currThreat = this.getCellThreatInfo(color, player, currGlobal);
+    }
+
+    // 2. Capture opponent tokens on destination cell (+780 + oppStep * 14 + bonus turn)
+    let capturedEnemy = false;
+    let teammateOnTarget = false;
+    if (targetStep >= 0 && targetStep <= 50) {
+      const targetGlobal = (LUDO_OFFSETS[color] + targetStep) % 52;
+      const targetIsSafe = LUDO_SAFE_CELLS.includes(targetGlobal);
+
+      for (const oppColor of Object.keys(this.tokens)) {
+        if (oppColor === color) continue;
+        const oppPlayer = this.players.find(p => p.color === oppColor);
+        const isTeammate = this.isTeamMode && oppPlayer && oppPlayer.team === player.team;
+
+        for (const oppTok of this.tokens[oppColor]) {
+          if (oppTok.step >= 0 && oppTok.step <= 50) {
+            const oppGlobal = (LUDO_OFFSETS[oppColor] + oppTok.step) % 52;
+            if (oppGlobal === targetGlobal && !targetIsSafe) {
+              if (isTeammate) {
+                teammateOnTarget = true;
+              } else {
+                capturedEnemy = true;
+                // Prioritize killing high-progress enemies + value the bonus roll
+                score += 780 + (oppTok.step * 14) + 160;
+                if (oppTok.step >= 28) score += 180;
+              }
+            }
+          }
+        }
+      }
+      if (!capturedEnemy && teammateOnTarget) {
+        score += 40;
+      }
+    }
+
+    // 3. Home Stretch Security vs Outer Track Safety/Danger
+    if (targetStep >= 51 && targetStep < 56) {
+      // Entering private home stretch grants permanent capture immunity!
+      score += 460 + ((targetStep - 50) * 32);
+      if (currentStep <= 50 && currThreat.threatCount > 0) {
+        score += 220 + (currentStep * 5);
+      }
+    } else if (targetStep >= 0 && targetStep <= 50) {
+      const targetGlobal = (LUDO_OFFSETS[color] + targetStep) % 52;
+      const targetIsSafe = LUDO_SAFE_CELLS.includes(targetGlobal);
+      const destThreat = this.getCellThreatInfo(color, player, targetGlobal);
+
+      if (targetIsSafe) {
+        // Landing on Star or Start cell protects our token
+        score += 260;
+        if (currThreat.threatCount > 0) score += 180;
+      } else {
+        // Penalize walking into danger proportional to our token's lost progress & threat count
+        if (destThreat.threatCount > 0) {
+          const proximityFactor = destThreat.minDist <= 5 ? 1.05 : 0.9;
+          const dangerCost = (240 + (targetStep * 8)) * destThreat.threatCount * proximityFactor;
+          score -= dangerCost;
+          if (wasOnSafeCell && !capturedEnemy) {
+            score -= 170; // Avoid leaving a safe star right in front of an enemy!
+          }
+        } else {
+          // Safe unthreatened advance; bonus if escaping prior danger
+          if (currThreat.threatCount > 0) {
+            score += 260 + (currentStep * 6);
+          }
+          // Bonus for stalking right behind an exposed enemy (1..6 steps ahead)
+          const hunt = this.getHuntTargetsAhead(color, player, targetStep, targetGlobal);
+          if (hunt.count > 0) {
+            score += 85 + (hunt.bestPreyStep * 2.5);
+          }
+        }
+      }
+
+      // Friendly double-up awareness: slight spacing preference on unsafe squares if not fleeing
+      const sameColorAtTarget = myTokens.some(t => t.id !== tok.id && t.step === targetStep);
+      if (sameColorAtTarget && !targetIsSafe && destThreat.threatCount > 0) {
+        score -= 90;
+      }
+    }
+
+    // 4. Smart Yard Release on 6
+    if (currentStep === -1 && diceValue === 6) {
+      if (activeOnTrack === 0) {
+        score += 960;
+      } else if (activeOnTrack === 1) {
+        score += 480;
+      } else if (activeOnTrack === 2) {
+        score += 210;
+      } else {
+        score += 110;
+      }
+      const startHunt = this.getHuntTargetsAhead(color, player, 0, LUDO_OFFSETS[color]);
+      if (startHunt.count > 0) {
+        score += 120;
+      }
+    }
+
+    // 5. General progress & lead-pawn advancement
+    if (currentStep >= 0) {
+      score += targetStep * 3.5;
+    }
+
+    // Gentle variation only when Easy difficulty is explicitly selected
+    if (this.difficulty === 'easy') {
+      score += (this.randomUnitFloat() - 0.5) * 260;
+    }
+
+    return score;
+  }
+
+  /* Rule 7: Computer AI Team & Strategic Logic 🤖 */
   makeAIMove(legalTokens) {
-    if (!this.gameActive || legalTokens.length === 0) return;
+    if (!this.gameActive || !Array.isArray(legalTokens) || legalTokens.length === 0) return;
     if (this.isOnlineRoom && window.multiplayerManager && !window.multiplayerManager.isHost) return;
     const player = this.getCurrentPlayer();
     const color = player.color;
 
-    const scoredMoves = legalTokens.map(tok => {
-      let score = 0;
-      const currentStep = tok.step;
-      const targetStep = currentStep === -1 ? 0 : currentStep + this.diceValue;
-
-      // 1️⃣ Finish token if possible (+1000)
-      if (targetStep === 56) {
-        score += 1000;
-      }
-
-      // 2️⃣ Capture an enemy (+600, NEVER teammate!)
-      if (targetStep >= 0 && targetStep <= 50) {
-        const targetGlobal = (LUDO_OFFSETS[color] + targetStep) % 52;
-        if (!LUDO_SAFE_CELLS.includes(targetGlobal)) {
-          let hasEnemy = false;
-          let hasTeammate = false;
-
-          for (const oppColor of Object.keys(this.tokens)) {
-            if (oppColor === color) continue;
-            const oppPlayer = this.players.find(p => p.color === oppColor);
-            const isTeammate = this.isTeamMode && oppPlayer && oppPlayer.team === player.team;
-
-            for (const oppTok of this.tokens[oppColor]) {
-              if (oppTok.step >= 0 && oppTok.step <= 50) {
-                const oppGlobal = (LUDO_OFFSETS[oppColor] + oppTok.step) % 52;
-                if (oppGlobal === targetGlobal && !LUDO_SAFE_CELLS.includes(oppGlobal)) {
-                  if (isTeammate) {
-                    hasTeammate = true;
-                  } else {
-                    hasEnemy = true;
-                  }
-                }
-              }
-            }
-          }
-
-          if (hasEnemy) {
-            score += 600;
-          } else if (hasTeammate) {
-            score += 40; // Friendly companion / safe team sharing
-          }
-        }
-      }
-
-      // 3️⃣ Reaching safe spot or Home stretch
-      if (targetStep > 50) {
-        score += 250;
-      } else if (targetStep >= 0) {
-        const targetGlobal = (LUDO_OFFSETS[color] + targetStep) % 52;
-        if (LUDO_SAFE_CELLS.includes(targetGlobal)) {
-          score += 180;
-        }
-      }
-
-      // 4️⃣ Avoid enemy danger / escape danger
-      if (currentStep >= 0 && currentStep <= 50) {
-        const currGlobal = (LUDO_OFFSETS[color] + currentStep) % 52;
-        if (!LUDO_SAFE_CELLS.includes(currGlobal)) {
-          let inDanger = false;
-          for (const oppColor of Object.keys(this.tokens)) {
-            if (oppColor === color) continue;
-            const oppPlayer = this.players.find(p => p.color === oppColor);
-            if (this.isTeamMode && oppPlayer && oppPlayer.team === player.team) continue;
-
-            for (const oppTok of this.tokens[oppColor]) {
-              if (oppTok.step >= 0 && oppTok.step <= 50) {
-                const oppGlobal = (LUDO_OFFSETS[oppColor] + oppTok.step) % 52;
-                const dist = (currGlobal - oppGlobal + 52) % 52;
-                if (dist >= 1 && dist <= 6) {
-                  inDanger = true;
-                  break;
-                }
-              }
-            }
-            if (inDanger) break;
-          }
-          if (inDanger) {
-            score += 220; // Flee from danger!
-          }
-        }
-      }
-
-      // 5️⃣ Exit yard on 6
-      if (currentStep === -1 && this.diceValue === 6) {
-        score += 300;
-      }
-
-      // 6️⃣ Move toward HOME (+progress)
-      score += targetStep * 2;
-
-      return { tok, score };
-    });
+    const scoredMoves = legalTokens.map(tok => ({
+      tok,
+      score: this.evaluateBotMoveScore(color, player, tok, this.diceValue)
+    }));
 
     scoredMoves.sort((a, b) => b.score - a.score);
     const chosenToken = scoredMoves[0].tok;
