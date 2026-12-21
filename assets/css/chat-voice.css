@@ -92,6 +92,18 @@ body.light-theme .chat-modal-dialog {
   background: #ffffff !important;
   border: 1.5px solid rgba(2, 132, 199, 0.35) !important;
   box-shadow: 0 12px 40px rgba(2, 132, 199, 0.18) !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .chat-modal-dialog .modal-close-btn,
+body.light-theme .chat-modal-dialog .modal-close-btn {
+  color: #334155 !important;
+  text-shadow: none !important;
+}
+
+[data-theme="light"] .chat-modal-dialog .modal-close-btn:hover,
+body.light-theme .chat-modal-dialog .modal-close-btn:hover {
+  color: #ef4444 !important;
 }
 
 /* 3. Modal Header */
@@ -298,6 +310,13 @@ body.light-theme .chat-msg.msg-other .chat-bubble {
   background: #e2e8f0 !important;
   color: #0f172a !important;
   border: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+
+[data-theme="light"] .chat-msg.msg-system .chat-bubble,
+body.light-theme .chat-msg.msg-system .chat-bubble {
+  background: rgba(2, 132, 199, 0.1) !important;
+  border-color: rgba(2, 132, 199, 0.35) !important;
+  color: #0369a1 !important;
 }
 
 .chat-msg.msg-system .chat-bubble {
@@ -650,6 +669,10 @@ body.light-theme .chat-input-field {
   border: 1.5px solid #cbd5e1 !important;
   color: #0f172a !important;
 }
+[data-theme="light"] .chat-input-field::placeholder,
+body.light-theme .chat-input-field::placeholder {
+  color: #64748b !important;
+}
 [data-theme="light"] .chat-input-field:focus,
 body.light-theme .chat-input-field:focus {
   border-color: #0284c7 !important;
@@ -933,6 +956,13 @@ body.light-theme .toast-msg-row {
 [data-theme="light"] .toast-text,
 body.light-theme .toast-text {
   color: #0f172a !important;
+}
+
+[data-theme="light"] .toast-chat-tag,
+body.light-theme .toast-chat-tag {
+  background: rgba(2, 132, 199, 0.12) !important;
+  color: #0369a1 !important;
+  border-color: rgba(2, 132, 199, 0.35) !important;
 }
 
 /* 10. Flying Emoji Particle Burst & Real 3D Apple Emoji Animations (User Reference Code) */

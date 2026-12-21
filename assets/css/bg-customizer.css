@@ -7,12 +7,12 @@
 /* 1. Right Side Floating Edit / Style Trigger Icon - ONLY VISIBLE ON HOME SCREEN (Docked safely in bottom-right corner) */
 .bg-customizer-trigger {
   position: absolute;
-  right: 16px;
-  bottom: 74px;
+  right: 12px;
+  bottom: 72px;
   top: auto !important;
   transform: none !important;
-  width: 46px;
-  height: 46px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   background: linear-gradient(135deg, #00e5ff 0%, #2878ff 50%, #b323ff 100%);
   border: 2px solid rgba(255, 255, 255, 0.7);
@@ -1249,12 +1249,20 @@ body.light-theme .slide-footer,
 .app-header.custom-nav-styled,
 #main-app-header.custom-nav-styled,
 .app-bottom-nav.custom-nav-styled {
+  --footer-surface: var(--custom-nav-surface, #141c30);
+  --footer-border: var(--custom-nav-border-color, rgba(0, 229, 255, 0.35));
   background: var(--custom-nav-bg-gradient, linear-gradient(135deg, rgba(20, 28, 48, 0.96), rgba(9, 13, 24, 0.98))) !important;
   border-color: var(--custom-nav-border-color, rgba(0, 229, 255, 0.35)) !important;
   box-shadow: 0 4px 20px var(--custom-nav-glow, rgba(0, 229, 255, 0.2)) !important;
   backdrop-filter: blur(14px) !important;
   -webkit-backdrop-filter: blur(14px) !important;
   transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease !important;
+}
+
+.app-bottom-nav.custom-nav-styled {
+  background: var(--footer-surface) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 /* ==========================================================================
@@ -1581,8 +1589,47 @@ body.light-theme .custom-card-styled strong {
 }
 
 html[data-theme="light"] .custom-card-styled p,
-body.light-theme .custom-card-styled p {
-  color: #e2e8f0 !important;
+body.light-theme .custom-card-styled p,
+html[data-theme="light"] .custom-card-styled .recent-card-time,
+body.light-theme .custom-card-styled .recent-card-time {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] .custom-card-styled .level-row span,
+body.light-theme .custom-card-styled .level-row span {
+  color: #ffd700 !important;
+}
+
+html[data-theme="light"] .custom-card-styled .xp-text,
+html[data-theme="light"] .custom-card-styled .xp-text span,
+body.light-theme .custom-card-styled .xp-text,
+body.light-theme .custom-card-styled .xp-text span {
+  color: #38bdf8 !important;
+}
+
+html[data-theme="light"] .custom-card-styled .recent-card-title,
+html[data-theme="light"] .custom-card-styled .match-game,
+body.light-theme .custom-card-styled .recent-card-title,
+body.light-theme .custom-card-styled .match-game {
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] #screen-home.has-custom-bg .gv-section-header,
+html[data-theme="light"] #screen-home.has-custom-bg .gv-section-title,
+body.light-theme #screen-home.has-custom-bg .gv-section-header,
+body.light-theme #screen-home.has-custom-bg .gv-section-title {
+  color: #ffffff !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7) !important;
+}
+
+html[data-theme="light"] .app-header.custom-nav-styled .logo-img-light,
+body.light-theme .app-header.custom-nav-styled .logo-img-light {
+  display: none !important;
+}
+
+html[data-theme="light"] .app-header.custom-nav-styled .logo-img-dark,
+body.light-theme .app-header.custom-nav-styled .logo-img-dark {
+  display: block !important;
 }
 
 /* Sliced full-bleed game cards must ALWAYS remain transparent with no border in all modes */
