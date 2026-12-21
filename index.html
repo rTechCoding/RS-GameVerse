@@ -1,8 +1,11 @@
 <!doctype html>
 <html lang="en" data-theme="light">
   <head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
     <meta http-equiv="X-Content-Type-Options" content="nosniff" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>GameVerse • Play • Enjoy • Win</title>
@@ -19,22 +22,16 @@
     />
     <link
       rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      href="assets/vendor/fontawesome/css/all.min.css"
     />
     <link rel="stylesheet" href="assets/css/style.css" />
     <link rel="stylesheet" href="assets/css/bg-customizer.css" />
     <link rel="stylesheet" href="assets/css/chat-voice.css" />
+    <link rel="stylesheet" href="assets/css/auth.css" />
     <!-- Separate Anti-Hacker & Anti-Cheat Security Shield (Loads First) -->
-    <script src="assets/js/security-shield.js"></script> 
-    <!-- Optional PeerJS for WebRTC P2P Multiplayer (falls back to local cross-tab sync if offline) -->
-    <script
-      src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"
-      onerror="
-        this.onerror = null;
-        this.src =
-          'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
-      "
-    ></script>
+    <script src="assets/js/security-shield.js"></script>
+    <!-- Local PeerJS Bundle for WebRTC P2P Multiplayer (Zero Tracking Prevention / CDN Issues) -->
+    <script src="assets/vendor/peerjs.min.js"></script>
   </head>
   <body class="mobile-bezel-mode screen-is-home light-theme">
     <!-- Desktop App Frame Toggle Bar -->
@@ -68,8 +65,13 @@
         <div id="game-video-loader-overlay" class="game-video-loader-overlay">
           <!-- Video Box: Seamless White Background matching Logo Video -->
           <div class="game-loader-video-wrap">
-            <video id="game-loader-video-el" class="game-loader-video-el" playsinline preload="auto">
-              <source src="assets/game-loader-video.mp4" type="video/mp4">
+            <video
+              id="game-loader-video-el"
+              class="game-loader-video-el"
+              playsinline
+              preload="auto"
+            >
+              <source src="assets/game-loader-video.mp4" type="video/mp4" />
             </video>
           </div>
 
@@ -78,20 +80,496 @@
             <div class="loader-status-row">
               <div class="loader-status-left">
                 <span class="loader-spin-dot"></span>
-                <span class="loader-status-text" id="loader-status-text">Allocating PlaySphere Engine &amp; 3D Shaders...</span>
+                <span class="loader-status-text" id="loader-status-text"
+                  >Allocating PlaySphere Engine &amp; 3D Shaders...</span
+                >
               </div>
               <div class="loader-pct-badge">
                 <span class="loader-pct-text" id="loader-pct-text">0%</span>
               </div>
             </div>
             <div class="loader-progress-track">
-              <div class="loader-progress-fill" id="loader-progress-fill" style="width: 0%;"></div>
-              <div class="loader-progress-light" id="loader-progress-light"></div>
+              <div
+                class="loader-progress-fill"
+                id="loader-progress-fill"
+                style="width: 0%"
+              ></div>
+              <div
+                class="loader-progress-light"
+                id="loader-progress-light"
+              ></div>
             </div>
           </div>
 
           <!-- Radiant Flash Splash Overlay ("looks flase screen then open") -->
           <div id="loader-flash-screen" class="loader-flash-screen"></div>
+        </div>
+
+        <!-- ==================== POST-LOADER LOGIN & GUEST ID PAGE ==================== -->
+        <div
+          id="auth-screen-overlay"
+          class="auth-screen-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Login to GameVerse"
+        >
+          <div class="auth-room-backdrop" aria-hidden="true"></div>
+          <div class="auth-bg-clouds" aria-hidden="true">
+            <span class="auth-cloud cloud-1"></span>
+            <span class="auth-cloud cloud-2"></span>
+            <span class="auth-cloud cloud-3"></span>
+          </div>
+
+          <div class="auth-clay-card">
+            <div class="auth-card-header">
+              <div class="auth-crown-badge" aria-hidden="true">
+                <div class="auth-crown-rays auth-rays-left">
+                  <span class="auth-ray ray-gold-top"></span>
+                  <span class="auth-ray ray-blue-mid"></span>
+                  <span class="auth-ray ray-gold-bot"></span>
+                </div>
+                <svg
+                  class="auth-crown-svg"
+                  width="38"
+                  height="30"
+                  viewBox="0 0 64 50"
+                  fill="none"
+                >
+                  <defs>
+                    <linearGradient
+                      id="crownGoldGrad"
+                      x1="8"
+                      y1="6"
+                      x2="54"
+                      y2="46"
+                      gradientUnits="userSpaceOnUse"
+                    >
+                      <stop offset="0%" stop-color="#fde047" />
+                      <stop offset="50%" stop-color="#f59e0b" />
+                      <stop offset="100%" stop-color="#d97706" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M9 39L5 14C4.7 12.1 6.9 10.9 8.4 12.1L20 21.5L30.2 6.8C31.1 5.5 32.9 5.5 33.8 6.8L44 21.5L55.6 12.1C57.1 10.9 59.3 12.1 59 14L55 39C54.6 41.6 52.4 43.5 49.8 43.5H14.2C11.6 43.5 9.4 41.6 9 39Z"
+                    fill="url(#crownGoldGrad)"
+                    stroke="#b45309"
+                    stroke-width="1.6"
+                    stroke-linejoin="round"
+                  />
+                  <circle cx="5.5" cy="11.5" r="3" fill="#fde047" />
+                  <circle cx="32" cy="5.5" r="3.4" fill="#fef08a" />
+                  <circle cx="58.5" cy="11.5" r="3" fill="#fde047" />
+                </svg>
+                <div class="auth-crown-rays auth-rays-right">
+                  <span class="auth-ray ray-gold-top"></span>
+                  <span class="auth-ray ray-blue-mid"></span>
+                  <span class="auth-ray ray-gold-bot"></span>
+                </div>
+              </div>
+              <h2 class="auth-title" id="auth-card-title">Welcome Back</h2>
+              <p class="auth-subtitle" id="auth-card-subtitle">
+                Login to continue your journey
+              </p>
+            </div>
+
+            <div class="auth-hero-illustration">
+              <img
+                src="assets/images/login-hero.png"
+                alt="Welcome Gamer and Puppy"
+                class="auth-hero-img"
+              />
+            </div>
+
+            <div class="auth-inner-form-panel">
+              <form id="auth-login-form" class="auth-form-stack" novalidate>
+                <div
+                  class="auth-input-pill"
+                  id="auth-signup-name-row"
+                  style="display: none"
+                >
+                  <span class="auth-input-badge"
+                    ><i class="fa-solid fa-face-smile"></i
+                  ></span>
+                  <input
+                    type="text"
+                    id="auth-name-input"
+                    placeholder="Player Display Name"
+                    maxlength="25"
+                    autocomplete="name"
+                  />
+                </div>
+
+                <div class="auth-input-pill">
+                  <span class="auth-input-badge"
+                    ><i class="fa-solid fa-user"></i
+                  ></span>
+                  <input
+                    type="text"
+                    id="auth-identifier-input"
+                    placeholder="Email or Username"
+                    maxlength="60"
+                    autocomplete="username"
+                  />
+                </div>
+
+                <div class="auth-input-pill" id="auth-password-row">
+                  <span class="auth-input-badge"
+                    ><i class="fa-solid fa-lock"></i
+                  ></span>
+                  <input
+                    type="password"
+                    id="auth-password-input"
+                    placeholder="Password"
+                    minlength="8"
+                    maxlength="64"
+                    autocomplete="current-password"
+                  />
+                  <button
+                    type="button"
+                    id="auth-toggle-password"
+                    class="auth-eye-btn"
+                    title="Show or Hide Password"
+                    aria-label="Toggle Password Visibility"
+                  >
+                    <i class="fa-regular fa-eye"></i>
+                  </button>
+                </div>
+
+                <div class="auth-forgot-row" id="auth-forgot-row">
+                  <span class="auth-error-msg" id="auth-error-msg"></span>
+                  <button
+                    type="button"
+                    id="auth-btn-forgot"
+                    class="auth-link-btn"
+                  >
+                    Forgot Password?
+                  </button>
+                </div>
+                <div class="auth-success-msg" id="auth-success-msg" style="display: none;"></div>
+
+                <button
+                  type="submit"
+                  class="auth-primary-btn"
+                  id="auth-submit-btn"
+                >
+                  <span id="auth-submit-text">Login</span>
+                  <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+                <!-- Guest ID Button matching reference soft blue pill directly under Login -->
+                <button
+                  type="button"
+                  id="auth-btn-guest"
+                  class="auth-guest-btn"
+                  title="Instant play with your unique Guest ID"
+                >
+                  <svg
+                    class="auth-guest-card-svg"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <rect
+                      x="2.5"
+                      y="5"
+                      width="19"
+                      height="14"
+                      rx="3"
+                      fill="#2c4b7e"
+                    />
+                    <circle cx="8" cy="11" r="2.1" fill="#ffffff" />
+                    <path
+                      d="M5.2 15.6C5.6 14 6.7 13.3 8 13.3C9.3 13.3 10.4 14 10.8 15.6"
+                      stroke="#ffffff"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    />
+                    <rect
+                      x="13"
+                      y="9.2"
+                      width="5.5"
+                      height="1.7"
+                      rx="0.85"
+                      fill="#ffffff"
+                    />
+                    <rect
+                      x="13"
+                      y="12.5"
+                      width="4"
+                      height="1.7"
+                      rx="0.85"
+                      fill="#ffffff"
+                    />
+                  </svg>
+                  <span>Login via Guest ID</span>
+                  <span
+                    class="auth-guest-id-tag"
+                    id="auth-guest-id-preview"
+                    style="display: none"
+                    >GUEST-1024</span
+                  >
+                </button>
+              </form>
+
+              <div class="auth-divider"><span>or continue with</span></div>
+
+              <div class="auth-social-row">
+                <button
+                  type="button"
+                  class="auth-social-btn google"
+                  data-auth-provider="google"
+                  title="Sign in with Google (Gmail)"
+                  aria-label="Continue with Google"
+                >
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 48 48"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fill="#EA4335"
+                      d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+                    />
+                    <path
+                      fill="#4285F4"
+                      d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+                    />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="auth-social-btn apple"
+                  data-auth-provider="apple"
+                  title="Sign in with Apple"
+                  aria-label="Continue with Apple"
+                >
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="#000000"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"
+                    />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="auth-social-btn facebook"
+                  data-auth-provider="facebook"
+                  title="Sign in with Facebook"
+                  aria-label="Continue with Facebook"
+                >
+                  <svg
+                    width="26"
+                    height="26"
+                    viewBox="0 0 48 48"
+                    aria-hidden="true"
+                  >
+                    <circle cx="24" cy="24" r="21" fill="#1877F2" />
+                    <path
+                      fill="#FFFFFF"
+                      d="M26.7 39V26.2h4.3l.64-4.98H26.7v-3.18c0-1.44.4-2.42 2.47-2.42h2.64v-4.46c-.46-.06-2.02-.2-3.85-.2-3.81 0-6.42 2.33-6.42 6.6v3.66H17.2v4.98h4.34V39h5.16z"
+                    />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="auth-footer-switch">
+                <span id="auth-footer-switch-text">Don't have an account?</span>
+                <button
+                  type="button"
+                  id="auth-btn-switch-mode"
+                  class="auth-link-btn"
+                >
+                  Sign Up
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gmail / Google / Social Account Sign-In Sheet -->
+          <div
+            id="auth-provider-sheet"
+            class="auth-provider-sheet"
+            aria-hidden="true"
+          >
+            <div class="auth-provider-card">
+              <button
+                type="button"
+                id="auth-provider-close"
+                class="auth-provider-close"
+                aria-label="Close"
+              >
+                ✕
+              </button>
+              <div class="auth-provider-header">
+                <div class="auth-provider-logo" id="auth-provider-logo"></div>
+                <h3 id="auth-provider-title">Sign in with Google</h3>
+                <p id="auth-provider-subtitle">
+                  Choose or enter your Gmail account to continue
+                </p>
+              </div>
+
+              <div
+                id="auth-saved-accounts-list"
+                class="auth-saved-accounts-list"
+              ></div>
+
+              <form
+                id="auth-provider-form"
+                class="auth-provider-form"
+                novalidate
+              >
+                <div class="auth-input-pill">
+                  <span class="auth-input-badge"
+                    ><i class="fa-solid fa-envelope"></i
+                  ></span>
+                  <input
+                    type="email"
+                    id="auth-provider-email-input"
+                    placeholder="yourname@gmail.com"
+                    maxlength="80"
+                    autocomplete="email"
+                  />
+                </div>
+                <div class="auth-input-pill">
+                  <span class="auth-input-badge"
+                    ><i class="fa-solid fa-user"></i
+                  ></span>
+                  <input
+                    type="text"
+                    id="auth-provider-name-input"
+                    placeholder="Your Name (Optional)"
+                    maxlength="25"
+                    autocomplete="name"
+                  />
+                </div>
+                <span class="auth-error-msg" id="auth-provider-error"></span>
+                <button
+                  type="submit"
+                  class="auth-primary-btn"
+                  id="auth-provider-submit-btn"
+                >
+                  <span id="auth-provider-submit-text"
+                    >Continue with Gmail</span
+                  >
+                  <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- 4-Digit Email OTP Verification Sheet (Required on 1st-Time Sign Up) -->
+          <div
+            id="auth-otp-sheet"
+            class="auth-provider-sheet"
+            aria-hidden="true"
+          >
+            <div class="auth-provider-card auth-otp-card">
+              <button
+                type="button"
+                id="auth-otp-close"
+                class="auth-provider-close"
+                aria-label="Close"
+              >
+                ✕
+              </button>
+              <div class="auth-provider-header">
+                <div class="auth-provider-logo auth-otp-logo">
+                  <i class="fa-solid fa-envelope-open-text"></i>
+                </div>
+                <h3>Verify Your Email</h3>
+                <p id="auth-otp-subtitle">
+                  Enter the 4-digit OTP sent to your email
+                </p>
+              </div>
+
+              <div class="auth-otp-status sending" id="auth-otp-delivery-status">
+                Sending 4-digit OTP to your email...
+              </div>
+
+              <div class="auth-otp-inbox-pill" id="auth-otp-inbox-pill" style="display: none;">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Test OTP: <strong id="auth-otp-preview-code">----</strong></span>
+              </div>
+
+              <form id="auth-otp-form" class="auth-provider-form" novalidate>
+                <div class="auth-otp-box-row" role="group" aria-label="4-digit Email OTP">
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="auth-otp-digit" id="auth-otp-d1" autocomplete="one-time-code" aria-label="OTP Digit 1" />
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="auth-otp-digit" id="auth-otp-d2" aria-label="OTP Digit 2" />
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="auth-otp-digit" id="auth-otp-d3" aria-label="OTP Digit 3" />
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="auth-otp-digit" id="auth-otp-d4" aria-label="OTP Digit 4" />
+                </div>
+
+                <span class="auth-error-msg auth-otp-err" id="auth-otp-error"></span>
+
+                <button
+                  type="submit"
+                  class="auth-primary-btn"
+                  id="auth-otp-verify-btn"
+                >
+                  <span id="auth-otp-verify-text">Verify &amp; Register</span>
+                  <i class="fa-solid fa-circle-check"></i>
+                </button>
+
+                <div class="auth-otp-resend-row">
+                  <span>Didn't get the code?</span>
+                  <button type="button" id="auth-otp-resend-btn" class="auth-link-btn">
+                    Resend OTP
+                  </button>
+                  <!-- EmailJS Setup commented out for clean https server flow
+                  <span>•</span>
+                  <button type="button" id="auth-otp-config-toggle" class="auth-link-btn">
+                    EmailJS Setup
+                  </button>
+                  -->
+                </div>
+              </form>
+
+              <!-- EmailJS Config Drawer commented out
+              <div class="auth-otp-config-box" id="auth-otp-config-box" style="display: none;">
+                <input type="text" id="auth-ej-service" placeholder="EmailJS Service ID (e.g. service_xxx)" />
+                <input type="text" id="auth-ej-template" placeholder="EmailJS Template ID (e.g. template_xxx)" />
+                <input type="text" id="auth-ej-pubkey" placeholder="EmailJS Public Key" />
+                <button type="button" id="auth-ej-save-btn" class="auth-ej-save-btn">Save &amp; Resend Real Email</button>
+              </div>
+              -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== POST-GAME REMATCH QUICK BAR (Hidden) ==================== -->
+        <div
+          id="postgame-rematch-dock"
+          class="postgame-rematch-dock"
+          role="region"
+          aria-label="Post-game rematch options"
+          aria-hidden="true"
+          hidden
+        >
+          <button type="button" id="btn-dock-rematch" class="btn-dock-rematch">
+            <i class="fa-solid fa-arrows-rotate"></i> <span>Rematch</span>
+          </button>
+          <button type="button" id="btn-dock-setup" class="btn-dock-setup">
+            <i class="fa-solid fa-gear"></i> <span>Setup</span>
+          </button>
+          <button type="button" id="btn-dock-home" class="btn-dock-home">
+            <i class="fa-solid fa-house"></i> <span>Home</span>
+          </button>
         </div>
         <!-- Top-Left GameVerse Side Drawer (Settings & All Game Setup) -->
         <div id="gv-side-drawer-backdrop" class="gv-drawer-backdrop"></div>
@@ -130,7 +608,7 @@
                   <span class="gv-verified-badge">✔</span>
                 </div>
                 <span class="drawer-level-pill"
-                  >👑 Level <span id="drawer-user-level">12</span></span
+                  >👑 Level <span id="drawer-user-level">0</span></span
                 >
               </div>
               <span class="drawer-nav-arrow">›</span>
@@ -234,7 +712,7 @@
                   📱 Mobile View
                 </button>
               </div>
-                          <div class="drawer-row-item">
+              <div class="drawer-row-item">
                 <div class="item-text">
                   <strong>Styles &amp; Background Studio</strong>
                   <span>Custom animated wallpapers &amp; card themes</span>
@@ -270,8 +748,16 @@
             <!-- Section: RESET & RECORDS -->
             <div class="drawer-section">
               <div class="drawer-section-title">
-                <span class="title-emoji">🗑️</span> DATA &amp; RECORDS
+                <span class="title-emoji">🗑️</span> ACCOUNT &amp; RECORDS
               </div>
+              <button
+                id="drawer-btn-logout-auth"
+                class="drawer-auth-btn"
+                type="button"
+              >
+                <i class="fa-solid fa-right-from-bracket"></i> Switch Account /
+                Login Page
+              </button>
               <button id="drawer-btn-reset-stats" class="drawer-danger-btn">
                 <span>⚠️</span> Reset All Game Records &amp; XP
               </button>
@@ -356,7 +842,7 @@
                 tabindex="0"
               >
                 <img
-                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80"
+                  src="assets/images/zoya_card_ref.jpg"
                   alt="Avatar"
                   id="header-avatar-img"
                 />
@@ -387,7 +873,7 @@
                 tabindex="0"
               >
                 <img
-                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80"
+                  src="assets/images/zoya_card_ref.jpg"
                   alt="Avatar"
                   id="header-game-avatar-img"
                 />
@@ -413,7 +899,7 @@
                   title="View Profile"
                 >
                   <img
-                    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80"
+                    src="assets/images/zoya_card_ref.jpg"
                     alt="Rahat 11"
                     id="home-avatar-img"
                   />
@@ -425,7 +911,7 @@
                   </h3>
                   <div class="level-row">
                     <i class="fa-solid fa-crown"></i>
-                    <span>Level <span id="home-user-level">9</span></span>
+                    <span>Level <span id="home-user-level">0</span></span>
                   </div>
                   <div
                     class="xp-container"
@@ -438,12 +924,12 @@
                       <div
                         class="xp-fill"
                         id="home-user-xp-bar"
-                        style="width: 14%"
+                        style="width: 0%"
                       ></div>
                     </div>
                     <span class="xp-text"
-                      ><span id="home-user-xp">55</span> /
-                      <span id="home-user-target-xp">400</span> XP</span
+                      ><span id="home-user-xp">0</span> /
+                      <span id="home-user-target-xp">100</span> XP</span
                     >
                     <i
                       class="fa-solid fa-circle-question xp-guide-hint-icon"
@@ -727,19 +1213,48 @@
                 <!-- 3D LUDO Championship Header Logo -->
                 <div class="ludo-header-3d-logo">
                   <div class="ludo-logo-crown">
-                    <svg class="crown-svg" viewBox="0 0 48 30" width="36" height="22">
+                    <svg
+                      class="crown-svg"
+                      viewBox="0 0 48 30"
+                      width="36"
+                      height="22"
+                    >
                       <defs>
-                        <linearGradient id="ludoGoldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <linearGradient
+                          id="ludoGoldGrad"
+                          x1="0%"
+                          y1="0%"
+                          x2="0%"
+                          y2="100%"
+                        >
                           <stop offset="0%" stop-color="#fff8b5" />
                           <stop offset="35%" stop-color="#fbc02d" />
                           <stop offset="75%" stop-color="#f57f17" />
                           <stop offset="100%" stop-color="#b26a00" />
                         </linearGradient>
-                        <filter id="crownGlow" x="-20%" y="-20%" width="140%" height="140%">
-                          <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#f59e0b" flood-opacity="0.8"/>
+                        <filter
+                          id="crownGlow"
+                          x="-20%"
+                          y="-20%"
+                          width="140%"
+                          height="140%"
+                        >
+                          <feDropShadow
+                            dx="0"
+                            dy="2"
+                            stdDeviation="2.5"
+                            flood-color="#f59e0b"
+                            flood-opacity="0.8"
+                          />
                         </filter>
                       </defs>
-                      <path d="M4 25 L8 12 L18 19 L24 4 L30 19 L40 12 L44 25 Z" fill="url(#ludoGoldGrad)" stroke="#ffffff" stroke-width="0.8" filter="url(#crownGlow)"/>
+                      <path
+                        d="M4 25 L8 12 L18 19 L24 4 L30 19 L40 12 L44 25 Z"
+                        fill="url(#ludoGoldGrad)"
+                        stroke="#ffffff"
+                        stroke-width="0.8"
+                        filter="url(#crownGlow)"
+                      />
                       <circle cx="4" cy="11" r="2.2" fill="#ffffff" />
                       <circle cx="24" cy="3.5" r="2.8" fill="#ffe082" />
                       <circle cx="44" cy="11" r="2.2" fill="#ffffff" />
@@ -754,40 +1269,144 @@
                       <span class="ludo-3d-pawn-token">
                         <svg viewBox="0 0 28 36" width="20" height="26">
                           <defs>
-                            <linearGradient id="greenPawnGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <linearGradient
+                              id="greenPawnGrad"
+                              x1="0%"
+                              y1="0%"
+                              x2="100%"
+                              y2="100%"
+                            >
                               <stop offset="0%" stop-color="#86efac" />
                               <stop offset="45%" stop-color="#22c55e" />
                               <stop offset="85%" stop-color="#15803d" />
                               <stop offset="100%" stop-color="#052e16" />
                             </linearGradient>
                             <filter id="pawnShad">
-                              <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="rgba(0,0,0,0.5)"/>
+                              <feDropShadow
+                                dx="0"
+                                dy="2"
+                                stdDeviation="2"
+                                flood-color="rgba(0,0,0,0.5)"
+                              />
                             </filter>
                           </defs>
-                          <ellipse cx="14" cy="31" rx="10" ry="3.5" fill="url(#greenPawnGrad)" filter="url(#pawnShad)"/>
-                          <path d="M6 31 C8 24, 11 18, 11 14 L17 14 C17 18, 20 24, 22 31 Z" fill="url(#greenPawnGrad)"/>
-                          <circle cx="14" cy="9" r="6" fill="url(#greenPawnGrad)"/>
-                          <ellipse cx="12" cy="7" rx="2" ry="3" fill="rgba(255,255,255,0.7)"/>
+                          <ellipse
+                            cx="14"
+                            cy="31"
+                            rx="10"
+                            ry="3.5"
+                            fill="url(#greenPawnGrad)"
+                            filter="url(#pawnShad)"
+                          />
+                          <path
+                            d="M6 31 C8 24, 11 18, 11 14 L17 14 C17 18, 20 24, 22 31 Z"
+                            fill="url(#greenPawnGrad)"
+                          />
+                          <circle
+                            cx="14"
+                            cy="9"
+                            r="6"
+                            fill="url(#greenPawnGrad)"
+                          />
+                          <ellipse
+                            cx="12"
+                            cy="7"
+                            rx="2"
+                            ry="3"
+                            fill="rgba(255,255,255,0.7)"
+                          />
                         </svg>
                       </span>
                     </div>
 
-                    <svg class="ludo-laurel laurel-left" viewBox="0 0 24 38" width="16" height="28">
-                      <path d="M18 34 C10 30, 4 22, 4 13 C4 7, 8 2, 10 2 C9 5, 8 9, 10 13 C12 17, 16 20, 18 22 Z" fill="url(#ludoGoldGrad)"/>
-                      <ellipse cx="8" cy="7" rx="3.5" ry="2" transform="rotate(-30 8 7)" fill="url(#ludoGoldGrad)"/>
-                      <ellipse cx="6" cy="15" rx="3.5" ry="2" transform="rotate(-15 6 15)" fill="url(#ludoGoldGrad)"/>
-                      <ellipse cx="8" cy="23" rx="3.5" ry="2" transform="rotate(10 8 23)" fill="url(#ludoGoldGrad)"/>
-                      <ellipse cx="13" cy="29" rx="4" ry="2.2" transform="rotate(35 13 29)" fill="url(#ludoGoldGrad)"/>
+                    <svg
+                      class="ludo-laurel laurel-left"
+                      viewBox="0 0 24 38"
+                      width="16"
+                      height="28"
+                    >
+                      <path
+                        d="M18 34 C10 30, 4 22, 4 13 C4 7, 8 2, 10 2 C9 5, 8 9, 10 13 C12 17, 16 20, 18 22 Z"
+                        fill="url(#ludoGoldGrad)"
+                      />
+                      <ellipse
+                        cx="8"
+                        cy="7"
+                        rx="3.5"
+                        ry="2"
+                        transform="rotate(-30 8 7)"
+                        fill="url(#ludoGoldGrad)"
+                      />
+                      <ellipse
+                        cx="6"
+                        cy="15"
+                        rx="3.5"
+                        ry="2"
+                        transform="rotate(-15 6 15)"
+                        fill="url(#ludoGoldGrad)"
+                      />
+                      <ellipse
+                        cx="8"
+                        cy="23"
+                        rx="3.5"
+                        ry="2"
+                        transform="rotate(10 8 23)"
+                        fill="url(#ludoGoldGrad)"
+                      />
+                      <ellipse
+                        cx="13"
+                        cy="29"
+                        rx="4"
+                        ry="2.2"
+                        transform="rotate(35 13 29)"
+                        fill="url(#ludoGoldGrad)"
+                      />
                     </svg>
 
                     <h1 class="ludo-3d-title-text">LUDO</h1>
 
-                    <svg class="ludo-laurel laurel-right" viewBox="0 0 24 38" width="16" height="28">
-                      <path d="M6 34 C14 30, 20 22, 20 13 C20 7, 16 2, 14 2 C15 5, 16 9, 14 13 C12 17, 8 20, 6 22 Z" fill="url(#ludoGoldGrad)"/>
-                      <ellipse cx="16" cy="7" rx="3.5" ry="2" transform="rotate(30 16 7)" fill="url(#ludoGoldGrad)"/>
-                      <ellipse cx="18" cy="15" rx="3.5" ry="2" transform="rotate(15 18 15)" fill="url(#ludoGoldGrad)"/>
-                      <ellipse cx="16" cy="23" rx="3.5" ry="2" transform="rotate(-10 16 23)" fill="url(#ludoGoldGrad)"/>
-                      <ellipse cx="11" cy="29" rx="4" ry="2.2" transform="rotate(-35 11 29)" fill="url(#ludoGoldGrad)"/>
+                    <svg
+                      class="ludo-laurel laurel-right"
+                      viewBox="0 0 24 38"
+                      width="16"
+                      height="28"
+                    >
+                      <path
+                        d="M6 34 C14 30, 20 22, 20 13 C20 7, 16 2, 14 2 C15 5, 16 9, 14 13 C12 17, 8 20, 6 22 Z"
+                        fill="url(#ludoGoldGrad)"
+                      />
+                      <ellipse
+                        cx="16"
+                        cy="7"
+                        rx="3.5"
+                        ry="2"
+                        transform="rotate(30 16 7)"
+                        fill="url(#ludoGoldGrad)"
+                      />
+                      <ellipse
+                        cx="18"
+                        cy="15"
+                        rx="3.5"
+                        ry="2"
+                        transform="rotate(15 18 15)"
+                        fill="url(#ludoGoldGrad)"
+                      />
+                      <ellipse
+                        cx="16"
+                        cy="23"
+                        rx="3.5"
+                        ry="2"
+                        transform="rotate(-10 16 23)"
+                        fill="url(#ludoGoldGrad)"
+                      />
+                      <ellipse
+                        cx="11"
+                        cy="29"
+                        rx="4"
+                        ry="2.2"
+                        transform="rotate(-35 11 29)"
+                        fill="url(#ludoGoldGrad)"
+                      />
                     </svg>
                   </div>
                   <div class="ludo-championship-pill">CHAMPIONSHIP</div>
@@ -810,6 +1429,16 @@
                 </div>
               </div>
               <div class="top-bar-action-group ludo-action-pill-group">
+                <button
+                  id="btn-ludo-add-friend"
+                  class="btn-icon-action btn-game-friend-req is-hidden-btn"
+                  title="Send Friend Request to Opponent"
+                  aria-label="Send Friend Request"
+                  hidden
+                  style="display: none !important"
+                >
+                  <i class="fa-solid fa-user-plus"></i>
+                </button>
                 <button
                   id="btn-ludo-chat"
                   class="btn-icon-action btn-game-chat-trigger"
@@ -927,18 +1556,29 @@
                   <div class="hud-status-row">
                     <div class="hud-turn-badge" id="ludo-hud-turn-badge">
                       <span class="hud-player-dot" id="ludo-hud-dot"></span>
-                      <span class="hud-player-name" id="ludo-hud-name">Player 1</span>
-                      <span class="hud-team-tag" id="ludo-hud-team" style="display: none">TEAM A</span>
+                      <span class="hud-player-name" id="ludo-hud-name"
+                        >Player 1</span
+                      >
+                      <span
+                        class="hud-team-tag"
+                        id="ludo-hud-team"
+                        style="display: none"
+                        >TEAM A</span
+                      >
                     </div>
                     <div class="hud-tactical-pill" id="ludo-hud-tactical-pill">
-                      <span id="ludo-hud-tactical-text">◀ 🎲 Ready to Roll Tap ▶</span>
+                      <span id="ludo-hud-tactical-text"
+                        >◀ 🎲 Ready to Roll Tap ▶</span
+                      >
                     </div>
                   </div>
 
                   <!-- Pro 3D Full-Width Push Button (Matching Turn Color) -->
                   <button id="ludo-roll-btn" class="btn-pro-roll gv-btn-roll">
                     <span class="btn-roll-glow"></span>
-                    <span class="btn-roll-content" id="ludo-roll-btn-text">Roll 🎲 (RED)</span>
+                    <span class="btn-roll-content" id="ludo-roll-btn-text"
+                      >Roll 🎲 (RED)</span
+                    >
                   </button>
                 </div>
               </div>
@@ -979,7 +1619,9 @@
                   <span class="logo-3d-o">◯</span>
                 </div>
                 <div id="ttt-turn-indicator" class="turn-status-row">
-                  <span class="turn-chip"><span class="turn-dot"></span> Player1 (X)</span>
+                  <span class="turn-chip"
+                    ><span class="turn-dot"></span> Player1 (X)</span
+                  >
                 </div>
                 <div
                   id="ttt-online-indicator"
@@ -998,6 +1640,16 @@
                 </div>
               </div>
               <div class="top-bar-action-group ttt-action-pill-group">
+                <button
+                  id="btn-ttt-add-friend"
+                  class="btn-icon-action btn-game-friend-req is-hidden-btn"
+                  title="Send Friend Request to Opponent"
+                  aria-label="Send Friend Request"
+                  hidden
+                  style="display: none !important"
+                >
+                  <i class="fa-solid fa-user-plus"></i>
+                </button>
                 <button
                   id="btn-ttt-chat"
                   class="btn-icon-action btn-game-chat-trigger"
@@ -1121,13 +1773,25 @@
                 </div>
                 <div class="top-bar-action-group">
                   <button
+                    id="btn-chess-add-friend"
+                    class="btn-icon-action btn-game-friend-req is-hidden-btn"
+                    title="Send Friend Request to Opponent"
+                    aria-label="Send Friend Request"
+                    hidden
+                    style="display: none !important"
+                  >
+                    <i class="fa-solid fa-user-plus"></i>
+                  </button>
+                  <button
                     id="btn-chess-chat"
                     class="btn-icon-action btn-game-chat-trigger"
                     title="In-Game Chat &amp; Reactions"
                     aria-label="Open Chat Drawer"
                   >
                     <i class="fa-solid fa-comment-dots"></i>
-                    <span class="chat-unread-badge" style="display: none">0</span>
+                    <span class="chat-unread-badge" style="display: none"
+                      >0</span
+                    >
                   </button>
                   <button
                     id="btn-chess-voice"
@@ -1449,7 +2113,7 @@
               <p id="profile-bio" class="profile-bio-text">
                 Pro strategist & board game conqueror 🎮
               </p>
-              <span id="profile-level" class="profile-rank-pill">Level 9</span>
+              <span id="profile-level" class="profile-rank-pill">Level 0</span>
 
               <div
                 class="profile-xp-container"
@@ -1462,11 +2126,11 @@
                   <div
                     id="profile-xp-bar"
                     class="xp-bar-inner"
-                    style="width: 14%"
+                    style="width: 0%"
                   ></div>
                 </div>
                 <span id="profile-xp-text" class="xp-numbers"
-                  >55 / 400 XP (Total 3,255 XP)</span
+                  >0 / 100 XP (Total: 0 XP)</span
                 >
               </div>
 
@@ -1622,7 +2286,7 @@
           </section>
         </main>
 
-                <!-- Floating Styles Studio Customizer Trigger (Shown on Home Screen) -->
+        <!-- Floating Styles Studio Customizer Trigger (Shown on Home Screen) -->
         <button
           id="bg-customizer-trigger"
           class="bg-customizer-trigger"
@@ -1634,45 +2298,84 @@
           <span class="trigger-tooltip">Customize</span>
         </button>
 
-        <!-- Bottom Mobile Navigation Bar (Matching App UI: Exactly 5 items) -->
-        <nav class="app-bottom-nav">
+        <!-- Bottom Mobile Navigation Bar (Curved Floating Dock with Animated Wave Notch) -->
+        <nav class="app-bottom-nav" id="app-bottom-nav" data-active-idx="0" aria-label="Main Navigation">
+          <div class="nav-wave-bump" id="nav-wave-bump" aria-hidden="true">
+            <svg viewBox="0 0 78 24" preserveAspectRatio="none" focusable="false">
+              <path class="nav-wave-fill" d="M 0 24 C 15 24 21 1 39 1 C 57 1 63 24 78 24 Z" />
+            </svg>
+          </div>
           <button
             class="nav-item active"
             data-navigate="home"
             data-screen="home"
+            data-nav-idx="0"
           >
-            <span class="nav-icon">🏠</span>
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 10.5L12 3l9 7.5" />
+                <path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5" />
+                <path d="M9.5 21v-5.5a2.5 2.5 0 0 1 5 0V21" />
+              </svg>
+            </span>
             <span class="nav-label">Home</span>
           </button>
-          <button class="nav-item" data-navigate="games" data-screen="games">
-            <span class="nav-icon">🎮</span>
+          <button class="nav-item" data-navigate="games" data-screen="games" data-nav-idx="1">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="6" width="20" height="12" rx="6" />
+                <path d="M6.5 12h3" />
+                <path d="M8 10.5v3" />
+                <circle cx="15.5" cy="11" r="0.9" fill="currentColor" stroke="none" />
+                <circle cx="17.5" cy="13" r="0.9" fill="currentColor" stroke="none" />
+              </svg>
+            </span>
             <span class="nav-label">Games</span>
           </button>
-          <button class="nav-item" data-navigate="stats" data-screen="stats">
-            <span class="nav-icon">📊</span>
+          <button class="nav-item" data-navigate="stats" data-screen="stats" data-nav-idx="2">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="13" width="3.5" height="7" rx="1.2" />
+                <rect x="10.25" y="5" width="3.5" height="15" rx="1.2" />
+                <rect x="16.5" y="9" width="3.5" height="11" rx="1.2" />
+              </svg>
+            </span>
             <span class="nav-label">Stats</span>
           </button>
           <button
             class="nav-item"
             data-navigate="leaderboard"
             data-screen="leaderboard"
+            data-nav-idx="3"
           >
-            <span class="nav-icon">🏆</span>
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" />
+                <path d="M7 6H4a1 1 0 0 0-1 1v1a3 3 0 0 0 3 3h1" />
+                <path d="M17 6h3a1 1 0 0 1 1 1v1a3 3 0 0 1-3 3h-1" />
+                <path d="M12 14v4" />
+                <path d="M8.5 21h7" />
+              </svg>
+            </span>
             <span class="nav-label">Leaderboard</span>
           </button>
           <button
             class="nav-item"
             data-navigate="profile"
             data-screen="profile"
+            data-nav-idx="4"
           >
-            <span class="nav-icon">👤</span>
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8.5" r="4" />
+                <path d="M5 20a7 7 0 0 1 14 0" />
+              </svg>
+            </span>
             <span class="nav-label">Profile</span>
           </button>
         </nav>
       </div>
     </div>
-
-
 
     <!-- Desktop Outer Frame Footer -->
     <footer class="desktop-rtech-footer">
@@ -1729,7 +2432,7 @@
           </button>
         </div>
 
-        <!-- Auto-delete countdown bar after Mark all as Read -->
+        <!-- Auto-delete countdown bar commented out (notifications stay in normal read state until swiped to delete)
         <div
           id="notif-auto-delete-bar"
           class="notif-auto-delete-bar"
@@ -1749,6 +2452,7 @@
             🗑️ Delete Now
           </button>
         </div>
+        -->
 
         <div class="notif-modal-body" id="notif-items-list">
           <!-- Notification 1: Tournament Victory -->
@@ -1771,26 +2475,7 @@
             <div class="notif-unread-dot"></div>
           </div>
 
-          <!-- Notification 2: Friend Request -->
-          <div class="notif-card unread">
-            <div class="notif-card-icon icon-friend">
-              <i class="fa-solid fa-user-plus"></i>
-            </div>
-            <div class="notif-card-content">
-              <div class="notif-card-top">
-                <span class="notif-tag tag-friend">Friend</span>
-                <span class="notif-time">1h ago</span>
-              </div>
-              <h4>Friend Request Accepted 👥</h4>
-              <p>
-                <strong>Rahat Gamer</strong> accepted your challenge link! Send
-                an invite to play Chess or 4-Player Ludo.
-              </p>
-            </div>
-            <div class="notif-unread-dot"></div>
-          </div>
-
-          <!-- Notification 3: Daily Streak Milestone -->
+          <!-- Notification 2: Daily Streak Milestone -->
           <div class="notif-card unread">
             <div class="notif-card-icon icon-streak">
               <i class="fa-solid fa-fire"></i>
@@ -1829,8 +2514,6 @@
       </div>
     </div>
 
-
-
     <!-- ==================== MODAL: FRIEND REQUESTS & PLAY TOGETHER ==================== -->
     <div id="modal-friend-requests" class="app-modal">
       <div class="modal-backdrop" id="friend-modal-backdrop"></div>
@@ -1838,44 +2521,116 @@
         <div class="friend-modal-header">
           <div class="friend-header-title">
             <div class="friend-icon-wrap">
-              <svg viewBox="0 0 48 48" class="friend-3d-header-svg" width="46" height="46" xmlns="http://www.w3.org/2000/svg">
+              <svg
+                viewBox="0 0 48 48"
+                class="friend-3d-header-svg"
+                width="46"
+                height="46"
+                xmlns="http://www.w3.org/2000/svg"
+              >
                 <defs>
-                  <linearGradient id="avatar-blue-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#38bdf8"/>
-                    <stop offset="100%" stop-color="#1d4ed8"/>
+                  <linearGradient
+                    id="avatar-blue-grad"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="100%"
+                  >
+                    <stop offset="0%" stop-color="#38bdf8" />
+                    <stop offset="100%" stop-color="#1d4ed8" />
                   </linearGradient>
-                  <linearGradient id="avatar-purple-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#c084fc"/>
-                    <stop offset="100%" stop-color="#7e22ce"/>
+                  <linearGradient
+                    id="avatar-purple-grad"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="100%"
+                  >
+                    <stop offset="0%" stop-color="#c084fc" />
+                    <stop offset="100%" stop-color="#7e22ce" />
                   </linearGradient>
-                  <radialGradient id="badge-pink-grad" cx="35%" cy="35%" r="65%">
-                    <stop offset="0%" stop-color="#f472b6"/>
-                    <stop offset="100%" stop-color="#db2777"/>
+                  <radialGradient
+                    id="badge-pink-grad"
+                    cx="35%"
+                    cy="35%"
+                    r="65%"
+                  >
+                    <stop offset="0%" stop-color="#f472b6" />
+                    <stop offset="100%" stop-color="#db2777" />
                   </radialGradient>
-                  <filter id="avatar-glow" x="-20%" y="-20%" width="140%" height="140%">
-                    <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity="0.4"/>
+                  <filter
+                    id="avatar-glow"
+                    x="-20%"
+                    y="-20%"
+                    width="140%"
+                    height="140%"
+                  >
+                    <feDropShadow
+                      dx="0"
+                      dy="2"
+                      stdDeviation="2.5"
+                      flood-color="#000"
+                      flood-opacity="0.4"
+                    />
                   </filter>
                 </defs>
                 <!-- Back blue figure -->
                 <g filter="url(#avatar-glow)">
-                  <circle cx="30" cy="17" r="6.5" fill="url(#avatar-blue-grad)"/>
-                  <path d="M 21 34 C 21 27, 25 24, 32 24 C 39 24, 43 27, 43 34 Z" fill="url(#avatar-blue-grad)"/>
+                  <circle
+                    cx="30"
+                    cy="17"
+                    r="6.5"
+                    fill="url(#avatar-blue-grad)"
+                  />
+                  <path
+                    d="M 21 34 C 21 27, 25 24, 32 24 C 39 24, 43 27, 43 34 Z"
+                    fill="url(#avatar-blue-grad)"
+                  />
                 </g>
                 <!-- Front purple figure -->
                 <g filter="url(#avatar-glow)">
-                  <circle cx="17" cy="19" r="7" fill="url(#avatar-purple-grad)"/>
-                  <path d="M 9 36 C 9 28, 13 25, 21 25 C 29 25, 33 28, 33 36 Z" fill="url(#avatar-purple-grad)"/>
+                  <circle
+                    cx="17"
+                    cy="19"
+                    r="7"
+                    fill="url(#avatar-purple-grad)"
+                  />
+                  <path
+                    d="M 9 36 C 9 28, 13 25, 21 25 C 29 25, 33 28, 33 36 Z"
+                    fill="url(#avatar-purple-grad)"
+                  />
                 </g>
                 <!-- Top-right pink plus badge -->
-                <circle cx="36" cy="13" r="7" fill="url(#badge-pink-grad)" stroke="#ffffff" stroke-width="1.2"/>
-                <path d="M 36 9.5 L 36 16.5 M 32.5 13 L 39.5 13" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                <circle
+                  cx="36"
+                  cy="13"
+                  r="7"
+                  fill="url(#badge-pink-grad)"
+                  stroke="#ffffff"
+                  stroke-width="1.2"
+                />
+                <path
+                  d="M 36 9.5 L 36 16.5 M 32.5 13 L 39.5 13"
+                  stroke="#ffffff"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
               </svg>
-              <span class="friend-header-badge" id="modal-friend-badge-count" style="display:none;">2</span>
+              <span
+                class="friend-header-badge"
+                id="modal-friend-badge-count"
+                style="display: none"
+                >0</span
+              >
             </div>
             <div>
-              <h3>Friends &amp; Play Together <span class="header-sparkle-icons">✦</span></h3>
+              <h3>
+                Friends &amp; Play Together
+                <span class="header-sparkle-icons">✦</span>
+              </h3>
               <p class="friend-modal-sub">
-                Accept requests to share play links &amp; conquer boards together!
+                Real human friend requests only — bots &amp; random requests
+                disabled!
               </p>
             </div>
           </div>
@@ -1887,6 +2642,56 @@
           >
             ✕
           </button>
+        </div>
+
+        <!-- Real Human Player ID Bar -->
+        <div class="human-friend-bar">
+          <div class="human-id-row">
+            <div class="human-id-badge-wrap">
+              <i class="fa-solid fa-id-card"></i>
+              <span>Your Human ID:</span>
+              <span class="human-id-code" id="my-human-player-id"
+                >GUEST-0000</span
+              >
+            </div>
+            <button
+              type="button"
+              class="btn-copy-human-id"
+              id="btn-copy-my-player-id"
+            >
+              <i class="fa-regular fa-copy"></i> Copy ID
+            </button>
+          </div>
+          <form class="human-add-form" id="form-send-human-friend-req">
+            <input
+              type="text"
+              id="input-human-friend-id"
+              placeholder="Enter real friend's ID (GV-XXXX or GUEST-XXXX)"
+              maxlength="20"
+              autocomplete="off"
+            />
+            <button type="submit" id="btn-send-human-friend-req">
+              <i class="fa-solid fa-paper-plane"></i> Request
+            </button>
+          </form>
+          <div id="live-room-friend-req-wrap" style="display: none">
+            <button
+              type="button"
+              id="btn-send-room-friend-req"
+              class="btn-copy-human-id"
+              style="width: 100%; padding: 7px 10px; background: #eff6ff"
+            >
+              <i class="fa-solid fa-user-plus"></i> Send Request to Live Room
+              Opponent
+            </button>
+          </div>
+          <div class="human-only-policy-note">
+            <i class="fa-solid fa-shield-check"></i>
+            <span
+              >Verified human players only. Random &amp; bot friend requests are
+              blocked.</span
+            >
+          </div>
         </div>
 
         <!-- Navigation Tabs -->
@@ -1919,12 +2724,16 @@
                 <span class="tab-label-bottom">Friends</span>
               </div>
             </div>
-            <span class="tab-chip" id="chip-friends-count">1</span>
+            <span class="tab-chip" id="chip-friends-count">0</span>
           </button>
         </div>
 
         <!-- Tab 1: Incoming Friend Requests -->
-        <div class="friend-tab-pane" id="pane-friend-requests" style="display: none">
+        <div
+          class="friend-tab-pane"
+          id="pane-friend-requests"
+          style="display: none"
+        >
           <div class="friend-list-container" id="friend-requests-list">
             <!-- Rendered dynamically via JS -->
           </div>
@@ -1953,8 +2762,6 @@
       </div>
     </div>
 
-
-
     <!-- ==================== MODAL: PLAY WITH FRIEND DIRECT SHARE LINK ==================== -->
     <div id="modal-share-play-link" class="app-modal">
       <div class="modal-backdrop" id="share-link-backdrop"></div>
@@ -1972,65 +2779,149 @@
         <div class="share-floating-dice" aria-hidden="true">
           <svg viewBox="0 0 100 100" class="floating-3d-dice-svg">
             <defs>
-              <linearGradient id="dice-top-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#ffffff"/>
-                <stop offset="100%" stop-color="#e0e7ff"/>
+              <linearGradient
+                id="dice-top-grad"
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="100%"
+              >
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="100%" stop-color="#e0e7ff" />
               </linearGradient>
-              <linearGradient id="dice-left-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#cbd5e1"/>
-                <stop offset="100%" stop-color="#94a3b8"/>
+              <linearGradient
+                id="dice-left-grad"
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="100%"
+              >
+                <stop offset="0%" stop-color="#cbd5e1" />
+                <stop offset="100%" stop-color="#94a3b8" />
               </linearGradient>
-              <linearGradient id="dice-right-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#e2e8f0"/>
-                <stop offset="100%" stop-color="#cbd5e1"/>
+              <linearGradient
+                id="dice-right-grad"
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="100%"
+              >
+                <stop offset="0%" stop-color="#e2e8f0" />
+                <stop offset="100%" stop-color="#cbd5e1" />
               </linearGradient>
             </defs>
             <!-- Top Face -->
-            <polygon points="50,12 85,30 50,48 15,30" fill="url(#dice-top-grad)" stroke="#38bdf8" stroke-width="1.5" stroke-linejoin="round"/>
+            <polygon
+              points="50,12 85,30 50,48 15,30"
+              fill="url(#dice-top-grad)"
+              stroke="#38bdf8"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
             <!-- Left Face -->
-            <polygon points="15,30 50,48 50,88 15,70" fill="url(#dice-left-grad)" stroke="#38bdf8" stroke-width="1.5" stroke-linejoin="round"/>
+            <polygon
+              points="15,30 50,48 50,88 15,70"
+              fill="url(#dice-left-grad)"
+              stroke="#38bdf8"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
             <!-- Right Face -->
-            <polygon points="50,48 85,30 85,70 50,88" fill="url(#dice-right-grad)" stroke="#38bdf8" stroke-width="1.5" stroke-linejoin="round"/>
+            <polygon
+              points="50,48 85,30 85,70 50,88"
+              fill="url(#dice-right-grad)"
+              stroke="#38bdf8"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
             <!-- Top Dots (1 center dot) -->
-            <circle cx="50" cy="30" r="4" fill="#1e1b4b"/>
+            <circle cx="50" cy="30" r="4" fill="#1e1b4b" />
             <!-- Left Dots (3 diagonal dots) -->
-            <circle cx="28" cy="44" r="3.5" fill="#0f172a"/>
-            <circle cx="33" cy="58" r="3.5" fill="#0f172a"/>
-            <circle cx="38" cy="72" r="3.5" fill="#0f172a"/>
+            <circle cx="28" cy="44" r="3.5" fill="#0f172a" />
+            <circle cx="33" cy="58" r="3.5" fill="#0f172a" />
+            <circle cx="38" cy="72" r="3.5" fill="#0f172a" />
             <!-- Right Dots (2 diagonal dots) -->
-            <circle cx="65" cy="52" r="3.5" fill="#1e1b4b"/>
-            <circle cx="72" cy="68" r="3.5" fill="#1e1b4b"/>
+            <circle cx="65" cy="52" r="3.5" fill="#1e1b4b" />
+            <circle cx="72" cy="68" r="3.5" fill="#1e1b4b" />
           </svg>
         </div>
         <div class="share-floating-crown" aria-hidden="true">
           <svg viewBox="0 0 100 80" class="floating-3d-crown-svg">
             <defs>
-              <linearGradient id="crown-gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#fef08a"/>
-                <stop offset="35%" stop-color="#facc15"/>
-                <stop offset="70%" stop-color="#eab308"/>
-                <stop offset="100%" stop-color="#ca8a04"/>
+              <linearGradient
+                id="crown-gold-grad"
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="100%"
+              >
+                <stop offset="0%" stop-color="#fef08a" />
+                <stop offset="35%" stop-color="#facc15" />
+                <stop offset="70%" stop-color="#eab308" />
+                <stop offset="100%" stop-color="#ca8a04" />
               </linearGradient>
               <radialGradient id="crown-gem-red" cx="40%" cy="40%" r="60%">
-                <stop offset="0%" stop-color="#f87171"/>
-                <stop offset="100%" stop-color="#dc2626"/>
+                <stop offset="0%" stop-color="#f87171" />
+                <stop offset="100%" stop-color="#dc2626" />
               </radialGradient>
               <radialGradient id="crown-gem-blue" cx="40%" cy="40%" r="60%">
-                <stop offset="0%" stop-color="#60a5fa"/>
-                <stop offset="100%" stop-color="#2563eb"/>
+                <stop offset="0%" stop-color="#60a5fa" />
+                <stop offset="100%" stop-color="#2563eb" />
               </radialGradient>
             </defs>
-            <path d="M 12 70 L 88 70 L 82 28 L 65 48 L 50 18 L 35 48 L 18 28 Z" fill="url(#crown-gold-grad)" stroke="#fef08a" stroke-width="2" stroke-linejoin="round"/>
+            <path
+              d="M 12 70 L 88 70 L 82 28 L 65 48 L 50 18 L 35 48 L 18 28 Z"
+              fill="url(#crown-gold-grad)"
+              stroke="#fef08a"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
             <!-- Bottom Rim -->
-            <rect x="12" y="66" width="76" height="8" rx="3" fill="#b45309" stroke="#fde047" stroke-width="1.5"/>
+            <rect
+              x="12"
+              y="66"
+              width="76"
+              height="8"
+              rx="3"
+              fill="#b45309"
+              stroke="#fde047"
+              stroke-width="1.5"
+            />
             <!-- Peak Orbs -->
-            <circle cx="18" cy="27" r="4.5" fill="url(#crown-gold-grad)" stroke="#ffffff" stroke-width="1"/>
-            <circle cx="50" cy="17" r="5.5" fill="url(#crown-gold-grad)" stroke="#ffffff" stroke-width="1.2"/>
-            <circle cx="82" cy="27" r="4.5" fill="url(#crown-gold-grad)" stroke="#ffffff" stroke-width="1"/>
+            <circle
+              cx="18"
+              cy="27"
+              r="4.5"
+              fill="url(#crown-gold-grad)"
+              stroke="#ffffff"
+              stroke-width="1"
+            />
+            <circle
+              cx="50"
+              cy="17"
+              r="5.5"
+              fill="url(#crown-gold-grad)"
+              stroke="#ffffff"
+              stroke-width="1.2"
+            />
+            <circle
+              cx="82"
+              cy="27"
+              r="4.5"
+              fill="url(#crown-gold-grad)"
+              stroke="#ffffff"
+              stroke-width="1"
+            />
             <!-- Embedded Gems -->
-            <ellipse cx="50" cy="54" rx="4.5" ry="5.5" fill="url(#crown-gem-red)"/>
-            <circle cx="28" cy="60" r="3.5" fill="url(#crown-gem-blue)"/>
-            <circle cx="72" cy="60" r="3.5" fill="url(#crown-gem-blue)"/>
+            <ellipse
+              cx="50"
+              cy="54"
+              rx="4.5"
+              ry="5.5"
+              fill="url(#crown-gem-red)"
+            />
+            <circle cx="28" cy="60" r="3.5" fill="url(#crown-gem-blue)" />
+            <circle cx="72" cy="60" r="3.5" fill="url(#crown-gem-blue)" />
           </svg>
         </div>
 
@@ -2040,7 +2931,9 @@
               <i class="fa-solid fa-share-nodes"></i>
             </span>
             <div>
-              <h3 id="share-modal-title">Play with <span class="share-title-highlight">Zoya Master</span></h3>
+              <h3 id="share-modal-title">
+                Play with <span class="share-title-highlight">Friend</span>
+              </h3>
               <p class="share-modal-sub">
                 Share match link with friend to jump in and play together!
               </p>
@@ -2063,7 +2956,7 @@
               <!-- Replaced dynamically with high-res avatar or default -->
             </div>
             <div class="friend-card-info">
-              <strong class="friend-name-text">Zoya Master</strong>
+              <strong class="friend-name-text">Friend</strong>
               <div class="friend-status-text">
                 <span class="friend-online-dot"></span> Ready for match
               </div>
@@ -2077,7 +2970,8 @@
           <!-- Game Selector -->
           <div class="form-group share-form-group">
             <label class="form-label share-section-label">
-              <i class="fa-solid fa-gamepad section-label-icon"></i> CHOOSE MATCH GAME
+              <i class="fa-solid fa-gamepad section-label-icon"></i> CHOOSE
+              MATCH GAME
             </label>
             <div class="share-game-picker-row">
               <button
@@ -2085,7 +2979,9 @@
                 class="share-game-opt active"
                 data-game="ludo"
               >
-                <span class="opt-check-badge"><i class="fa-solid fa-check"></i></span>
+                <span class="opt-check-badge"
+                  ><i class="fa-solid fa-check"></i
+                ></span>
                 <span class="opt-emoji opt-dice">🎲</span>
                 <span class="opt-text">Ludo</span>
               </button>
@@ -2094,14 +2990,18 @@
                 class="share-game-opt"
                 data-game="tictactoe"
               >
-                <span class="opt-check-badge"><i class="fa-solid fa-check"></i></span>
+                <span class="opt-check-badge"
+                  ><i class="fa-solid fa-check"></i
+                ></span>
                 <span class="opt-emoji opt-xo">
                   <span class="xo-x">✕</span><span class="xo-o">○</span>
                 </span>
                 <span class="opt-text">Tic-Tac-Toe</span>
               </button>
               <button type="button" class="share-game-opt" data-game="chess">
-                <span class="opt-check-badge"><i class="fa-solid fa-check"></i></span>
+                <span class="opt-check-badge"
+                  ><i class="fa-solid fa-check"></i
+                ></span>
                 <span class="opt-emoji opt-pawn">♟</span>
                 <span class="opt-text">Chess</span>
               </button>
@@ -2111,7 +3011,8 @@
           <!-- Generated Match Link Box -->
           <div class="form-group share-form-group">
             <label class="form-label share-section-label">
-              <i class="fa-solid fa-link section-label-icon"></i> DIRECT ROOM PLAY LINK
+              <i class="fa-solid fa-link section-label-icon"></i> DIRECT ROOM
+              PLAY LINK
             </label>
             <div class="share-link-box">
               <input
@@ -2146,7 +3047,8 @@
               class="btn-social-share btn-generic"
               type="button"
             >
-              <i class="fa-solid fa-arrow-up-right-from-square"></i> More Options
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> More
+              Options
             </button>
           </div>
         </div>
@@ -2163,8 +3065,6 @@
         </div>
       </div>
     </div>
-
-
 
     <!-- ==================== MODAL: MATCHMAKING ANIMATION (Before Game Details) ==================== -->
     <div
@@ -2189,8 +3089,6 @@
         </div>
       </div>
     </div>
-
-
 
     <!-- ==================== MODAL: GAME SETUP ==================== -->
     <div id="modal-game-setup" class="app-modal">
@@ -2559,8 +3457,6 @@
       </div>
     </div>
 
-
-
     <!-- ==================== MODAL: ROOM LOBBY / SHARE LINK ==================== -->
     <div id="modal-room-lobby" class="app-modal">
       <div class="modal-backdrop" id="lobby-modal-backdrop"></div>
@@ -2611,7 +3507,7 @@
                 class="btn-share-whatsapp"
                 type="button"
               >
-                <i class="fa-brands fa-whatsapp" style="font-size: 1.25rem;"></i>
+                <i class="fa-brands fa-whatsapp" style="font-size: 1.25rem"></i>
                 <span>Share via WhatsApp</span>
               </button>
               <button
@@ -2619,7 +3515,10 @@
                 class="btn-share-other"
                 type="button"
               >
-                <i class="fa-solid fa-share-nodes" style="font-size: 1.1rem;"></i>
+                <i
+                  class="fa-solid fa-share-nodes"
+                  style="font-size: 1.1rem"
+                ></i>
                 <span>Other Apps</span>
               </button>
             </div>
@@ -2651,12 +3550,40 @@
             </div>
 
             <!-- In-Lobby Chat & Voice Strip -->
-            <div class="lobby-chat-voice-actions" style="margin-top: 10px; display: flex; gap: 8px; justify-content: center;">
-              <button type="button" class="btn-icon-action btn-game-chat-trigger" style="width: auto; padding: 6px 14px; font-size: 0.8rem; border-radius: 12px; gap: 6px;">
+            <div
+              class="lobby-chat-voice-actions"
+              style="
+                margin-top: 10px;
+                display: flex;
+                gap: 8px;
+                justify-content: center;
+              "
+            >
+              <button
+                type="button"
+                class="btn-icon-action btn-game-chat-trigger"
+                style="
+                  width: auto;
+                  padding: 6px 14px;
+                  font-size: 0.8rem;
+                  border-radius: 12px;
+                  gap: 6px;
+                "
+              >
                 💬 <span>Lobby Chat</span>
                 <span class="chat-unread-badge" style="display: none">0</span>
               </button>
-              <button type="button" class="btn-icon-action btn-game-voice-trigger" style="width: auto; padding: 6px 14px; font-size: 0.8rem; border-radius: 12px; gap: 6px;">
+              <button
+                type="button"
+                class="btn-icon-action btn-game-voice-trigger"
+                style="
+                  width: auto;
+                  padding: 6px 14px;
+                  font-size: 0.8rem;
+                  border-radius: 12px;
+                  gap: 6px;
+                "
+              >
                 🎙️ <span>Voice Mic</span>
               </button>
             </div>
@@ -2734,8 +3661,6 @@
         </div>
       </div>
     </div>
-
-
 
     <!-- ==================== MODAL: JOIN GAME WITH NAME ==================== -->
     <div id="modal-join-game-with-name" class="app-modal">
@@ -2849,8 +3774,6 @@
       </div>
     </div>
 
-
-
     <!-- ==================== MODAL: MULTI-COLOR ALERT & CONFIRM POPUP ==================== -->
     <div id="modal-alert-popup" class="app-modal">
       <div class="modal-backdrop" id="alert-popup-backdrop"></div>
@@ -2877,8 +3800,6 @@
       </div>
     </div>
 
-
-
     <!-- ==================== MODAL: GAME OVER ==================== -->
     <div id="modal-game-over" class="app-modal">
       <div class="modal-backdrop"></div>
@@ -2896,13 +3817,57 @@
         <div class="game-over-banner">
           <!-- Top Trophy with Golden Laurels -->
           <div class="trophy-wrapper">
-            <svg class="chess-laurel-svg laurel-left" viewBox="0 0 50 80" fill="none">
-              <path d="M42 75 C24 60, 14 38, 22 8" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
-              <ellipse cx="32" cy="64" rx="5" ry="9" transform="rotate(-30 32 64)" fill="url(#chessGoldGrad)"/>
-              <ellipse cx="20" cy="50" rx="5" ry="9" transform="rotate(-40 20 50)" fill="url(#chessGoldGrad)"/>
-              <ellipse cx="16" cy="34" rx="4.8" ry="8.5" transform="rotate(-30 16 34)" fill="url(#chessGoldGrad)"/>
-              <ellipse cx="20" cy="20" rx="4.5" ry="8" transform="rotate(-15 20 20)" fill="url(#chessGoldGrad)"/>
-              <ellipse cx="28" cy="9" rx="4" ry="7" transform="rotate(10 28 9)" fill="url(#chessGoldGrad)"/>
+            <svg
+              class="chess-laurel-svg laurel-left"
+              viewBox="0 0 50 80"
+              fill="none"
+            >
+              <path
+                d="M42 75 C24 60, 14 38, 22 8"
+                stroke="#f59e0b"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+              <ellipse
+                cx="32"
+                cy="64"
+                rx="5"
+                ry="9"
+                transform="rotate(-30 32 64)"
+                fill="url(#chessGoldGrad)"
+              />
+              <ellipse
+                cx="20"
+                cy="50"
+                rx="5"
+                ry="9"
+                transform="rotate(-40 20 50)"
+                fill="url(#chessGoldGrad)"
+              />
+              <ellipse
+                cx="16"
+                cy="34"
+                rx="4.8"
+                ry="8.5"
+                transform="rotate(-30 16 34)"
+                fill="url(#chessGoldGrad)"
+              />
+              <ellipse
+                cx="20"
+                cy="20"
+                rx="4.5"
+                ry="8"
+                transform="rotate(-15 20 20)"
+                fill="url(#chessGoldGrad)"
+              />
+              <ellipse
+                cx="28"
+                cy="9"
+                rx="4"
+                ry="7"
+                transform="rotate(10 28 9)"
+                fill="url(#chessGoldGrad)"
+              />
             </svg>
 
             <div class="trophy-bounce-box">
@@ -2910,20 +3875,70 @@
               <div class="trophy-bounce">🏆</div>
             </div>
 
-            <svg class="chess-laurel-svg laurel-right" viewBox="0 0 50 80" fill="none">
+            <svg
+              class="chess-laurel-svg laurel-right"
+              viewBox="0 0 50 80"
+              fill="none"
+            >
               <defs>
-                <linearGradient id="chessGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#fef08a"/>
-                  <stop offset="45%" stop-color="#f59e0b"/>
-                  <stop offset="100%" stop-color="#b45309"/>
+                <linearGradient
+                  id="chessGoldGrad"
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="100%"
+                >
+                  <stop offset="0%" stop-color="#fef08a" />
+                  <stop offset="45%" stop-color="#f59e0b" />
+                  <stop offset="100%" stop-color="#b45309" />
                 </linearGradient>
               </defs>
-              <path d="M8 75 C26 60, 36 38, 28 8" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
-              <ellipse cx="18" cy="64" rx="5" ry="9" transform="rotate(30 18 64)" fill="url(#chessGoldGrad)"/>
-              <ellipse cx="30" cy="50" rx="5" ry="9" transform="rotate(40 30 50)" fill="url(#chessGoldGrad)"/>
-              <ellipse cx="34" cy="34" rx="4.8" ry="8.5" transform="rotate(30 34 34)" fill="url(#chessGoldGrad)"/>
-              <ellipse cx="30" cy="20" rx="4.5" ry="8" transform="rotate(15 30 20)" fill="url(#chessGoldGrad)"/>
-              <ellipse cx="22" cy="9" rx="4" ry="7" transform="rotate(-10 22 9)" fill="url(#chessGoldGrad)"/>
+              <path
+                d="M8 75 C26 60, 36 38, 28 8"
+                stroke="#f59e0b"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+              <ellipse
+                cx="18"
+                cy="64"
+                rx="5"
+                ry="9"
+                transform="rotate(30 18 64)"
+                fill="url(#chessGoldGrad)"
+              />
+              <ellipse
+                cx="30"
+                cy="50"
+                rx="5"
+                ry="9"
+                transform="rotate(40 30 50)"
+                fill="url(#chessGoldGrad)"
+              />
+              <ellipse
+                cx="34"
+                cy="34"
+                rx="4.8"
+                ry="8.5"
+                transform="rotate(30 34 34)"
+                fill="url(#chessGoldGrad)"
+              />
+              <ellipse
+                cx="30"
+                cy="20"
+                rx="4.5"
+                ry="8"
+                transform="rotate(15 30 20)"
+                fill="url(#chessGoldGrad)"
+              />
+              <ellipse
+                cx="22"
+                cy="9"
+                rx="4"
+                ry="7"
+                transform="rotate(-10 22 9)"
+                fill="url(#chessGoldGrad)"
+              />
             </svg>
           </div>
 
@@ -2940,20 +3955,27 @@
         </div>
 
         <div class="modal-action-stack">
-          <button id="btn-game-over-again" class="btn-primary btn-game-over-action btn-action-again">
+          <button
+            id="btn-game-over-again"
+            class="btn-primary btn-game-over-action btn-action-again"
+          >
             <i class="fa-solid fa-arrows-rotate"></i> <span>Play Again</span>
           </button>
-          <button id="btn-game-over-restart" class="btn-secondary btn-game-over-action btn-action-restart">
+          <button
+            id="btn-game-over-restart"
+            class="btn-secondary btn-game-over-action btn-action-restart"
+          >
             <i class="fa-solid fa-gear"></i> <span>New Setup</span>
           </button>
-          <button id="btn-game-over-home" class="btn-text btn-game-over-action btn-action-home">
+          <button
+            id="btn-game-over-home"
+            class="btn-text btn-game-over-action btn-action-home"
+          >
             <i class="fa-solid fa-house"></i> <span>Back to Home</span>
           </button>
         </div>
       </div>
     </div>
-
-
 
     <!-- ==================== MODAL: INTERACTIVE PIECE & GOTI RULES GUIDE ==================== -->
     <div id="modal-piece-guide" class="app-modal">
@@ -3066,8 +4088,6 @@
       </div>
     </div>
 
-
-
     <!-- ==================== MODAL: COMPLETE GAME & XP RULES & GUIDES ==================== -->
     <div id="modal-rules-guides" class="app-modal">
       <div class="modal-backdrop" id="rules-guides-backdrop"></div>
@@ -3126,22 +4146,25 @@
                 Level Works
               </div>
               <div class="formula-box">
-                <span class="formula-chip">Every 400 XP = 1 Level Up! 🚀</span>
+                <span class="formula-chip"
+                  >Every Game Win = +1 Level Up! 🚀</span
+                >
                 <p class="formula-desc">
-                  Your total XP is cumulative. The XP container shows your
-                  current level's progress from <strong>0 to 400 XP</strong>:
+                  Every new player starts at <strong>Level 0</strong>. Your
+                  Level increases automatically with every match you win, while
+                  your XP bar tracks bonus XP progress from
+                  <strong>0 to 100 XP</strong>:
                 </p>
                 <div class="formula-equation">
                   <code
-                    >Current Progress = (Total XP - Level Base XP) / 400
-                    XP</code
+                    >Player Level = Total Game Wins (Starts at Level 0)</code
                   >
                 </div>
                 <p class="formula-example">
-                  Example: At <strong>3,255 Total XP</strong>, you are
-                  <strong>Level 9</strong> (Base 3,200 XP). Your bar displays
-                  <strong>55 / 400 XP (14%)</strong>. Once you reach 400 / 400,
-                  you instantly rank up to <strong>Level 10</strong>!
+                  Example: New players start at <strong>Level 0</strong> (0
+                  Wins). Winning your first game advances you to
+                  <strong>Level 1</strong> (+100 XP), winning 5 games advances
+                  you to <strong>Level 5</strong>!
                 </p>
               </div>
             </div>
@@ -3533,8 +4556,6 @@
         </div>
       </div>
     </div>
-
-
 
     <div id="modal-edit-profile" class="app-modal">
       <div class="modal-backdrop" id="edit-profile-backdrop"></div>
@@ -3983,15 +5004,22 @@
       </div>
     </div>
 
-
-
     <!-- Video Slider 3-Game Selector Popup Modal -->
     <div id="modal-video-games" class="app-modal">
       <div class="modal-backdrop" id="video-games-backdrop"></div>
       <div class="modal-dialog video-games-dialog">
         <div class="modal-header">
-          <h3 id="video-games-modal-title" style="color: #ffffff !important; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 16px rgba(0, 229, 255, 0.5) !important;">
-            <span style="color: #38bdf8; margin-right: 6px;">🎮</span> Choose Game to Play
+          <h3
+            id="video-games-modal-title"
+            style="
+              color: #ffffff !important;
+              text-shadow:
+                0 2px 10px rgba(0, 0, 0, 0.9),
+                0 0 16px rgba(0, 229, 255, 0.5) !important;
+            "
+          >
+            <span style="color: #38bdf8; margin-right: 6px">🎮</span> Choose
+            Game to Play
           </h3>
           <button
             class="modal-close-btn"
@@ -4003,26 +5031,40 @@
           </button>
         </div>
         <p class="modal-subtitle">
-          Select any game below to configure rules, create online rooms, or battle AI bots!
+          Select any game below to configure rules, create online rooms, or
+          battle AI bots!
         </p>
 
         <div class="modal-body video-games-modal-body">
           <div class="games-grid-view">
             <!-- 1. Ludo Championship Box -->
-            <div class="arcade-game-box ludo-theme" data-launch-game="ludo" role="button" tabindex="0">
+            <div
+              class="arcade-game-box ludo-theme"
+              data-launch-game="ludo"
+              role="button"
+              tabindex="0"
+            >
               <div class="box-preview-art">🎲</div>
               <div class="box-content">
                 <div class="box-pill">Board Game • Share Code</div>
                 <h3>Ludo Championship</h3>
                 <p>
-                  2 to 4 players or 2v2 Teams. Authentic board with 3D pawns, white yard sockets &amp; shareable room links!
+                  2 to 4 players or 2v2 Teams. Authentic board with 3D pawns,
+                  white yard sockets &amp; shareable room links!
                 </p>
-                <button class="btn-arcade-play" type="button">Configure &amp; Play</button>
+                <button class="btn-arcade-play" type="button">
+                  Configure &amp; Play
+                </button>
               </div>
             </div>
 
             <!-- 2. Tic-Tac-Toe Arena Box -->
-            <div class="arcade-game-box ttt-theme" data-launch-game="tictactoe" role="button" tabindex="0">
+            <div
+              class="arcade-game-box ttt-theme"
+              data-launch-game="tictactoe"
+              role="button"
+              tabindex="0"
+            >
               <div class="box-preview-art ttt-art">
                 <span class="ttt-duo-symbol">❌⭕</span>
               </div>
@@ -4030,20 +5072,29 @@
                 <div class="box-pill">Quick Duel • Online Room</div>
                 <h3>Tic-Tac-Toe Arena</h3>
                 <p>
-                  Challenge a friend via shareable game link or test yourself against our invincible Minimax AI!
+                  Challenge a friend via shareable game link or test yourself
+                  against our invincible Minimax AI!
                 </p>
-                <button class="btn-arcade-play" type="button">Quick Match</button>
+                <button class="btn-arcade-play" type="button">
+                  Quick Match
+                </button>
               </div>
             </div>
 
             <!-- 3. Grandmaster Chess Box -->
-            <div class="arcade-game-box chess-theme" data-launch-game="chess" role="button" tabindex="0">
+            <div
+              class="arcade-game-box chess-theme"
+              data-launch-game="chess"
+              role="button"
+              tabindex="0"
+            >
               <div class="box-preview-art">♟️</div>
               <div class="box-content">
                 <div class="box-pill">Strategy • Tournament</div>
                 <h3>Grandmaster Chess</h3>
                 <p>
-                  Real wooden tournament board with coordinates, clock timers, checkmate recognition &amp; room sync!
+                  Real wooden tournament board with coordinates, clock timers,
+                  checkmate recognition &amp; room sync!
                 </p>
                 <button class="btn-arcade-play" type="button">Duel Now</button>
               </div>
@@ -4053,10 +5104,17 @@
       </div>
 
       <!-- Floating In-Game Chat Toast Container (Positioned inside game viewport below header) -->
-      <div id="game-chat-toast-container" class="game-chat-toast-container"></div>
+      <div
+        id="game-chat-toast-container"
+        class="game-chat-toast-container"
+      ></div>
 
       <!-- Floating Game Controls (Bottom-Left: Small Toggle Icon -> Reveals Restart & Fullscreen) -->
-      <div id="floating-game-controls" class="floating-game-controls" aria-label="Game Quick Controls">
+      <div
+        id="floating-game-controls"
+        class="floating-game-controls"
+        aria-label="Game Quick Controls"
+      >
         <button
           type="button"
           id="btn-fab-game-toggle"
@@ -4068,7 +5126,12 @@
           <i class="fa-solid fa-sliders"></i>
         </button>
 
-        <div id="floating-controls-menu" class="floating-controls-menu" role="group" aria-label="Game Action Buttons">
+        <div
+          id="floating-controls-menu"
+          class="floating-controls-menu"
+          role="group"
+          aria-label="Game Action Buttons"
+        >
           <button
             type="button"
             id="btn-fab-restart"
@@ -4102,7 +5165,8 @@
             <div class="chat-popup-titles">
               <h3 id="chat-modal-title">Match Chat</h3>
               <span class="chat-status-indicator">
-                <span class="live-dot pulse-sm"></span> Real-Time Text &amp; Emojis
+                <span class="live-dot pulse-sm"></span> Real-Time Text &amp;
+                Emojis
               </span>
             </div>
           </div>
@@ -4128,59 +5192,217 @@
             <span class="emojis-hint">Tap to burst &amp; send</span>
           </div>
           <div class="chat-emojis-row" id="reactions-emojis-row">
-            <button type="button" class="btn-reaction" data-emoji="🔥" title="Fire">🔥</button>
-            <button type="button" class="btn-reaction" data-emoji="👏" title="Clap">👏</button>
-            <button type="button" class="btn-reaction" data-emoji="😂" title="Laugh">😂</button>
-            <button type="button" class="btn-reaction btn-reaction-heart" data-emoji="❤️" title="Heart"><span class="emoji-heart-red">❤️</span></button>
-            <button type="button" class="btn-reaction" data-emoji="🎉" title="Party">🎉</button>
-            <button type="button" class="btn-reaction" data-emoji="💀" title="Skull">💀</button>
-            <button type="button" class="btn-reaction" data-emoji="👑" title="Crown">👑</button>
-            <button type="button" class="btn-reaction" data-emoji="⚡" title="Lightning">⚡</button>
+            <button
+              type="button"
+              class="btn-reaction"
+              data-emoji="🔥"
+              title="Fire"
+            >
+              🔥
+            </button>
+            <button
+              type="button"
+              class="btn-reaction"
+              data-emoji="👏"
+              title="Clap"
+            >
+              👏
+            </button>
+            <button
+              type="button"
+              class="btn-reaction"
+              data-emoji="😂"
+              title="Laugh"
+            >
+              😂
+            </button>
+            <button
+              type="button"
+              class="btn-reaction btn-reaction-heart"
+              data-emoji="❤️"
+              title="Heart"
+            >
+              <span class="emoji-heart-red">❤️</span>
+            </button>
+            <button
+              type="button"
+              class="btn-reaction"
+              data-emoji="🎉"
+              title="Party"
+            >
+              🎉
+            </button>
+            <button
+              type="button"
+              class="btn-reaction"
+              data-emoji="💀"
+              title="Skull"
+            >
+              💀
+            </button>
+            <button
+              type="button"
+              class="btn-reaction"
+              data-emoji="👑"
+              title="Crown"
+            >
+              👑
+            </button>
+            <button
+              type="button"
+              class="btn-reaction"
+              data-emoji="⚡"
+              title="Lightning"
+            >
+              ⚡
+            </button>
           </div>
         </div>
 
         <!-- Fast Gaming Quick-Chat Chips -->
         <div class="quick-chat-presets" id="quick-chat-presets">
-          <button type="button" class="quick-chat-chip" data-msg="Good luck! 🍀">Good luck! 🍀</button>
-          <button type="button" class="quick-chat-chip" data-msg="Nice move! 🔥">Nice move! 🔥</button>
-          <button type="button" class="quick-chat-chip" data-msg="Well played! 👏">Well played! 👏</button>
-          <button type="button" class="quick-chat-chip" data-msg="Oops! 😅">Oops! 😅</button>
-          <button type="button" class="quick-chat-chip" data-msg="Thinking... ♟️">Thinking... ♟️</button>
-          <button type="button" class="quick-chat-chip" data-msg="Rematch? ⚔️">Rematch? ⚔️</button>
-          <button type="button" class="quick-chat-chip" data-msg="GG! 🏆">GG! 🏆</button>
+          <button
+            type="button"
+            class="quick-chat-chip"
+            data-msg="Good luck! 🍀"
+          >
+            Good luck! 🍀
+          </button>
+          <button
+            type="button"
+            class="quick-chat-chip"
+            data-msg="Nice move! 🔥"
+          >
+            Nice move! 🔥
+          </button>
+          <button
+            type="button"
+            class="quick-chat-chip"
+            data-msg="Well played! 👏"
+          >
+            Well played! 👏
+          </button>
+          <button type="button" class="quick-chat-chip" data-msg="Oops! 😅">
+            Oops! 😅
+          </button>
+          <button
+            type="button"
+            class="quick-chat-chip"
+            data-msg="Thinking... ♟️"
+          >
+            Thinking... ♟️
+          </button>
+          <button type="button" class="quick-chat-chip" data-msg="Rematch? ⚔️">
+            Rematch? ⚔️
+          </button>
+          <button type="button" class="quick-chat-chip" data-msg="GG! 🏆">
+            GG! 🏆
+          </button>
         </div>
 
         <!-- Floating 7-Column Emoji Picker Panel (Instagram / Messenger Style) -->
-        <div class="chat-emoji-picker-panel" id="chat-emoji-picker-panel" style="display: none;">
+        <div
+          class="chat-emoji-picker-panel"
+          id="chat-emoji-picker-panel"
+          style="display: none"
+        >
           <div class="emoji-picker-grid-7col">
-            <button type="button" class="chat-emoji-item" data-emoji="😃">😃</button>
-            <button type="button" class="chat-emoji-item" data-emoji="😂">😂</button>
-            <button type="button" class="chat-emoji-item" data-emoji="😆">😆</button>
-            <button type="button" class="chat-emoji-item" data-emoji="😍">😍</button>
-            <button type="button" class="chat-emoji-item" data-emoji="🥰">🥰</button>
-            <button type="button" class="chat-emoji-item" data-emoji="😎">😎</button>
-            <button type="button" class="chat-emoji-item" data-emoji="🤩">🤩</button>
-            <button type="button" class="chat-emoji-item" data-emoji="😭">😭</button>
-            <button type="button" class="chat-emoji-item" data-emoji="😡">😡</button>
-            <button type="button" class="chat-emoji-item" data-emoji="🤯">🤯</button>
-            <button type="button" class="chat-emoji-item" data-emoji="😱">😱</button>
-            <button type="button" class="chat-emoji-item" data-emoji="🤔">🤔</button>
-            <button type="button" class="chat-emoji-item" data-emoji="😴">😴</button>
-            <button type="button" class="chat-emoji-item" data-emoji="🤗">🤗</button>
-            <button type="button" class="chat-emoji-item" data-emoji="👍">👍</button>
-            <button type="button" class="chat-emoji-item" data-emoji="👎">👎</button>
-            <button type="button" class="chat-emoji-item" data-emoji="👏">👏</button>
-            <button type="button" class="chat-emoji-item" data-emoji="🙌">🙌</button>
-            <button type="button" class="chat-emoji-item" data-emoji="🔥">🔥</button>
-            <button type="button" class="chat-emoji-item emoji-heart-red" data-emoji="❤️" title="Heart"><span style="color:#ff2a5f !important; filter: drop-shadow(0 0 10px rgba(255,42,95,0.7)); display: inline-block;">❤️</span></button>
-            <button type="button" class="chat-emoji-item" data-emoji="💯">💯</button>
-            <button type="button" class="chat-emoji-item" data-emoji="🎉">🎉</button>
-            <button type="button" class="chat-emoji-item" data-emoji="🚀">🚀</button>
-            <button type="button" class="chat-emoji-item" data-emoji="💀">💀</button>
-            <button type="button" class="chat-emoji-item" data-emoji="👀">👀</button>
-            <button type="button" class="chat-emoji-item" data-emoji="🤝">🤝</button>
-            <button type="button" class="chat-emoji-item" data-emoji="💪">💪</button>
-            <button type="button" class="chat-emoji-item" data-emoji="🙏">🙏</button>
+            <button type="button" class="chat-emoji-item" data-emoji="😃">
+              😃
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="😂">
+              😂
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="😆">
+              😆
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="😍">
+              😍
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="🥰">
+              🥰
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="😎">
+              😎
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="🤩">
+              🤩
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="😭">
+              😭
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="😡">
+              😡
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="🤯">
+              🤯
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="😱">
+              😱
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="🤔">
+              🤔
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="😴">
+              😴
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="🤗">
+              🤗
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="👍">
+              👍
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="👎">
+              👎
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="👏">
+              👏
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="🙌">
+              🙌
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="🔥">
+              🔥
+            </button>
+            <button
+              type="button"
+              class="chat-emoji-item emoji-heart-red"
+              data-emoji="❤️"
+              title="Heart"
+            >
+              <span
+                style="
+                  color: #ff2a5f !important;
+                  filter: drop-shadow(0 0 10px rgba(255, 42, 95, 0.7));
+                  display: inline-block;
+                "
+                >❤️</span
+              >
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="💯">
+              💯
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="🎉">
+              🎉
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="🚀">
+              🚀
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="💀">
+              💀
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="👀">
+              👀
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="🤝">
+              🤝
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="💪">
+              💪
+            </button>
+            <button type="button" class="chat-emoji-item" data-emoji="🙏">
+              🙏
+            </button>
           </div>
         </div>
 
@@ -4202,7 +5424,12 @@
             maxlength="140"
             autocomplete="off"
           />
-          <button type="submit" class="btn-chat-send" id="btn-chat-send" title="Send Message">
+          <button
+            type="submit"
+            class="btn-chat-send"
+            id="btn-chat-send"
+            title="Send Message"
+          >
             Send
           </button>
         </form>
@@ -4210,10 +5437,52 @@
     </div>
 
     <!-- Remote Audio Receiver for WebRTC Voice Calls -->
-    <audio id="remote-voice-audio" autoplay playsinline style="display: none;"></audio>
+    <audio
+      id="remote-voice-audio"
+      autoplay
+      playsinline
+      style="display: none"
+    ></audio>
 
     <!-- Fullscreen Flying Emoji Bursts Container -->
     <div id="emoji-burst-container" class="emoji-burst-container"></div>
+
+    <!-- Real-Time Friend Request Notification Banner (Root level above all modals) -->
+    <div
+      id="ingame-friend-notif-banner"
+      class="ingame-friend-notif-banner"
+      role="status"
+      aria-live="polite"
+    >
+      <div class="ingame-notif-left">
+        <div class="ingame-notif-avatar" id="ingame-notif-avatar">👤</div>
+        <div class="ingame-notif-text">
+          <div class="ingame-notif-title" id="ingame-notif-title">
+            Friend Request 👤
+          </div>
+          <div class="ingame-notif-desc" id="ingame-notif-desc">
+            Player wants to add you as friend!
+          </div>
+        </div>
+      </div>
+      <div class="ingame-notif-actions" id="ingame-notif-actions">
+        <button
+          type="button"
+          class="btn-ingame-accept"
+          id="btn-ingame-notif-accept"
+        >
+          ✓ Accept
+        </button>
+        <button
+          type="button"
+          class="btn-ingame-decline"
+          id="btn-ingame-notif-decline"
+          title="Dismiss"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
 
     <!-- Fullscreen Particle Confetti Canvas -->
     <canvas id="confetti-canvas"></canvas>
@@ -4231,6 +5500,8 @@
     <script src="assets/js/piece-guide.js"></script>
     <script src="assets/js/rtechcoding-header.js"></script>
     <script src="assets/js/bg-customizer.js"></script>
+    <script src="assets/js/email-otp.js"></script>
+    <script src="assets/js/auth.js"></script>
     <script src="assets/js/app.js"></script>
   </body>
 </html>
