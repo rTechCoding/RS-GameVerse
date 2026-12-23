@@ -3,7 +3,7 @@
 An authentic, modern, mobile-first **Multi-Game Gaming Application** featuring realistic vector **Ludo**, **Tournament Chess**, and **Neon Tic-Tac-Toe**, backed by peer-to-peer WebRTC multiplayer & room sharing, voice & emoji chat, an Auth & Email OTP system, Light/Dark themes, local vendor bundling, and an anti-cheat Security Shield. 
 
 ---
-
+ 
 ## ✨ Key Features
 
 ### 📱 1. Curved Animated Footer Navigation & Responsive Layout
