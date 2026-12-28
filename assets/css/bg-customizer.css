@@ -28,7 +28,7 @@
   outline: none;
 }
 
-/* Strictly hide trigger on all screens except Home, and whenever Customizer drawer is OPEN */
+/* Strictly hide trigger on all screens except Home, and whenever Customizer Drawer is OPEN */
 body:not(.screen-is-home) .bg-customizer-trigger,
 body.in-game-screen .bg-customizer-trigger,
 body.screen-is-ludo .bg-customizer-trigger,
