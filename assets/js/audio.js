@@ -1,6 +1,6 @@
 /**
  * Web Audio API Sound System
- * Synthesizes sound effects and background ambient music with zero external audio assets.
+ * Synthesizes sound effects and background ambient music with zero external Audio Assets.
  */
 
 class SoundEngine {
