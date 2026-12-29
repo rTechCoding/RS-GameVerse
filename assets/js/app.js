@@ -1,7 +1,7 @@
 /**
  * Main Application Coordinator
  * Handles Navigation, Modals, Theme Switching, Screen Routing,
- * Leaderboard & Stats Rendering, Profile Management, and Online Room Sharing with Player Names.
+ * Leaderboard & Stats rendering, Profile management, and Online Room Sharing with Player Names.
  */
 
 class App {
