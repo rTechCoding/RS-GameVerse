@@ -4,7 +4,7 @@
  * ============================================================================
  * Handles:
  *  - Post-loader Login / Sign Up / Forgot Password / Social / Guest ID screen
- *  - Unique Human Player ID generation (GV-XXXX or GUEST-XXXX)
+ *  - Unique Human Player ID generation (GV-XXXX or GUEST-XXXX) 
  *  - Level 0 initialization for any newly created human or guest account
  *  - Real-human directory & cross-tab BroadcastChannel human friend signaling
  */
