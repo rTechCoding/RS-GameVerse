@@ -3,7 +3,7 @@
  * GameVerse (PlaySphere) — Separate Auth, Guest ID & Real Human Identity Module
  * ============================================================================
  * Handles:
- *  - Post-loader Login / Sign Up / Forgot Password / Social / Guest ID screen
+ *  - Post-loader Login / Sign Up / Forgot Password / Social / Guest ID Screen
  *  - Unique Human Player ID generation (GV-XXXX or GUEST-XXXX) 
  *  - Level 0 initialization for any newly created human or guest account
  *  - Real-human directory & cross-tab BroadcastChannel Human Friend Signaling
