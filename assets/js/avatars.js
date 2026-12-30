@@ -1,6 +1,6 @@
 /**
  * GameVerse High-Quality Cartoon Vector Avatars
- * Authentic styling matching GameVerse mobile app designs.
+ * Authentic styling matching GameVerse mobile app Designs.
  */
 window.GameVerseAvatars = (function () {
   const avatars = {
