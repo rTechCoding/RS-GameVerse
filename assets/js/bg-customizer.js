@@ -2,7 +2,7 @@
  * GameVerse Background & Card Styles Studio
  * 100% identical drop-in to rTechCoding Animated Background Headers (Header-Desinge)
  * Features exact color presets, canvas particle dynamics & multiple-choice targets:
- * 1. Home Screen (Wallpaper & Hero Canvas)
+ * 1. Home screen (Wallpaper & Hero Canvas)
  * 2. All Cards (Profile, Games & Matches)
  * 3. Top Nav & Footer (Header & Bottom Bar Gradient)
  * Fully Responsive With seamless light mode and dark mode support. 
