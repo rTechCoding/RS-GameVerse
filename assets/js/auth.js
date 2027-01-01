@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * GameVerse (PlaySphere) — Separate Auth, Guest ID & Real Human Identity Module
+ * GameVerse (PlaySphere) — Separate Auth, Guest ID & Real Human Identity module
  * ============================================================================
  * Handles: 
  *  - Post-loader Login / Sign Up / Forgot Password / Social / Guest ID screen
