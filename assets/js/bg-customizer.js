@@ -5,7 +5,7 @@
  * 1. Home screen (Wallpaper & Hero Canvas)
  * 2. All Cards (Profile, Games & Matches)
  * 3. Top Nav & Footer (Header & Bottom Bar Gradient)
- * Fully Responsive With seamless light mode and dark mode support. 
+ * Fully Responsive with seamless light mode and dark mode support. 
  */
 
 (function () {
