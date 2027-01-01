@@ -1,5 +1,5 @@
 /**
- * GameVerse High-Quality Cartoon Vector Avatars
+ * GameVerse High-Quality Cartoon Vector Avatars 
  * Authentic Styling Matching GameVerse mobile App designs.
  */
 
